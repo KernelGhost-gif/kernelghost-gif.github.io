@@ -140,13 +140,34 @@ footer{background:#28352b;border-color:#28352b}.copyright,.footer-links{color:#e
 @media(max-width:700px){.hero-aside{font-size:9px}.bug-lab{padding:76px 0}.bug-heading{display:block}.bug-heading>p{margin-top:15px}.console-content{padding:21px 19px}.cat-card{grid-template-columns:.75fr 1.25fr;min-height:330px}.cat-copy{padding:20px 15px}.cat-copy h3{font-size:22px}.cat-copy p{font-size:11px}.cat-quote{font-size:11px;padding:12px}.bug-badges{grid-template-columns:1fr 1fr}}
 @media(max-width:430px){.cat-card{grid-template-columns:1fr}.cat-photo{height:215px;min-height:215px}.cat-photo img{object-position:center 44%}.cat-copy{padding:22px}.cat-stamp{top:12px;left:12px}}
 
+
+/* Debugging dojo, visitor shell and side-quest notebook */
+.arcade{padding:105px 0;background:#f7f1e6;border-top:1px solid rgba(34,37,31,.12);border-bottom:1px solid rgba(34,37,31,.12)}
+.arcade-board{display:grid;grid-template-columns:.78fr 1.22fr;overflow:hidden;border-radius:17px;background:#fffaf1;border:1px solid rgba(34,37,31,.15);box-shadow:0 20px 55px rgba(55,47,31,.09)}
+.arcade-side{position:relative;padding:32px;background:#394b3c;color:#f8f1e4;overflow:hidden}
+.arcade-side:after{content:"";position:absolute;width:270px;height:270px;right:-115px;bottom:-120px;border:1px solid rgba(255,255,255,.14);border-radius:50%;box-shadow:0 0 0 30px rgba(255,255,255,.035),0 0 0 60px rgba(255,255,255,.025)}
+.arcade-label{font:9px var(--mono);letter-spacing:.1em;color:#d8bc85}.arcade-number{font:72px var(--mono);line-height:1;margin:28px 0 16px;letter-spacing:-.09em}.arcade-number span{font-size:19px;color:#b3c3aa;letter-spacing:0}.arcade-side h3{font-size:24px;letter-spacing:-.05em;margin:0 0 9px}.arcade-side p{max-width:275px;color:#d2dacd;font-size:12px;line-height:1.8}.game-meter{height:5px;background:rgba(255,255,255,.18);border-radius:10px;margin:29px 0 15px;overflow:hidden}.game-meter i{display:block;width:33.33%;height:100%;background:#f0a16d;transition:width .3s}.game-score{font:9px var(--mono);letter-spacing:.08em;color:#bdcdb7}.game-score b{font-size:15px;color:#fff;margin-left:8px}.dojo-stamp{position:absolute;right:25px;bottom:25px;border:1px solid rgba(255,255,255,.4);border-radius:50%;width:86px;height:86px;display:grid;place-content:center;text-align:center;color:#f4c48d;font:9px/1.5 var(--mono);transform:rotate(12deg)}
+.arcade-main{padding:30px 34px}.game-terminal-head{display:flex;justify-content:space-between;border-bottom:1px solid rgba(34,37,31,.13);padding-bottom:12px;font:9px var(--mono);color:#818477;letter-spacing:.1em}.game-terminal-head span+span{color:#c25c3b}.game-log{background:#252f28;border-radius:9px;padding:17px 19px;margin:19px 0;color:#d5decf;font-size:10px;line-height:2.1}.log-green{color:#a6d79b}.log-red{color:#f09173}.log-muted{color:#c1b27d}.arcade-main h4{font-size:14px;margin:0 0 13px;color:#282b23}.game-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.game-options button{min-height:58px;text-align:left;padding:12px 14px;border-radius:8px;border:1px solid rgba(34,37,31,.15);background:#f6f0e5;color:#4c5045;font:11px/1.5 var(--sans);cursor:pointer;transition:.2s}.game-options button:hover:not(:disabled){border-color:#c86746;background:#fff6e8;transform:translateY(-2px)}.game-options button:disabled{cursor:default;opacity:.8}.game-options button.correct{background:#e4efdc;border-color:#78956d;color:#354c32}.game-options button.incorrect{background:#f7e4da;border-color:#cc8268;color:#74412f}.game-feedback{min-height:44px;margin-top:14px;font-size:11px;line-height:1.7;color:#737568}.game-feedback.good{color:#55764b;font-weight:700}.game-feedback.bad{color:#b7583d}.game-next{border:0;border-radius:7px;background:#d96340;color:#fff;padding:11px 15px;font:10px var(--mono);cursor:pointer;transition:.2s}.game-next:disabled{opacity:.35;cursor:not-allowed}.game-next:not(:disabled):hover{background:#bb4e31;transform:translateY(-2px)}.arcade-footnote{margin:14px 0 0;color:#818173;font:9px var(--mono)}
+.terminal-section{padding:105px 0;background:#eee6d8}.shell-window{max-width:950px;margin:0 auto;border-radius:15px;overflow:hidden;background:#202a25;border:1px solid rgba(24,32,26,.2);box-shadow:0 24px 65px rgba(50,44,30,.18)}
+.shell-top{height:43px;display:flex;align-items:center;gap:13px;padding:0 17px;background:#344236;border-bottom:1px solid rgba(255,255,255,.1);font:9px var(--mono);color:#cbd4c5}.shell-dots{display:flex;gap:5px}.shell-dots i{width:7px;height:7px;border-radius:50%;background:#e28b70}.shell-dots i:nth-child(2){background:#e4c46e}.shell-dots i:nth-child(3){background:#91bb88}.shell-top-right{margin-left:auto;color:#9bb194;font-size:8px;letter-spacing:.1em}
+.shell-screen{height:250px;overflow:auto;padding:20px 23px;color:#c8d4c4;font:11px/1.9 var(--mono)}.shell-screen p{margin:0 0 5px}.shell-screen b{color:#f2bc83}.shell-line{color:#9ed3a7}.shell-command{color:#f1b57e}.shell-error{color:#ee9b7c}
+.shell-input-row{display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid rgba(255,255,255,.1);background:#29362b}.shell-input-row label{white-space:nowrap;color:#9ed3a7;font:10px var(--mono)}.shell-input-row input{min-width:0;flex:1;background:transparent;border:0;outline:none;color:#fff4df;font:11px var(--mono)}.shell-input-row input::placeholder{color:#728474}.shell-input-row button{border:1px solid rgba(158,211,167,.35);background:rgba(158,211,167,.1);color:#b8dfb0;padding:8px 12px;border-radius:5px;font:9px var(--mono);cursor:pointer}
+.shell-shortcuts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px 15px;background:#202a25}.shell-shortcuts span{font:8px var(--mono);color:#839181;letter-spacing:.1em}.shell-shortcuts button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#c0cbbb;border-radius:4px;padding:5px 8px;font:8px var(--mono);cursor:pointer}.shell-shortcuts button:hover{border-color:#9ed3a7;color:#fff}
+.field-notes{padding:105px 0;background:#f6f0e5}.notes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.note-card{overflow:hidden;border-radius:13px;background:#fffaf1;border:1px solid rgba(34,37,31,.14);box-shadow:0 12px 32px rgba(54,47,33,.06);transition:transform .25s}.note-card:hover{transform:translateY(-5px)}.note-visual{height:180px;position:relative;overflow:hidden;display:grid;place-items:center;background:var(--note-bg)}.note-orange{--note-bg:#df9973}.note-blue{--note-bg:#92aeb5}.note-green{--note-bg:#8d9b76}.note-index{position:absolute;top:15px;right:15px;color:rgba(35,40,31,.7);font:8px var(--mono);letter-spacing:.1em}.note-icon{position:absolute;left:17px;top:13px;font-size:19px;color:rgba(35,40,31,.65)}.note-copy{padding:20px 21px 24px}.note-copy>span{font:8px var(--mono);letter-spacing:.13em;color:#a85b3d}.note-copy h3{font-size:18px;line-height:1.2;letter-spacing:-.045em;margin:9px 0}.note-copy p{font-size:11px;line-height:1.85;color:#696d61;margin:0}
+.pixel-device{height:95px;width:150px;background:#29382e;border:7px solid #e4d9bf;border-radius:15px;box-shadow:9px 11px 0 rgba(38,45,34,.17);position:relative;display:flex;align-items:center;justify-content:center;gap:4px;transform:rotate(-5deg)}.pixel-device i{height:38px;width:5px;background:#d77a51;border-radius:4px;position:absolute;top:-25px}.pixel-device i:nth-child(1){left:36px}.pixel-device i:nth-child(2){left:72px;background:#e7c66f}.pixel-device i:nth-child(3){left:108px;background:#a7c4a0}.pixel-device b{font:12px var(--mono);letter-spacing:.16em;color:#e9e5d8}
+.neural-art{height:110px;width:190px;position:relative;display:flex;align-items:center;justify-content:space-around}.neural-art:before,.neural-art:after{content:"";position:absolute;left:20px;right:20px;top:50%;height:1px;background:rgba(36,52,54,.55);transform:rotate(-18deg)}.neural-art:after{transform:rotate(18deg)}.neural-art i{z-index:1;width:19px;height:19px;border-radius:50%;background:#f5d9a6;border:4px solid #506a70;box-shadow:0 5px 10px #4a5b5b44}.neural-art i:nth-child(2),.neural-art i:nth-child(4){transform:translateY(-25px)}.neural-art b{position:absolute;bottom:-4px;color:#263a3b;font:8px var(--mono);letter-spacing:.16em}
+.road-art{width:220px;height:120px;position:relative;background:#d9d6b8;clip-path:polygon(0 100%,8% 68%,26% 61%,37% 30%,60% 30%,70% 0,100% 4%,88% 48%,70% 57%,65% 100%);transform:rotate(-5deg)}.road-art:before{content:"";position:absolute;inset:-10px;background:#5c7056;z-index:-1}.road-art i{position:absolute;width:120px;height:11px;border-radius:10px;background:#596254;transform:rotate(-18deg);left:50px;top:60px}.road-art i:nth-child(2){left:93px;top:32px;transform:rotate(54deg);width:85px}.road-art i:nth-child(3){left:13px;top:81px;transform:rotate(2deg);width:80px}.road-art b{position:absolute;bottom:13px;right:20px;font:8px var(--mono);color:#2a392e;letter-spacing:.12em}
+.note-bottom{margin-top:17px;padding:21px 24px;display:flex;align-items:center;gap:20px;justify-content:space-between;border-radius:10px;background:#303e31;color:#f3eddf}.note-bottom span{font:8px var(--mono);letter-spacing:.09em;color:#c8bb9d}.note-bottom b{font-size:13px;letter-spacing:-.02em;text-align:center}
+@media(max-width:900px){.arcade-board{grid-template-columns:1fr}.arcade-side{padding:25px}.arcade-number{font-size:58px;margin:18px 0 10px}.dojo-stamp{right:28px;bottom:22px}.notes-grid{grid-template-columns:1fr 1fr}.note-card:last-child{grid-column:span 2}.note-card:last-child .note-visual{height:160px}}
+@media(max-width:700px){.arcade,.terminal-section,.field-notes{padding:76px 0}.arcade-main{padding:22px 17px}.game-options{grid-template-columns:1fr}.game-options button{min-height:48px}.dojo-stamp{width:72px;height:72px;font-size:8px}.shell-screen{height:230px;padding:16px;font-size:10px}.shell-input-row{gap:7px;padding:12px}.shell-input-row label{font-size:9px}.shell-input-row button{padding:8px}.shell-shortcuts{gap:6px}.notes-grid{grid-template-columns:1fr}.note-card:last-child{grid-column:auto}.note-card:last-child .note-visual{height:180px}.note-bottom{align-items:flex-start;flex-direction:column;gap:9px}.note-bottom b{text-align:left}}
+
 </style>
 </head>
 <body>
 <header class="nav"><div class="wrap nav-inner">
 <a class="brand" href="#top" aria-label="KernelGhost-gif home"><span class="brand-mark">KG</span><span>KernelGhost-gif<small>INDEPENDENT ENGINEERING</small></span></a>
 <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">MENU</button>
-<nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#work">PROJECTS</a><a href="#approach">APPROACH</a><a href="#buglab">BUG LAB</a><a href="#lab">THE LAB</a><a href="#toolkit">TOOLKIT</a><a href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">GITHUB ↗</a></nav>
+<nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#work">PROJECTS</a><a href="#approach">APPROACH</a><a href="#buglab">BUG LAB</a><a href="#arcade">DEBUG GAME</a><a href="#terminal">TERMINAL</a><a href="#lab">THE LAB</a><a href="#toolkit">TOOLKIT</a><a href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">GITHUB ↗</a></nav>
 <a class="nav-cta" href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">EXPLORE THE CODE ↗</a>
 </div></header>
 <main id="top">
@@ -207,6 +228,42 @@ footer{background:#28352b;border-color:#28352b}.copyright,.footer-links{color:#e
    <div><span class="bug-n">03</span><b>Added logging</b><small>Now the bug has a diary.</small></div>
    <div><span class="bug-n">04</span><b>Shipped anyway</b><small>With cautious optimism.</small></div>
   </div>
+ </div>
+</section>
+
+
+<section class="arcade" id="arcade">
+ <div class="wrap">
+  <div class="section-head reveal"><div><div class="eyebrow pink">Interactive debugging assessment</div><h2>Can you out-debug<br><em>the bug?</em></h2></div><p>Three incidents. Four possible explanations each. No Stack Overflow tab allowed. (We can tell if you open one.)</p></div>
+  <div class="arcade-board reveal">
+   <div class="arcade-side"><span class="arcade-label">THE DEBUGGING DOJO / TRAINING SIMULATOR</span><div class="arcade-number" id="gameRound">01<span> / 03</span></div><h3 id="gameTitle">The CI betrayal</h3><p id="gameDesc">Everything passes on your laptop. The continuous integration runner disagrees, loudly.</p><div class="game-meter"><i id="gameMeter"></i></div><div class="game-score">CORRECT DIAGNOSES <b id="gameScore">0</b></div><div class="dojo-stamp">NO HINTS.<br>ONLY VIBES.</div></div>
+   <div class="arcade-main"><div class="game-terminal-head"><span>incident.log</span><span id="gameStatus">AWAITING DIAGNOSIS</span></div><div class="game-log mono" id="gameLog"><span class="log-green">[INFO]</span> Build started<br><span class="log-green">[INFO]</span> Local environment: SUCCESS<br><span class="log-red">[FAIL]</span> CI environment: FAILURE<br><span class="log-muted">[?]</span> Root cause: not yet identified</div><h4>What would you investigate first?</h4><div class="game-options" id="gameOptions"><button type="button" data-choice="0">Delete the repository and start fresh</button><button type="button" data-choice="1">Check whether CI is using an older runtime</button><button type="button" data-choice="2">Blame the nearest available cable</button><button type="button" data-choice="3">Rename the branch to something intimidating</button></div><div class="game-feedback" id="gameFeedback" aria-live="polite">Choose a diagnosis to continue.</div><button type="button" class="game-next" id="gameNext" disabled>Next incident →</button></div>
+  </div>
+  <p class="arcade-footnote">This is a fictional training game. The bugs are imaginary. The emotional damage from debugging is, regrettably, realistic.</p>
+ </div>
+</section>
+
+<section class="terminal-section" id="terminal">
+ <div class="wrap">
+  <div class="section-head reveal"><div><div class="eyebrow orange">You have shell access (sort of)</div><h2>Explore the <em>command line.</em></h2></div><p>Type a command. Poke around. This terminal is a tiny interactive map of the projects and the person behind them.</p></div>
+  <div class="shell-window reveal">
+   <div class="shell-top"><div class="shell-dots"><i></i><i></i><i></i></div><span>visitor@kernelghost-gif:~</span><span class="shell-top-right">LOCAL SANDBOX</span></div>
+   <div class="shell-screen" id="shellOutput" aria-live="polite"><p>KernelGhost-gif shell v1.0 — welcome, curious human.</p><p>Type <b>help</b> to see what's available. Type <b>cat</b> for the actual project manager.</p></div>
+   <form class="shell-input-row" id="shellForm"><label for="shellInput">visitor@kg:~$</label><input id="shellInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="try: help" aria-label="Enter a terminal command"><button type="submit">RUN ↵</button></form>
+   <div class="shell-shortcuts"><span>TRY ONE:</span><button type="button" data-command="whoami">whoami</button><button type="button" data-command="projects">projects</button><button type="button" data-command="stack">stack</button><button type="button" data-command="cat">cat</button><button type="button" data-command="sudo make-coffee">sudo make-coffee</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="field-notes" id="fieldnotes">
+ <div class="wrap">
+  <div class="section-head reveal"><div><div class="eyebrow">Notes from the workbench</div><h2>Side quests &<br><em>other rabbit holes.</em></h2></div><p>Not every experiment becomes a repository with a roadmap. Some start with “I wonder if this is possible” and end three weekends later.</p></div>
+  <div class="notes-grid">
+   <article class="note-card note-orange reveal"><div class="note-visual"><span class="note-icon">▦</span><span class="note-index">FIELD NOTE / 001</span><div class="pixel-device"><i></i><i></i><i></i><b>LINUX</b></div></div><div class="note-copy"><span>ANDROID × LINUX</span><h3>A whole desktop. In a pocket.</h3><p>Getting Ubuntu desktop environments running through Termux and PRoot is a reminder that “not designed for this” is sometimes just another way of saying “interesting challenge”.</p></div></article>
+   <article class="note-card note-blue reveal"><div class="note-visual"><span class="note-icon">∿</span><span class="note-index">FIELD NOTE / 002</span><div class="neural-art"><i></i><i></i><i></i><i></i><i></i><b>TRAIN / TEST / REPEAT</b></div></div><div class="note-copy"><span>SMALL MODELS / BIG QUESTIONS</span><h3>Teaching tiny models new tricks.</h3><p>Building AI from scratch makes every abstraction visible: token IDs, tensors, loss curves, gradients and the humbling realisation that the model did exactly what the code said.</p></div></article>
+   <article class="note-card note-green reveal"><div class="note-visual"><span class="note-icon">⌖</span><span class="note-index">FIELD NOTE / 003</span><div class="road-art"><i></i><i></i><i></i><b>QUICKTOWN</b></div></div><div class="note-copy"><span>GODOT / WORLD BUILDING</span><h3>Rebuilding a world, one road at a time.</h3><p>A driving-game side quest inspired by the joy of getting the details right: terrain, roads, materials, scale and the tiny things that make a place feel believable.</p></div></article>
+  </div>
+  <div class="note-bottom reveal"><span>IMPORTANT RESEARCH FINDING</span><b>The best debugging tool is still a clear reproduction. The second-best is a snack.</b><span>— unofficial lab handbook</span></div>
  </div>
 </section>
 
@@ -274,6 +331,65 @@ const catAdvice=[
 let bugIndex=0,reportNumber=1,catIndex=0;
 const bugButton=document.getElementById('bugButton');
 if(bugButton)bugButton.addEventListener('click',()=>{let next;do{next=Math.floor(Math.random()*bugReports.length)}while(next===bugIndex);bugIndex=next;reportNumber++;const r=bugReports[bugIndex];document.getElementById('bugEmoji').textContent=r.emoji;document.getElementById('bugType').textContent=r.type;document.getElementById('bugTitle').textContent=r.title;document.getElementById('bugText').textContent=r.text;document.getElementById('bugSeverity').textContent=r.severity;document.getElementById('bugCause').textContent=r.cause;document.getElementById('bugCounter').textContent='REPORT #'+String(reportNumber).padStart(3,'0')});
+
+const gameCases=[
+ {title:"The CI betrayal",desc:"Everything passes on your laptop. The continuous integration runner disagrees, loudly.",log:'<span class="log-green">[INFO]</span> Build started<br><span class="log-green">[INFO]</span> Local environment: SUCCESS<br><span class="log-red">[FAIL]</span> CI environment: FAILURE<br><span class="log-muted">[?]</span> Root cause: not yet identified',options:["Delete the repository and start fresh","Check whether CI is using an older runtime","Blame the nearest available cable","Rename the branch to something intimidating"],answer:1,why:"Correct. Different runtime versions can support different language features. Check the runtime pinned in CI before blaming the code.",nope:"Tempting, but the commit history is innocent for now. Compare the local and CI environments first."},
+ {title:"The disappearing response",desc:"Clicking the same action quickly sometimes shows the result from the previous request.",log:'<span class="log-green">[INFO]</span> Request A started<br><span class="log-green">[INFO]</span> Request B started<br><span class="log-red">[WARN]</span> Response A arrived last<br><span class="log-muted">[?]</span> UI now displays stale data',options:["Add a longer loading animation","Inspect request ordering and shared state updates","Change the button colour","Restart the user's browser"],answer:1,why:"Exactly. The responses can arrive out of order. Guard state updates with request identity, cancellation or an appropriate concurrency strategy.",nope:"That might make the symptom harder to notice, but the underlying timing problem is still there. Inspect the order requests complete."},
+ {title:"Permission denied",desc:"A script runs with bash install.sh, but executing ./install.sh fails on a fresh clone.",log:'<span class="log-green">[INFO]</span> File exists: install.sh<br><span class="log-green">[INFO]</span> bash install.sh: SUCCESS<br><span class="log-red">[FAIL]</span> ./install.sh: Permission denied<br><span class="log-muted">[?]</span> What changed?',options:["The CPU is too shy","The file may not have its executable bit set","Install a different text editor","Rename it to install-final-FINAL.sh"],answer:1,why:"Correct. Check the executable permission and commit mode. chmod +x install.sh sets it locally; make sure Git records the mode change.",nope:"The filename is not the issue. Compare how the shell invokes the file with its executable permission bits."}
+];
+let gameIndex=0,gameScore=0,gameAnswered=false,gameFinished=false;
+function renderGame(){
+ const g=gameCases[gameIndex];gameAnswered=false;gameFinished=false;
+ document.getElementById('gameRound').innerHTML=String(gameIndex+1).padStart(2,'0')+'<span> / 03</span>';
+ document.getElementById('gameTitle').textContent=g.title;document.getElementById('gameDesc').textContent=g.desc;
+ document.getElementById('gameLog').innerHTML=g.log;document.getElementById('gameMeter').style.width=((gameIndex+1)/3*100)+'%';
+ document.getElementById('gameScore').textContent=gameScore;document.getElementById('gameStatus').textContent='AWAITING DIAGNOSIS';
+ document.getElementById('gameFeedback').textContent='Choose a diagnosis to continue.';document.getElementById('gameFeedback').className='game-feedback';
+ document.getElementById('gameNext').disabled=true;document.getElementById('gameNext').textContent=gameIndex===2?'See your results →':'Next incident →';
+ const container=document.getElementById('gameOptions');container.innerHTML='';
+ g.options.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>answerGame(i));container.appendChild(b)});
+}
+function answerGame(choice){
+ if(gameAnswered)return;gameAnswered=true;const g=gameCases[gameIndex],buttons=[...document.querySelectorAll('#gameOptions button')],correct=choice===g.answer;
+ if(correct)gameScore++;buttons.forEach((b,i)=>{b.disabled=true;if(i===g.answer)b.classList.add('correct');else if(i===choice)b.classList.add('incorrect')});
+ document.getElementById('gameScore').textContent=gameScore;document.getElementById('gameStatus').textContent=correct?'DIAGNOSIS ACCEPTED':'DIAGNOSIS REJECTED';
+ const feedback=document.getElementById('gameFeedback');feedback.textContent=(correct?'Nice catch. ':'Not quite. ')+(correct?g.why:g.nope);feedback.className='game-feedback '+(correct?'good':'bad');document.getElementById('gameNext').disabled=false;
+}
+const nextGame=document.getElementById('gameNext');
+if(nextGame)nextGame.addEventListener('click',()=>{
+ if(gameFinished){gameIndex=0;gameScore=0;renderGame();return}
+ if(gameIndex<2){gameIndex++;renderGame();return}
+ const percentage=Math.round(gameScore/3*100),title=gameScore===3?'Senior Bug Whisperer':gameScore===2?'Competent Creature of the Console':gameScore===1?'Promising Intern, Needs Snacks':'The Bug Has Become the Mentor';
+ document.getElementById('gameTitle').textContent=title;document.getElementById('gameDesc').textContent='Final score: '+gameScore+' / 3. '+(gameScore===3?'The bugs fear you.':gameScore===2?'A solid debugging session.':'Every great engineer starts somewhere. The bug is hiring.');
+ document.getElementById('gameLog').innerHTML='<span class="log-green">[DONE]</span> Assessment complete<br><span class="log-green">[INFO]</span> Correct diagnoses: '+gameScore+'/3<br><span class="log-muted">[NOTE]</span> Please collect your imaginary certificate.';
+ document.getElementById('gameOptions').innerHTML='<div style="grid-column:1/-1;padding:20px;border-radius:8px;background:#e8eddd;color:#47583e;font-weight:700">DEBUGGING ENERGY: '+percentage+'%<br><small style="font-weight:400">Officially unofficial certification awarded.</small></div>';
+ document.getElementById('gameStatus').textContent='SESSION COMPLETE';document.getElementById('gameFeedback').textContent='Remember: reproduce it, isolate it, verify the fix. Then celebrate with snacks.';
+ document.getElementById('gameFeedback').className='game-feedback good';gameFinished=true;nextGame.disabled=false;nextGame.textContent='Play again ↻';
+});
+if(nextGame)renderGame();
+
+const shellOutput=document.getElementById('shellOutput'),shellInput=document.getElementById('shellInput');
+const shellCommands={
+ help:'Available commands:<br><b>whoami</b> — identity check<br><b>projects</b> — inspect current projects<br><b>stack</b> — show the toolbox<br><b>cat</b> — summon management<br><b>date</b> — check the local clock<br><b>sudo make-coffee</b> — request critical infrastructure<br><b>clear</b> — pretend none of this happened',
+ whoami:'<span class="shell-line">KernelGhost-gif</span><br>Independent builder of systems, tools and interesting problems.<br>Current status: curious. Sleep status: negotiable.',
+ projects:'<span class="shell-line">/projects</span><br>├── szh / BrainOS — operating systems<br>├── atlas-ai — model experiments<br>├── udroid-download — Linux on Android<br>├── Tell-Code — developer tooling<br>├── ORBIT — systems infrastructure<br>└── linux — kernel fork<br><br>Use the PROJECTS section for repository links.',
+ stack:'<span class="shell-line">Languages:</span> Rust · C/C++ · Python · Shell<br><span class="shell-line">Systems:</span> Linux · boot flows · PRoot · containers<br><span class="shell-line">AI:</span> PyTorch · model training<br><span class="shell-line">Workflow:</span> Git · GitHub Actions · testing',
+ cat:'<span class="shell-line">CEO / CHIEF DEBUGGING OFFICER FOUND</span><br>Role: keyboard occupancy<br>Special skill: sleeping during incident response<br>Availability: whenever food is involved<br>Performance review: purrfect. No notes.',
+ 'sudo make-coffee':'<span class="shell-error">sudo: permission denied</span><br>The cat has revoked your caffeine privileges.<br>Reason: you were typing too loudly.',
+ date:()=>new Date().toString(),
+ 'rm -rf /':'<span class="shell-error">Permission denied.</span><br>Nice try. This portfolio has backups and boundaries.',
+ exit:'There is no escape. You are now emotionally invested in the projects.'
+};
+function runShell(raw){
+ const cmd=raw.trim().toLowerCase();if(!cmd)return;if(cmd==='clear'){shellOutput.innerHTML='';return}
+ const line=document.createElement('p');line.innerHTML='<span class="shell-command">visitor@kg:~$</span> '+raw.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));shellOutput.appendChild(line);
+ const result=document.createElement('p');result.innerHTML=Object.prototype.hasOwnProperty.call(shellCommands,cmd)?(typeof shellCommands[cmd]==='function'?shellCommands[cmd]():shellCommands[cmd]):'<span class="shell-error">command not found:</span> '+raw+'<br>Try <b>help</b>. Even the terminal needs instructions.';
+ shellOutput.appendChild(result);while(shellOutput.children.length>24)shellOutput.removeChild(shellOutput.firstChild);shellOutput.scrollTop=shellOutput.scrollHeight;
+}
+const shellForm=document.getElementById('shellForm');
+if(shellForm)shellForm.addEventListener('submit',e=>{e.preventDefault();runShell(shellInput.value);shellInput.value='';shellInput.focus()});
+document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>{shellInput.value=b.dataset.command;runShell(shellInput.value);shellInput.value=''}));
+
 const catButton=document.getElementById('catButton');
 if(catButton)catButton.addEventListener('click',()=>{catIndex=(catIndex+1)%catAdvice.length;document.getElementById('catQuote').textContent='“'+catAdvice[catIndex]+'”'});
 
