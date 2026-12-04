@@ -111,13 +111,42 @@ footer{background:#28352b;border-color:#28352b}.copyright,.footer-links{color:#e
 }
 @media(prefers-reduced-motion:reduce){.hero-photo.profile-photo img{transform:scale(1.13)}}
 
+
+/* A little personality: the Bug Lab */
+.hero-aside{margin:26px 0 0;color:#8a8b7c;font:10px var(--mono);letter-spacing:.025em}
+.bug-lab{padding:105px 0 110px;background:#e8e2d5;border-top:1px solid rgba(34,37,31,.13);border-bottom:1px solid rgba(34,37,31,.13);color:#25271f;position:relative;overflow:hidden}
+.bug-lab:before{content:"";position:absolute;right:-160px;top:-180px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(220,101,63,.13),transparent 68%);pointer-events:none}
+.bug-heading{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:35px;position:relative}
+.bug-heading h2{font-size:clamp(36px,5vw,58px);letter-spacing:-.075em;line-height:1.05;margin:14px 0 0;color:#25271f}.bug-heading h2 em{font-style:normal;color:#c45434}
+.bug-heading>p{max-width:420px;color:#686b5e;font-size:13px;line-height:1.9;margin:0}
+.bug-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:18px;position:relative}
+.bug-console{border-radius:15px;overflow:hidden;background:#202a25;color:#f4f1e7;box-shadow:0 22px 50px rgba(46,51,39,.15);border:1px solid rgba(26,34,28,.25)}
+.console-bar{height:44px;display:flex;align-items:center;gap:13px;padding:0 16px;background:#303b32;border-bottom:1px solid rgba(255,255,255,.1);font:9px var(--mono);color:#d1d6c8}
+.console-dots{display:flex;gap:5px}.console-dots i{display:block;width:7px;height:7px;border-radius:50%;background:#e78c68}.console-dots i:nth-child(2){background:#e4c36e}.console-dots i:nth-child(3){background:#91b67e}.console-bar b{margin-left:auto;font-weight:400;color:#a7d98d}
+.console-content{padding:24px 26px 20px}.console-prompt{font-size:10px;color:#9ed4b1}.console-status{display:flex;justify-content:space-between;align-items:center;margin-top:20px;color:#8c9b8b;font:9px var(--mono);letter-spacing:.08em}
+.status-pill{border:1px solid rgba(158,212,177,.35);border-radius:20px;padding:5px 9px;color:#a9d9b5}
+.bug-result{padding:24px 0 20px;min-height:190px}.bug-emoji{font-size:30px;margin-bottom:8px}.bug-type{font-size:9px;letter-spacing:.16em;color:#d8a06d}.bug-result h3{font-size:27px;letter-spacing:-.06em;line-height:1.1;margin:8px 0 10px;color:#fff8e8}.bug-result p{color:#b5c2b2;font-size:12px;line-height:1.8;max-width:420px;margin:0}
+.bug-meta{display:flex;gap:26px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.13);padding:15px 0;color:#849487;font:9px var(--mono);letter-spacing:.08em}.bug-meta b{display:block;color:#e6e8db;font-weight:400;margin-top:5px;font-size:10px;letter-spacing:0}
+.bug-button,.cat-button{border:0;cursor:pointer;display:inline-flex;align-items:center;gap:15px;padding:12px 16px;border-radius:7px;background:#d96b48;color:#fffaf0;font:10px var(--mono);letter-spacing:.05em;transition:transform .2s,background .2s}.bug-button:hover,.cat-button:hover{transform:translateY(-2px);background:#bd5134}.bug-button span,.cat-button span{font-size:16px}.console-foot{margin:17px 0 0;color:#7e8d7f;font-size:8px;line-height:1.6}
+.cat-card{position:relative;overflow:hidden;min-height:440px;border-radius:15px;background:#f8f3e8;border:1px solid rgba(34,37,31,.14);display:grid;grid-template-columns:.78fr 1.22fr;box-shadow:0 18px 44px rgba(46,51,39,.08)}
+.cat-photo{min-height:100%;overflow:hidden;background:#d4d0c2}.cat-photo img{height:100%;width:100%;object-fit:cover;object-position:center;filter:saturate(.84)}
+.cat-copy{padding:29px 24px 28px;align-self:center}.cat-copy h3{font-size:27px;letter-spacing:-.065em;line-height:1.1;margin:13px 0}.cat-copy p{font-size:12px;color:#6a6e61;line-height:1.9}
+.cat-quote{margin:21px 0;padding:15px 16px;background:#ece5d7;border-left:3px solid #c95e3d;color:#4d5047;font-size:13px;font-weight:700;line-height:1.5;min-height:70px;display:flex;align-items:center}
+.cat-button{background:#78845f}.cat-button:hover{background:#596747}.cat-stamp{position:absolute;top:17px;left:16px;background:#fff9ed;color:#343b2e;border-radius:4px;padding:7px 9px;font:8px var(--mono);letter-spacing:.08em;transform:rotate(-4deg);box-shadow:0 4px 14px #0002}
+.bug-badges{margin-top:17px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.bug-badges>div{padding:17px 16px;background:#f7f2e8;border:1px solid rgba(34,37,31,.12);border-radius:9px;position:relative}
+.bug-n{display:block;color:#c45b3b;font:10px var(--mono);margin-bottom:8px}.bug-badges b{display:block;font-size:12px;color:#292c23}.bug-badges small{display:block;margin-top:4px;color:#777a6e;font-size:10px}
+@media(max-width:900px){.bug-grid{grid-template-columns:1fr}.cat-card{min-height:340px}.cat-photo{min-height:340px}}
+@media(max-width:700px){.hero-aside{font-size:9px}.bug-lab{padding:76px 0}.bug-heading{display:block}.bug-heading>p{margin-top:15px}.console-content{padding:21px 19px}.cat-card{grid-template-columns:.75fr 1.25fr;min-height:330px}.cat-copy{padding:20px 15px}.cat-copy h3{font-size:22px}.cat-copy p{font-size:11px}.cat-quote{font-size:11px;padding:12px}.bug-badges{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.cat-card{grid-template-columns:1fr}.cat-photo{height:215px;min-height:215px}.cat-photo img{object-position:center 44%}.cat-copy{padding:22px}.cat-stamp{top:12px;left:12px}}
+
 </style>
 </head>
 <body>
 <header class="nav"><div class="wrap nav-inner">
 <a class="brand" href="#top" aria-label="KernelGhost-gif home"><span class="brand-mark">KG</span><span>KernelGhost-gif<small>INDEPENDENT ENGINEERING</small></span></a>
 <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">MENU</button>
-<nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#work">PROJECTS</a><a href="#approach">APPROACH</a><a href="#lab">THE LAB</a><a href="#toolkit">TOOLKIT</a><a href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">GITHUB ↗</a></nav>
+<nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#work">PROJECTS</a><a href="#approach">APPROACH</a><a href="#buglab">BUG LAB</a><a href="#lab">THE LAB</a><a href="#toolkit">TOOLKIT</a><a href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">GITHUB ↗</a></nav>
 <a class="nav-cta" href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">EXPLORE THE CODE ↗</a>
 </div></header>
 <main id="top">
@@ -125,9 +154,9 @@ footer{background:#28352b;border-color:#28352b}.copyright,.footer-links{color:#e
 <div class="hero-copy">
 <div class="eyebrow">Independent developer · Open source</div>
 <h1>Build beyond<br><span class="line2">the surface.</span></h1>
-<p class="hero-desc">The most interesting software is often the part you <strong>don't see</strong>. I explore the layers underneath — from Linux kernels and runtimes to AI models and developer tools — then turn the experiments into real, inspectable projects.</p>
+<p class="hero-desc">The most interesting software is often the part you <strong>don't see</strong>. I build Linux systems, AI experiments and developer tools — then spend a frankly unreasonable amount of time asking why a computer has chosen violence.</p>
 <div class="hero-actions"><a class="btn primary" href="#work">Explore the projects <span class="arrow">↘</span></a><a class="btn secondary" href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">Visit GitHub <span class="arrow">↗</span></a></div>
-<div class="hero-proof"><div class="proof"><b>Systems</b><span>Low-level engineering</span></div><div class="proof"><b>Experiments</b><span>Build · test · learn</span></div><div class="proof"><b>Open source</b><span>Work in the open</span></div></div>
+<div class="hero-proof"><div class="proof"><b>Systems</b><span>Low-level engineering</span></div><div class="proof"><b>Experiments</b><span>Build · test · learn</span></div><div class="proof"><b>Open source</b><span>Work in the open</span></div></div><p class="hero-aside">Maintained by KernelGhost-gif. Supervised by a cat with questionable work ethic.</p>
 </div>
 <div class="hero-art"><div class="hero-glow"></div><div class="hero-photo profile-photo"><img src="profile.webp" alt="KernelGhost-gif profile picture" fetchpriority="high"></div><div class="hero-caption"><span>Inside the machine</span><b>Curiosity, compiled into code.</b></div><div class="orbit-chip"><b>●</b> SYSTEMS / SOFTWARE / IDEAS</div><div class="image-sticker">BUILT TO BE UNDERSTOOD ↗</div></div>
 </div></section>
@@ -142,6 +171,45 @@ footer{background:#28352b;border-color:#28352b}.copyright,.footer-links{color:#e
 <a class="project reveal" href="https://github.com/KernelGhost-gif/orbit" target="_blank" rel="noreferrer" style="--accent:var(--pink);--tint:rgba(255,91,176,.23)"><div class="project-image"><img loading="lazy" src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1100&q=85" alt="Rows of illuminated servers inside a data center"><span class="project-image-label">05 / infrastructure</span></div><span class="project-go">↗</span><div class="project-body"><span class="project-kicker">Rust · Linux primitives · Containers</span><h3>Project ORBIT</h3><p>A from-scratch systems design effort aimed at understanding container runtimes and orchestration from their foundations: process isolation, namespaces, resource controls, lifecycle management and distributed coordination.</p><div class="project-meta"><strong>Explores</strong><div class="chips"><span class="chip">Rust</span><span class="chip">Linux syscalls</span><span class="chip">Isolation</span><span class="chip">Runtime design</span></div></div></div></a>
 <a class="project reveal" href="https://github.com/KernelGhost-gif/linux" target="_blank" rel="noreferrer" style="--accent:var(--lime);--tint:rgba(178,235,81,.2)"><div class="project-image"><img loading="lazy" src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1100&q=85" alt="Printed circuit board representing low-level computing"><span class="project-image-label">06 / kernel development</span></div><span class="project-go">↗</span><div class="project-body"><span class="project-kicker">Upstream · Git · Kernel internals</span><h3>Linux kernel work</h3><p>Maintaining a personal Linux kernel fork and tracking upstream development. A hands-on way to learn how a huge, collaborative codebase evolves and how changes move through branches, commits and automation.</p><div class="project-meta"><strong>Explores</strong><div class="chips"><span class="chip">Linux kernel</span><span class="chip">Git workflows</span><span class="chip">Upstream sync</span></div></div></div></a>
 </div></div></section>
+
+<section class="bug-lab" id="buglab">
+ <div class="wrap">
+  <div class="bug-heading reveal">
+   <div><div class="eyebrow orange">The department of unexpected behaviour</div><h2>Welcome to the <em>bug lab.</em></h2></div>
+   <p>Real engineering involves curiosity, careful testing and the occasional bug that appears to have read the code better than its author.</p>
+  </div>
+  <div class="bug-grid">
+   <div class="bug-console reveal">
+    <div class="console-bar"><div class="console-dots"><i></i><i></i><i></i></div><span>kernelghost@bug-lab — diagnostic console</span><b>● ONLINE-ISH</b></div>
+    <div class="console-content">
+     <div class="console-prompt mono">~/debugging $ ./diagnose --today</div>
+     <div class="console-status"><span class="status-pill">SIMULATION MODE</span><span class="mono" id="bugCounter">REPORT #001</span></div>
+     <div class="bug-result">
+      <div class="bug-emoji" id="bugEmoji">🪲</div>
+      <div class="bug-type mono" id="bugType">CURRENT INCIDENT</div>
+      <h3 id="bugTitle">It works on my machine.</h3>
+      <p id="bugText">The machine in question has declined to provide a witness statement.</p>
+     </div>
+     <div class="bug-meta"><span>SEVERITY <b id="bugSeverity">Mildly concerning</b></span><span>ROOT CAUSE <b id="bugCause">Unclear. Naturally.</b></span></div>
+     <button class="bug-button" id="bugButton" type="button">Find another bug <span>↻</span></button>
+     <p class="console-foot mono">NOTE: This diagnostic tool is entirely unserious. Please do not deploy it to production.</p>
+    </div>
+   </div>
+   <div class="cat-card reveal">
+    <div class="cat-photo"><img src="profile.webp" alt="KernelGhost-gif's cat-themed profile picture"></div>
+    <div class="cat-copy"><div class="eyebrow">Meet the quality assurance team</div><h3>The Chief Debugging Officer.</h3><p>Specialities include sitting on the keyboard, inspecting the cursor, and sleeping through every incident review.</p><div class="cat-quote" id="catQuote">“Have you tried turning it off and taking a nap?”</div><button class="cat-button" id="catButton" type="button">Request expert advice <span>↗</span></button></div>
+    <span class="cat-stamp">100% CAT-IFIED QA</span>
+   </div>
+  </div>
+  <div class="bug-badges reveal">
+   <div><span class="bug-n">01</span><b>Works locally</b><small>Famous last words.</small></div>
+   <div><span class="bug-n">02</span><b>Fixed one thing</b><small>Three new things broke.</small></div>
+   <div><span class="bug-n">03</span><b>Added logging</b><small>Now the bug has a diary.</small></div>
+   <div><span class="bug-n">04</span><b>Shipped anyway</b><small>With cautious optimism.</small></div>
+  </div>
+ </div>
+</section>
+
 <section class="story" id="approach"><div class="wrap story-grid">
 <div class="story-visual reveal"><div class="story-img"><img loading="lazy" src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1100&q=85" alt="Bright modern workspace with several people collaborating on technology"></div><div class="story-note"><b>Make the invisible parts understandable.</b><span>Curiosity → prototypes → working systems</span></div></div>
 <div class="story-content reveal"><div class="eyebrow orange">How the work gets done</div><h2>From the first <span>question</span> to a working build.</h2><p>KernelGhost-gif is an independent engineering space for building, breaking, learning and shipping. The work moves between low-level systems and user-facing tools, but the process stays consistent: understand the problem, inspect the fundamentals, build a small working slice, then test it against reality.</p><p>That means caring about the parts that are easy to skip: clean build steps, repeatable environments, clear logs, failure handling, documentation and verification. A project should be more than a good screenshot — it should be something another person can run and examine.</p>
@@ -182,5 +250,32 @@ navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLin
 document.getElementById('year').textContent=new Date().getFullYear();
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.1});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+const bugReports=[
+ {emoji:"🪲",type:"CURRENT INCIDENT",title:"It works on my machine.",text:"The machine in question has declined to provide a witness statement.",severity:"Mildly concerning",cause:"Unclear. Naturally."},
+ {emoji:"🧩",type:"CONFIGURATION MYSTERY",title:"One missing character.",text:"A single comma has brought an entire afternoon to its knees. The comma remains unapologetic.",severity:"Emotionally expensive",cause:"Punctuation with power"},
+ {emoji:"🫠",type:"REGRESSION DETECTED",title:"Fixed the bug. Made three.",text:"The original issue is gone. It has left behind a small family of exciting new problems.",severity:"Family-sized",cause:"Optimism"},
+ {emoji:"🐛",type:"ENVIRONMENTAL ANOMALY",title:"Only fails in production.",text:"Local tests pass. Staging passes. Production has developed its own interpretation of the specification.",severity:"Please sit down",cause:"Environment differences"},
+ {emoji:"⌛",type:"PERFORMANCE INCIDENT",title:"This should be O(1).",text:"It is technically O(1), if you ignore the 47 things happening inside that one operation.",severity:"CPU is sweating",cause:"A suspicious abstraction"},
+ {emoji:"🧙",type:"UNREPRODUCIBLE EVENT",title:"The bug vanished.",text:"You opened the debugger and it stopped happening. The bug knows you are watching.",severity:"Paranormal",cause:"Debugger intimidation"},
+ {emoji:"📦",type:"DEPENDENCY ALERT",title:"It worked yesterday.",text:"A package update arrived overnight. Nobody invited it. It brought breaking changes.",severity:"Coffee required",cause:"Surprise update"},
+ {emoji:"🐈",type:"APPROVAL REQUIRED",title:"The cat sat on Escape.",text:"The test suite was interrupted by a furry external contributor. No action items were assigned.",severity:"Purr-critical",cause:"Keyboard occupancy"}
+];
+const catAdvice=[
+ "Have you tried turning it off and taking a nap?",
+ "The bug is probably under the keyboard. I checked. Twice.",
+ "Works on my nap. Ship it.",
+ "Have you tried adding more RAM? To your brain.",
+ "I recommend a clean rebuild. Of the human.",
+ "The logs are verbose. I prefer silence.",
+ "I have reviewed your pull request. I sat on it. Approved.",
+ "It is not a bug. It is an undocumented feature. Now feed me."
+];
+let bugIndex=0,reportNumber=1,catIndex=0;
+const bugButton=document.getElementById('bugButton');
+if(bugButton)bugButton.addEventListener('click',()=>{let next;do{next=Math.floor(Math.random()*bugReports.length)}while(next===bugIndex);bugIndex=next;reportNumber++;const r=bugReports[bugIndex];document.getElementById('bugEmoji').textContent=r.emoji;document.getElementById('bugType').textContent=r.type;document.getElementById('bugTitle').textContent=r.title;document.getElementById('bugText').textContent=r.text;document.getElementById('bugSeverity').textContent=r.severity;document.getElementById('bugCause').textContent=r.cause;document.getElementById('bugCounter').textContent='REPORT #'+String(reportNumber).padStart(3,'0')});
+const catButton=document.getElementById('catButton');
+if(catButton)catButton.addEventListener('click',()=>{catIndex=(catIndex+1)%catAdvice.length;document.getElementById('catQuote').textContent='“'+catAdvice[catIndex]+'”'});
+
 </script>
 </body></html>
