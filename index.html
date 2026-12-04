@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080b18">
-<meta name="description" content="KernelGhost is an independent engineering space exploring Linux, systems software, AI, developer tools and infrastructure.">
-<meta property="og:title" content="KernelGhost — Build beyond the surface">
+<meta name="description" content="KernelGhost-gif is an independent engineering space exploring Linux, systems software, AI, developer tools and infrastructure.">
+<meta property="og:title" content="KernelGhost-gif — Build beyond the surface">
 <meta property="og:description" content="Systems, software and experiments built in the open.">
 <meta property="og:type" content="website">
-<title>KernelGhost — Build beyond the surface</title>
+<title>KernelGhost-gif — Build beyond the surface</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -43,11 +43,79 @@ footer{padding:26px 0 36px;border-top:1px solid var(--line);background:rgba(6,9,
 @media(max-width:700px){.wrap{width:calc(100% - 36px)}.nav{height:68px}.menu-btn{display:block}.nav-links{display:none;position:absolute;top:67px;left:0;right:0;padding:22px 20px;background:rgba(8,11,24,.98);border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:20px}.nav-links.open{display:flex}.nav-cta{display:none}.hero{padding:72px 0 55px;min-height:unset}.hero-grid{grid-template-columns:1fr;gap:16px}.hero h1{font-size:clamp(53px,13vw,76px)}.hero-desc{font-size:14px}.hero-art{min-height:380px;margin:10px 0}.hero-photo{inset:15px 10px 18px 10px}.hero-caption{left:35px;bottom:45px}.orbit-chip{right:0;top:20px}.image-sticker{left:0;top:75px}.hero-proof{gap:15px}.proof b{font-size:14px}.marquee-inner{justify-content:flex-start;gap:14px 22px}.marquee-item{font-size:9px}section{padding:76px 0}.section-head{display:block;margin-bottom:28px}.section-head p{margin-top:15px}.project-grid{grid-template-columns:1fr}.project-image{height:195px}.story{padding:75px 0}.story-grid{grid-template-columns:1fr;gap:34px}.story-visual{min-height:340px}.story-content h2{font-size:38px}.gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:210px 160px}.gallery-tile:first-child{grid-column:span 2;grid-row:auto}.gallery-grid .gallery-tile:nth-child(4){display:none}.cap-grid{grid-template-columns:1fr 1fr}.cap{padding:17px}.stack-grid{grid-template-columns:1fr 1fr}.cta{padding:65px 0}.cta-box{padding:35px 24px}.cta-box:after{font-size:175px;right:6px}.footer-inner{align-items:flex-start;flex-direction:column}}
 @media(max-width:420px){.cap-grid,.stack-grid{grid-template-columns:1fr}.story-list{grid-template-columns:1fr}.hero-art{min-height:320px}.project-image{height:175px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* KernelGhost-gif visual identity — warm editorial / studio palette */
+:root{
+  --bg:#f3eee3;--surface:#fffaf1;--surface2:#e9e1d3;--ink:#22251f;
+  --muted:#666b60;--line:rgba(34,37,31,.16);
+  --cyan:#dc653f;--blue:#6f93a0;--purple:#78845f;--pink:#c7815b;
+  --orange:#d86a42;--lime:#a3a65d;
+}
+body{background:var(--bg);color:var(--ink)}
+body:before{background:radial-gradient(ellipse at 5% 10%,rgba(220,101,63,.13),transparent 34%),radial-gradient(ellipse at 92% 17%,rgba(111,147,160,.15),transparent 35%),radial-gradient(ellipse at 47% 92%,rgba(120,132,95,.12),transparent 42%),linear-gradient(135deg,#f6f0e5,#efe9dc 58%,#f7f1e7)}
+body:after{opacity:.055;background-image:linear-gradient(rgba(39,42,34,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(39,42,34,.25) 1px,transparent 1px)}
+.nav{background:rgba(243,238,227,.88);border-bottom-color:rgba(34,37,31,.16);backdrop-filter:blur(16px)}
+.brand{color:#24271f}.brand-mark{color:#fff;background:linear-gradient(140deg,#e47a4d,#c94e31);box-shadow:0 7px 20px rgba(201,78,49,.2)}
+.brand small{color:#74786c}.nav-links{color:#464c42}.nav-links a:hover{color:#c84f32}
+.nav-cta{border-color:#c65b3b;color:#b84c30}.nav-cta:hover{background:#c65b3b;color:#fff}
+.menu-btn{border-color:rgba(34,37,31,.25);color:#24271f}
+.eyebrow{color:#b94e32}.eyebrow.pink{color:#78845f}.eyebrow.orange{color:#6f8390}
+.hero{min-height:700px}.hero h1{color:#24271f}.hero h1 .line2{background:linear-gradient(90deg,#d95634,#e49b4d 42%,#78845f 78%,#6f93a0);background-clip:text;-webkit-background-clip:text}
+.hero-desc{color:#5e6258}.hero-desc strong{color:#24271f}
+.btn{border-color:rgba(34,37,31,.22);color:#252820}
+.btn.primary{background:#d95f3b;color:#fff;border:1px solid #d95f3b;box-shadow:0 9px 26px rgba(196,82,48,.19)}
+.btn.primary:hover{background:#bd4c30;box-shadow:0 12px 28px rgba(196,82,48,.24)}
+.btn.secondary:hover{border-color:#78845f;color:#66734e}
+.proof{border-left-color:#78845f}.proof:nth-child(2){border-color:#d95f3b}.proof:nth-child(3){border-color:#6f93a0}
+.proof b{color:#24271f}.proof span{color:#73786c}
+.hero-art{min-height:500px}.hero-glow{background:radial-gradient(circle,rgba(218,119,70,.2),rgba(120,132,95,.1) 48%,transparent 72%)}
+.hero-photo.profile-photo{inset:auto;position:relative;width:min(410px,86%);height:auto;aspect-ratio:1;border-radius:50%;overflow:hidden;border:9px solid #fffaf1;outline:1px solid rgba(34,37,31,.2);transform:rotate(-3deg);box-shadow:0 22px 55px rgba(64,52,35,.2),12px 14px 0 rgba(120,132,95,.17)}
+.hero-photo.profile-photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.13);filter:saturate(.9) contrast(1.04)}
+.hero-photo.profile-photo:after{background:linear-gradient(145deg,rgba(220,101,63,.05),transparent 55%);mix-blend-mode:multiply}
+.hero-caption{left:12px;bottom:35px;max-width:228px;background:#fffaf1;color:#292b24;border:1px solid rgba(34,37,31,.13);border-radius:5px;padding:15px 17px;box-shadow:0 12px 30px rgba(64,52,35,.15);transform:rotate(-4deg)}
+.hero-caption span{color:#78845f}.hero-caption b{color:#262820;font-size:19px}
+.orbit-chip{right:-3px;top:42px;background:#e4ead9;border-color:#a7b294;color:#394132;box-shadow:0 12px 26px rgba(55,65,43,.12)}
+.orbit-chip b{color:#d95f3b}.image-sticker{left:0;top:105px;background:#d95f3b;color:#fff;box-shadow:0 12px 26px rgba(177,73,45,.2)}
+.marquee{background:#28352b;border-color:#28352b}.marquee-item{color:#f0eadc}.marquee-item i{box-shadow:none}
+section{color:#24271f}.section-head h2{color:#24271f}.section-head h2 em{color:#b95034}.section-head p{color:#666b60}
+.project{background:#fffaf1;border-color:rgba(44,45,35,.17);box-shadow:0 8px 25px rgba(68,56,38,.045)}
+.project:hover{border-color:rgba(191,91,57,.5);box-shadow:0 20px 45px rgba(68,56,38,.12)}
+.project-image:after{background:linear-gradient(0deg,rgba(27,31,25,.68),transparent 67%),linear-gradient(135deg,var(--tint,rgba(220,101,63,.12)),transparent 58%)}
+.project-body{background:#fffaf1}.project h3{color:#24271f}.project p{color:#65695e}
+.project-meta{border-top-color:rgba(34,37,31,.13)}.project-meta strong{color:#72776b}
+.chip{border-color:rgba(51,55,43,.17);background:#f1ecdf;color:#555b4f}
+.project-go{color:#fff;background:var(--accent,#d95f3b)}
+.story{background:linear-gradient(105deg,rgba(220,101,63,.09),rgba(120,132,95,.12) 52%,rgba(111,147,160,.12));border-color:rgba(34,37,31,.16)}
+.story-img{border-color:rgba(34,37,31,.18);box-shadow:0 20px 55px rgba(60,50,34,.16)}
+.story-img:after{background:linear-gradient(0deg,rgba(29,32,25,.5),transparent 65%),linear-gradient(135deg,rgba(220,101,63,.1),transparent 55%)}
+.story-note{background:linear-gradient(135deg,#e7a05f,#d95f3b);color:#fff;box-shadow:0 16px 38px rgba(75,51,32,.18)}
+.story-content h2{color:#24271f}.story-content h2 span{color:#b95034}
+.story-content p{color:#61665b}.story-list div{background:#fffaf1;border-color:rgba(34,37,31,.14)}
+.story-list b{color:#2b2e25}.story-list span{color:#6a7064}
+.gallery{background:transparent}.gallery-tile{border-color:rgba(34,37,31,.17);box-shadow:0 8px 20px rgba(65,53,35,.07)}
+.gallery-tile:after{background:linear-gradient(0deg,rgba(24,29,24,.76),transparent 68%)}
+.cap{background:#fffaf1;border-color:rgba(34,37,31,.15);box-shadow:0 8px 22px rgba(65,53,35,.045)}
+.cap h3{color:#282b23}.cap p{color:#666b60}
+.stack{background:#e9e3d7;border-color:rgba(34,37,31,.14)}
+.stack-card{background:#f8f3e9;border-color:rgba(34,37,31,.15)}
+.stack-card p{color:#5d655b}
+.cta-box{background:radial-gradient(ellipse at 85% 0%,rgba(111,147,160,.23),transparent 42%),radial-gradient(ellipse at 8% 100%,rgba(220,101,63,.14),transparent 43%),#e5e6d8;border-color:rgba(85,100,66,.35);box-shadow:0 14px 35px rgba(65,53,35,.08)}
+.cta-box h2{color:#24271f}.cta-box p{color:#5f665b}.cta-box:after{color:rgba(50,58,43,.055)}
+footer{background:#28352b;border-color:#28352b}.copyright,.footer-links{color:#e5e0d4}.footer-links a:hover{color:#f2a36b}
+@media(max-width:700px){
+ .nav-links{background:#f3eee3;border-bottom-color:rgba(34,37,31,.16)}
+ .hero-photo.profile-photo{width:min(330px,82%);border-width:7px}
+ .orbit-chip{right:0;top:18px}.image-sticker{left:0;top:72px}
+ .hero-caption{left:1px;bottom:25px}
+ .story-note{width:185px}
+}
+@media(prefers-reduced-motion:reduce){.hero-photo.profile-photo img{transform:scale(1.13)}}
+
 </style>
 </head>
 <body>
 <header class="nav"><div class="wrap nav-inner">
-<a class="brand" href="#top" aria-label="KernelGhost home"><span class="brand-mark">KG</span><span>KernelGhost<small>INDEPENDENT ENGINEERING</small></span></a>
+<a class="brand" href="#top" aria-label="KernelGhost-gif home"><span class="brand-mark">KG</span><span>KernelGhost-gif<small>INDEPENDENT ENGINEERING</small></span></a>
 <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">MENU</button>
 <nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#work">PROJECTS</a><a href="#approach">APPROACH</a><a href="#lab">THE LAB</a><a href="#toolkit">TOOLKIT</a><a href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">GITHUB ↗</a></nav>
 <a class="nav-cta" href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">EXPLORE THE CODE ↗</a>
@@ -61,7 +129,7 @@ footer{padding:26px 0 36px;border-top:1px solid var(--line);background:rgba(6,9,
 <div class="hero-actions"><a class="btn primary" href="#work">Explore the projects <span class="arrow">↘</span></a><a class="btn secondary" href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">Visit GitHub <span class="arrow">↗</span></a></div>
 <div class="hero-proof"><div class="proof"><b>Systems</b><span>Low-level engineering</span></div><div class="proof"><b>Experiments</b><span>Build · test · learn</span></div><div class="proof"><b>Open source</b><span>Work in the open</span></div></div>
 </div>
-<div class="hero-art"><div class="hero-glow"></div><div class="hero-photo"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1300&q=88" alt="Glowing digital network connecting continents across a globe" fetchpriority="high"></div><div class="hero-caption"><span>Inside the machine</span><b>Curiosity, compiled into code.</b></div><div class="orbit-chip"><b>●</b> SYSTEMS / SOFTWARE / IDEAS</div><div class="image-sticker">BUILT TO BE UNDERSTOOD ↗</div></div>
+<div class="hero-art"><div class="hero-glow"></div><div class="hero-photo profile-photo"><img src="profile.webp" alt="KernelGhost-gif profile picture" fetchpriority="high"></div><div class="hero-caption"><span>Inside the machine</span><b>Curiosity, compiled into code.</b></div><div class="orbit-chip"><b>●</b> SYSTEMS / SOFTWARE / IDEAS</div><div class="image-sticker">BUILT TO BE UNDERSTOOD ↗</div></div>
 </div></section>
 <div class="marquee"><div class="wrap marquee-inner"><div class="marquee-item" style="--dot:var(--cyan)"><i></i> Linux & kernels</div><div class="marquee-item" style="--dot:var(--purple)"><i></i> AI & model building</div><div class="marquee-item" style="--dot:var(--pink)"><i></i> Developer experience</div><div class="marquee-item" style="--dot:var(--orange)"><i></i> Runtime & infrastructure</div><div class="marquee-item" style="--dot:var(--lime)"><i></i> Open source</div></div></div>
 <section id="work"><div class="wrap">
@@ -76,7 +144,7 @@ footer{padding:26px 0 36px;border-top:1px solid var(--line);background:rgba(6,9,
 </div></div></section>
 <section class="story" id="approach"><div class="wrap story-grid">
 <div class="story-visual reveal"><div class="story-img"><img loading="lazy" src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1100&q=85" alt="Bright modern workspace with several people collaborating on technology"></div><div class="story-note"><b>Make the invisible parts understandable.</b><span>Curiosity → prototypes → working systems</span></div></div>
-<div class="story-content reveal"><div class="eyebrow orange">How the work gets done</div><h2>From the first <span>question</span> to a working build.</h2><p>KernelGhost is an independent engineering space for building, breaking, learning and shipping. The work moves between low-level systems and user-facing tools, but the process stays consistent: understand the problem, inspect the fundamentals, build a small working slice, then test it against reality.</p><p>That means caring about the parts that are easy to skip: clean build steps, repeatable environments, clear logs, failure handling, documentation and verification. A project should be more than a good screenshot — it should be something another person can run and examine.</p>
+<div class="story-content reveal"><div class="eyebrow orange">How the work gets done</div><h2>From the first <span>question</span> to a working build.</h2><p>KernelGhost-gif is an independent engineering space for building, breaking, learning and shipping. The work moves between low-level systems and user-facing tools, but the process stays consistent: understand the problem, inspect the fundamentals, build a small working slice, then test it against reality.</p><p>That means caring about the parts that are easy to skip: clean build steps, repeatable environments, clear logs, failure handling, documentation and verification. A project should be more than a good screenshot — it should be something another person can run and examine.</p>
 <div class="story-list"><div><b>01 — Understand</b><span>Read the source, map the constraints, identify the real primitives.</span></div><div><b>02 — Prototype</b><span>Turn the core idea into a small end-to-end implementation.</span></div><div><b>03 — Verify</b><span>Test the actual behavior, automate checks and investigate failures.</span></div><div><b>04 — Improve</b><span>Document the trade-offs and make the next iteration stronger.</span></div></div>
 </div></div></section>
 <section class="gallery" id="lab"><div class="wrap">
@@ -106,7 +174,7 @@ footer{padding:26px 0 36px;border-top:1px solid var(--line);background:rgba(6,9,
 </div></div></section>
 <section class="cta"><div class="wrap"><div class="cta-box reveal"><div class="eyebrow">Open source · Open mind</div><h2>There’s always<br>another layer.</h2><p>Explore the repositories, inspect the experiments, follow the progress or find a problem worth solving together. The work is public and the next idea is always in progress.</p><a class="btn primary" href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">Explore KernelGhost on GitHub <span class="arrow">↗</span></a></div></div></section>
 </main>
-<footer><div class="wrap footer-inner"><div class="copyright">© <span id="year">2026</span> KERNELGHOST · BUILT WITH CURIOSITY.</div><div class="footer-links"><a href="#top">BACK TO TOP ↑</a><a href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">GITHUB ↗</a></div></div></footer>
+<footer><div class="wrap footer-inner"><div class="copyright">© <span id="year">2026</span> KERNELGHOST-GIF · BUILT WITH CURIOSITY.</div><div class="footer-links"><a href="#top">BACK TO TOP ↑</a><a href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">GITHUB ↗</a></div></div></footer>
 <script>
 const menuBtn=document.getElementById('menuBtn'),navLinks=document.getElementById('navLinks');
 menuBtn.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'CLOSE':'MENU'});
