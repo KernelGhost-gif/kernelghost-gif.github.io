@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3eee3">
+<meta name="description" content="Explore SZH / Toybox Linux by KernelGhost-gif: Linux 6.18.37, Toybox userland, musl, init, Wayland, wlroots and TinyWL.">
+<meta property="og:title" content="SZH — Toybox Linux by KernelGhost-gif">
+<meta property="og:description" content="An interactive tour of the real components, startup configuration and current state of SZH.">
+<title>SZH — Toybox Linux / KernelGhost-gif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3eee3;--paper2:#e9e2d4;--card:#fffaf1;--ink:#252820;--muted:#666c60;--line:rgba(37,40,32,.15);--tomato:#d45d3c;--orange:#e5a05e;--sage:#778762;--blue:#7798a3;--forest:#293b30;--forest2:#1f2d24;--cream:#f4efdf;--mono:"DM Mono",monospace;--sans:"Manrope",sans-serif;--max:1180px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65}a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(var(--max),calc(100% - 48px));margin:auto}.mono{font-family:var(--mono)}
+.topbar{height:72px;position:sticky;top:0;z-index:40;background:rgba(243,238,227,.91);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.topbar-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.04em}.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--tomato);display:grid;place-items:center;color:white;font:11px var(--mono);box-shadow:0 5px 15px #d45d3c33}.brand small{display:block;color:#788071;font:8px var(--mono);letter-spacing:.12em;margin-top:-3px}.top-links{display:flex;align-items:center;gap:24px;color:#555d50;font:9px var(--mono);letter-spacing:.07em}.top-links a:hover{color:var(--tomato)}.top-cta{border:1px solid var(--tomato);padding:9px 13px;border-radius:6px;color:#b94d31;font:9px var(--mono)}.top-cta:hover{background:var(--tomato);color:#fff}
+.hero{position:relative;padding:90px 0 80px;overflow:hidden;background:radial-gradient(ellipse at 85% 20%,rgba(119,152,163,.17),transparent 35%),radial-gradient(ellipse at 5% 85%,rgba(212,93,60,.12),transparent 38%),var(--paper)}.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:48px}.eyebrow{display:flex;align-items:center;gap:9px;font:9px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--tomato)}.eyebrow:before{content:"";width:23px;height:1px;background:currentColor}.hero h1{font-size:clamp(52px,7vw,88px);line-height:.96;letter-spacing:-.085em;margin:22px 0 20px}.hero h1 span{display:block;color:var(--tomato)}.hero-lead{max-width:570px;color:#62685c;font-size:14px;line-height:1.95}.hero-lead strong{color:#272b23}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:27px}.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 15px;border-radius:7px;border:1px solid var(--line);font-size:10px;font-weight:800;transition:.2s}.btn:hover{transform:translateY(-2px)}.btn.primary{background:var(--tomato);border-color:var(--tomato);color:white;box-shadow:0 8px 22px #d45d3c2c}.btn.secondary:hover{border-color:var(--sage);color:var(--sage)}.hero-note{margin-top:26px;color:#818476;font:9px var(--mono);letter-spacing:.04em}
+.system-art{min-height:415px;position:relative;display:grid;place-items:center}.system-art-card{position:relative;z-index:2;width:min(100%,480px);background:var(--forest);border:1px solid #52634f;border-radius:17px;padding:22px;color:var(--cream);box-shadow:0 26px 60px rgba(51,57,41,.2);transform:rotate(1.3deg)}.art-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff27;padding-bottom:13px;font:9px var(--mono);color:#c8cdbb}.leds{display:flex;gap:5px}.leds i{width:7px;height:7px;border-radius:50%;background:#e28a68}.leds i:nth-child(2){background:#e9c66f}.leds i:nth-child(3){background:#a8c18f}.art-title{margin:20px 0 17px;font-size:21px;letter-spacing:-.05em}.art-flow{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:6px}.art-node{min-height:66px;padding:11px;border:1px solid #d9e1cf44;border-radius:8px;background:#ffffff09}.art-node b{display:block;font:10px var(--mono);color:#f4c18e}.art-node span{display:block;margin-top:4px;color:#c0cdb9;font-size:8px;line-height:1.5}.art-arrow{text-align:center;color:#efaa79;font:18px var(--mono)}.art-wide{margin-top:9px;padding:13px;border:1px solid #a7ba9566;border-radius:8px;text-align:center;background:#425643}.art-wide b{display:block;font:10px var(--mono);color:#f2d6ad}.art-wide span{font-size:8px;color:#d4dfcf}.art-footer{display:flex;justify-content:space-between;margin-top:15px;color:#a9b9a5;font:8px var(--mono)}.art-sticker{position:absolute;z-index:3;right:-5px;top:22px;padding:10px 13px;border-radius:7px;background:#e9a361;color:#322b20;font:9px var(--mono);transform:rotate(5deg);box-shadow:0 10px 20px #0002}.art-profile{position:absolute;z-index:3;left:-2px;bottom:18px;width:77px;height:77px;border-radius:50%;overflow:hidden;border:5px solid var(--paper);box-shadow:0 7px 22px #0002}.art-profile img{height:100%;width:100%;object-fit:cover}
+.statbar{background:var(--forest);color:var(--cream);padding:20px 0}.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.stat{border-left:2px solid var(--stat,var(--orange));padding-left:13px}.stat b{display:block;font-size:21px;letter-spacing:-.05em}.stat span{font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#c7cebd}
+.subnav{background:#e9e3d7;border-bottom:1px solid var(--line);position:sticky;top:72px;z-index:30}.subnav .wrap{display:flex;gap:24px;overflow:auto;padding-top:12px;padding-bottom:12px;white-space:nowrap}.subnav a{font:8px var(--mono);letter-spacing:.1em;color:#697061}.subnav a:hover{color:var(--tomato)}
+section{padding:88px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:30px}.section-head h2{font-size:clamp(33px,4vw,49px);letter-spacing:-.07em;line-height:1.05;margin:12px 0 0}.section-head h2 em{font-style:normal;color:var(--tomato)}.section-head p{max-width:430px;margin:0;color:var(--muted);font-size:12px;line-height:1.9}
+.architecture{background:#f8f3e9}.arch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.arch-card{position:relative;text-align:left;min-height:173px;padding:19px;background:var(--card);border:1px solid var(--line);border-radius:11px;cursor:pointer;transition:.2s}.arch-card:hover,.arch-card.active{border-color:var(--tomato);box-shadow:0 10px 25px rgba(54,46,29,.07);transform:translateY(-3px)}.arch-card.active:after{content:"SELECTED";position:absolute;right:12px;top:12px;color:var(--tomato);font:7px var(--mono);letter-spacing:.1em}.arch-number{font:9px var(--mono);color:var(--tomato)}.arch-card h3{margin:10px 0 5px;font-size:16px;letter-spacing:-.04em}.arch-card p{margin:0;color:#72766a;font-size:10px;line-height:1.7}.arch-detail{margin-top:14px;padding:24px 26px;background:#e8e3d7;border:1px solid rgba(37,40,32,.13);border-radius:11px;display:grid;grid-template-columns:.72fr 1.28fr;gap:25px}.arch-detail-label{font:8px var(--mono);letter-spacing:.13em;color:var(--tomato);text-transform:uppercase}.arch-detail h3{font-size:21px;letter-spacing:-.05em;margin:7px 0}.arch-detail p{margin:0;color:#62685b;font-size:11px;line-height:1.85}.arch-detail code{display:block;margin-top:12px;padding:11px 13px;border-radius:6px;background:#293a30;color:#e8e8d8;font:9px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.boot{background:#293b30;color:#f4efdf}.boot .section-head h2{color:#f4efdf}.boot .section-head h2 em{color:#f0a86e}.boot .section-head p{color:#c2cbb9}.boot-grid{display:grid;grid-template-columns:.82fr 1.18fr;gap:18px}.boot-side{padding:25px;border:1px solid #ffffff24;border-radius:12px;background:#ffffff08}.boot-side label{font:8px var(--mono);letter-spacing:.14em;color:#e8ad78}.boot-side h3{font-size:26px;letter-spacing:-.06em;line-height:1.1;margin:14px 0}.boot-side p{color:#c2cbb9;font-size:11px;line-height:1.8}.boot-progress{height:5px;background:#ffffff28;border-radius:10px;overflow:hidden;margin:23px 0 12px}.boot-progress i{height:100%;display:block;width:0;background:#e5a05e;transition:width .3s}.boot-controls{display:flex;gap:8px;flex-wrap:wrap}.boot-controls button{border:1px solid #ffffff45;background:transparent;color:#f4efdf;border-radius:5px;padding:9px 11px;font:8px var(--mono);cursor:pointer}.boot-controls button.primary{background:#e5a05e;border-color:#e5a05e;color:#2b3025}.boot-controls button:disabled{opacity:.35;cursor:not-allowed}.boot-step-count{margin-top:15px;color:#aebca9;font:8px var(--mono)}
+.boot-timeline{display:flex;flex-direction:column;gap:8px}.boot-step{display:grid;grid-template-columns:35px 1fr;gap:12px;text-align:left;padding:12px 14px;border:1px solid #ffffff23;background:#ffffff08;border-radius:8px;color:#e7ecdf;cursor:pointer;transition:.2s}.boot-step:hover,.boot-step.active{background:#ffffff14;border-color:#e5a05e}.step-index{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid #a6b49c;color:#edb27e;font:9px var(--mono)}.boot-step b{display:block;font-size:11px}.boot-step small{display:block;margin-top:3px;color:#b7c2b2;font-size:9px}.boot-step code{display:block;margin-top:8px;color:#f1c28d;font:9px var(--mono);overflow-wrap:anywhere}.boot-caveat{margin-top:17px;color:#c4cbbd;font-size:9px;line-height:1.7}.boot-caveat b{color:#f2ba88}
+.console-section{background:#e9e2d4}.console-window{border-radius:13px;overflow:hidden;background:#202c24;box-shadow:0 20px 50px rgba(38,45,32,.18)}.console-top{display:flex;align-items:center;gap:10px;padding:13px 17px;background:#354437;color:#c8d0c1;border-bottom:1px solid #ffffff19;font:8px var(--mono)}.console-top .leds{margin-right:5px}.console-right{margin-left:auto;color:#9eae99}.console-output{height:280px;overflow:auto;padding:18px 20px;color:#c7d6c3;font:10px/1.85 var(--mono)}.console-output p{margin:0 0 5px;white-space:pre-wrap;overflow-wrap:anywhere}.console-prompt{color:#e9ad7b}.console-response{color:#b6d1a8}.console-warning{color:#f0ad86}.console-command-row{display:flex;gap:10px;align-items:center;padding:12px 17px;border-top:1px solid #ffffff19;background:#2b392d}.console-command-row label{color:#a8c5a0;white-space:nowrap;font:9px var(--mono)}.console-command-row input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f7f1df;font:10px var(--mono)}.console-command-row input::placeholder{color:#7d8e7b}.console-command-row button{border:1px solid #9db59266;background:#ffffff0b;color:#d2e0c8;border-radius:5px;padding:8px 11px;font:8px var(--mono);cursor:pointer}.console-shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:11px 17px 14px;background:#202c24}.console-shortcuts span{color:#91a18d;font:7px var(--mono);letter-spacing:.1em}.console-shortcuts button{background:#ffffff0b;border:1px solid #ffffff24;color:#c3d0bd;border-radius:4px;padding:5px 8px;font:8px var(--mono);cursor:pointer}.console-shortcuts button:hover{border-color:#e5a05e;color:#fff}
+.component-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.component{display:grid;grid-template-columns:1fr auto;gap:10px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:9px}.component h3{font-size:15px;letter-spacing:-.04em;margin:0 0 5px}.component p{font-size:10px;line-height:1.75;color:#6c7165;margin:0}.state{align-self:start;border-radius:30px;padding:5px 8px;font:7px var(--mono);letter-spacing:.07em;white-space:nowrap}.state.present{background:#e2eadb;color:#536a47}.state.foundation{background:#f6e9d5;color:#99602f}.state.gap{background:#f5e0d7;color:#a84e36}.component a{display:inline-block;margin-top:10px;color:#ad4d31;font:8px var(--mono);text-decoration:underline;text-underline-offset:3px}
+.desktop{background:#d9d5c6;border:1px solid rgba(37,40,32,.16);border-radius:13px;overflow:hidden;box-shadow:0 18px 45px rgba(54,47,33,.1)}.desktop-head{padding:14px 17px;display:flex;align-items:center;justify-content:space-between;background:#e8e2d5;border-bottom:1px solid var(--line)}.desktop-head b{font-size:12px}.desktop-head span{font:8px var(--mono);color:#73786d}.desktop-screen{min-height:300px;padding:22px;position:relative;background:radial-gradient(circle at 76% 25%,rgba(238,176,111,.38),transparent 25%),linear-gradient(135deg,#778a72,#405a4d 60%,#314437)}.desktop-screen:before{content:"";position:absolute;inset:0;opacity:.14;background-image:linear-gradient(35deg,transparent 49.5%,#fff 50%,transparent 50.5%);background-size:44px 44px}.fake-window{position:relative;z-index:2;width:min(100%,410px);border-radius:8px;overflow:hidden;background:#f6f0e5;box-shadow:0 18px 42px #16251a66;border:1px solid #fff8}.fake-title{display:flex;justify-content:space-between;padding:9px 12px;background:#e4dccb;color:#454a3d;font:8px var(--mono)}.fake-title span:last-child{color:#b75a3b}.fake-content{padding:15px;color:#505548;font-size:10px;line-height:1.7}.fake-content code{display:block;padding:10px;margin-top:8px;background:#293a30;color:#d9e4d0;border-radius:5px;font:8px/1.7 var(--mono)}.fake-panel{position:absolute;z-index:3;left:15px;right:15px;bottom:13px;display:flex;justify-content:space-between;color:#fff5df;font:8px var(--mono);text-shadow:0 1px 5px #17241b}.desktop-caption{padding:13px 16px;background:#e8e2d5;color:#6b7064;font-size:9px;line-height:1.7}
+.build{background:#f8f3e9}.build-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:17px}.build-flow{display:grid;grid-template-columns:1fr 1fr;gap:9px}.build-step{padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.build-step .n{font:8px var(--mono);color:var(--tomato)}.build-step b{display:block;margin:7px 0 4px;font-size:11px}.build-step span{display:block;color:#74796d;font-size:9px;line-height:1.7}.archive-card{padding:23px;background:#293b30;border-radius:11px;color:#f3efdf}.archive-card h3{margin:0 0 8px;font-size:20px;letter-spacing:-.05em}.archive-card p{margin:0;color:#cad2c2;font-size:10px;line-height:1.8}.archive-stat{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff20;padding:11px 0;font:8px var(--mono);color:#c1ccb9}.archive-stat b{color:#f2bb84;font-weight:500}.archive-card code{display:block;margin-top:16px;padding:12px;background:#17231b;border-radius:6px;color:#c8daba;font:8px/1.8 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.archive-card a{display:inline-block;margin-top:15px;color:#f3ba85;font:8px var(--mono);text-decoration:underline;text-underline-offset:3px}
+.truth{padding:85px 0;background:#e9e2d4}.truth-grid{display:grid;grid-template-columns:.75fr 1.25fr;gap:35px}.truth-intro h2{font-size:38px;line-height:1.05;letter-spacing:-.07em;margin:12px 0}.truth-intro p{color:#687064;font-size:11px;line-height:1.9}.truth-list{display:flex;flex-direction:column;gap:8px}.truth-row{display:grid;grid-template-columns:145px 1fr;gap:15px;padding:13px 15px;border:1px solid var(--line);border-radius:7px;background:#f7f2e8}.truth-row b{font:8px var(--mono);letter-spacing:.04em;color:#59644f}.truth-row span{color:#656a5e;font-size:9px;line-height:1.7}
+footer{padding:25px 0;background:#293b30;color:#e8e2d3}.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.footer-inner small{font:8px var(--mono);letter-spacing:.1em;color:#c0c8b6}.footer-inner a{font:8px var(--mono);color:#f0ad82}
+@media(max-width:850px){.hero-grid{grid-template-columns:1fr;gap:20px}.system-art{min-height:370px}.stat-grid{grid-template-columns:repeat(2,1fr)}.boot-grid,.build-grid,.truth-grid{grid-template-columns:1fr}.arch-grid{grid-template-columns:repeat(2,1fr)}.arch-detail{grid-template-columns:1fr;gap:10px}}
+@media(max-width:620px){.wrap{width:calc(100% - 34px)}.topbar{height:64px}.top-links{display:none}.top-cta{font-size:8px}.hero{padding:65px 0 55px}.hero h1{font-size:56px}.system-art{min-height:320px}.system-art-card{padding:16px}.art-sticker{right:0;top:5px}.art-profile{width:65px;height:65px;bottom:0}.subnav{top:64px}.subnav .wrap{gap:18px}section{padding:70px 0}.section-head{display:block}.section-head p{margin-top:13px}.arch-grid,.component-grid{grid-template-columns:1fr}.arch-card{min-height:unset}.stat b{font-size:18px}.boot-side{padding:20px}.boot-step{padding:10px}.console-output{height:245px;padding:15px;font-size:9px}.console-command-row{gap:7px;padding:11px}.console-command-row label{font-size:8px}.console-command-row button{padding:7px}.desktop-screen{min-height:280px;padding:14px}.build-flow{grid-template-columns:1fr 1fr}.truth-row{grid-template-columns:1fr;gap:4px}.truth-intro h2{font-size:34px}.footer-inner{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar-inner">
+<a class="brand" href="index.html"><span class="brand-mark">KG</span><span>KernelGhost-gif<small>BACK TO THE WORKSHOP</small></span></a>
+<nav class="top-links"><a href="#architecture">ARCHITECTURE</a><a href="#boot">STARTUP</a><a href="#console">CONSOLE</a><a href="#components">COMPONENTS</a><a href="#build">BUILD</a></nav>
+<a class="top-cta" href="https://github.com/KernelGhost-gif/szh" target="_blank" rel="noreferrer">OPEN SZH SOURCE ↗</a>
+</div></header>
+<main>
+<section class="hero"><div class="wrap hero-grid">
+<div>
+<div class="eyebrow">Operating systems lab / project 001</div>
+<h1>SZH.<span>Toybox Linux.</span></h1>
+<p class="hero-lead">A minimal Linux environment assembled from the layers underneath: a <strong>Linux 6.18.37 kernel</strong>, Toybox command-line utilities, a musl-based userspace, init configuration and a Wayland / wlroots / TinyWL desktop foundation.</p>
+<p class="hero-lead">This page is an interactive tour of the source tree and its documented design. It is not pretending to boot a kernel inside your browser. The system is under development, and the current repository still has important integration work to do.</p>
+<div class="hero-actions"><a class="btn primary" href="#architecture">Explore the architecture ↘</a><a class="btn secondary" href="#boot">Walk through startup</a></div>
+<p class="hero-note">BUILT IN THE OPEN BY KERNELGHOST-GIF · SOURCE-FIRST, NO MAGIC DEMO CLAIMS</p>
+</div>
+<div class="system-art">
+ <div class="system-art-card">
+  <div class="art-head"><span>SZH / SYSTEM MAP</span><span class="leds"><i></i><i></i><i></i></span></div>
+  <div class="art-title">From kernel to userspace.</div>
+  <div class="art-flow"><div class="art-node"><b>LINUX 6.18.37</b><span>Hardware, memory, processes, drivers</span></div><div class="art-arrow">→</div><div class="art-node"><b>ROOT FILESYSTEM</b><span>musl loader, Toybox paths, init config</span></div></div>
+  <div class="art-wide"><b>INIT / STARTUP CONFIGURATION</b><span>inittab → rcS → kernel filesystems → shell respawn</span></div>
+  <div class="art-flow" style="margin-top:9px"><div class="art-node"><b>TOYBOX + MUSL</b><span>Command-line tools and C runtime</span></div><div class="art-arrow">+</div><div class="art-node"><b>WAYLAND STACK</b><span>wlroots 0.18 + TinyWL source</span></div></div>
+  <div class="art-footer"><span>DESIGN MAP / NOT LIVE BOOT</span><span>REV. 01</span></div>
+ </div>
+ <div class="art-sticker">SOURCE TREE TOUR ↗</div>
+ <div class="art-profile"><img src="profile.webp" alt="KernelGhost-gif profile picture"></div>
+</div>
+</div></section>
+<div class="statbar"><div class="wrap stat-grid">
+<div class="stat" style="--stat:#e5a05e"><b>6.18.37</b><span>Kernel version in Makefile</span></div>
+<div class="stat" style="--stat:#d45d3c"><b>245</b><span>Command-path entries in rootfs</span></div>
+<div class="stat" style="--stat:#8ea878"><b>19</b><span>Entries under /usr/lib</span></div>
+<div class="stat" style="--stat:#8baeba"><b>0.18</b><span>wlroots library series present</span></div>
+</div></div>
+<div class="subnav"><div class="wrap"><a href="#architecture">01 / MAP</a><a href="#boot">02 / STARTUP</a><a href="#console">03 / CONSOLE</a><a href="#components">04 / COMPONENTS</a><a href="#desktop">05 / WAYLAND</a><a href="#build">06 / BUILD PIPELINE</a><a href="#reality">07 / STATUS</a></div></div>
+
+<section class="architecture" id="architecture"><div class="wrap">
+<div class="section-head"><div><div class="eyebrow">01 / Architecture explorer</div><h2>Pick a layer.<br><em>See what it does.</em></h2></div><p>These are the major pieces described by the repository README and visible in the current tree. Select a tile to inspect its role and the evidence in the source.</p></div>
+<div class="arch-grid" id="archGrid">
+<button class="arch-card active" type="button" data-layer="kernel"><span class="arch-number">LAYER 01</span><h3>Linux kernel</h3><p>6.18.37 source tree, x86 defconfig templates and the core hardware / process layer.</p></button>
+<button class="arch-card" type="button" data-layer="rootfs"><span class="arch-number">LAYER 02</span><h3>Root filesystem</h3><p>Minimal filesystem layout with /bin, /sbin, /usr and the musl dynamic loader.</p></button>
+<button class="arch-card" type="button" data-layer="toybox"><span class="arch-number">LAYER 03</span><h3>Toybox userland</h3><p>Multicall-style command paths for file, text, process and system utilities.</p></button>
+<button class="arch-card" type="button" data-layer="init"><span class="arch-number">LAYER 04</span><h3>Init & startup</h3><p>inittab selects rcS, mounts kernel filesystems, then respawns /bin/sh.</p></button>
+<button class="arch-card" type="button" data-layer="musl"><span class="arch-number">LAYER 05</span><h3>musl userspace</h3><p>musl loader plus shared libraries used by the userspace and graphics foundations.</p></button>
+<button class="arch-card" type="button" data-layer="wayland"><span class="arch-number">LAYER 06</span><h3>Wayland / wlroots</h3><p>wlroots 0.18 source and supporting Wayland, DRM, input and rendering libraries.</p></button>
+</div>
+<div class="arch-detail" aria-live="polite"><div><span class="arch-detail-label" id="detailLabel">LAYER 01 / CORE</span><h3 id="detailTitle">Linux kernel 6.18.37</h3></div><div><p id="detailText">The checked-in kernel Makefile identifies VERSION 6, PATCHLEVEL 18 and SUBLEVEL 37. The source is present under linux_distro_original/src/linux; x86_64_defconfig and i386_defconfig templates are also in the tree.</p><code id="detailCode">linux_distro_original/src/linux/Makefile
+VERSION = 6
+PATCHLEVEL = 18
+SUBLEVEL = 37</code></div></div>
+</div></section>
+
+<section class="boot" id="boot"><div class="wrap">
+<div class="section-head"><div><div class="eyebrow" style="color:#efb47e">02 / Startup configuration walkthrough</div><h2>Follow the <em>init path.</em></h2></div><p>This stepper follows the actual checked-in inittab and rcS lines. It shows configured actions; it does not execute mounts or claim that a machine booted.</p></div>
+<div class="boot-grid">
+<div class="boot-side"><label>CONFIG TRACE / READ-ONLY</label><h3 id="bootTitle">The init table calls rcS.</h3><p id="bootDescription">The configured sysinit action points to /etc/init.d/rcS. The startup script is the next file in the chain.</p><div class="boot-progress"><i id="bootProgress"></i></div><div class="boot-controls"><button class="primary" id="bootNext" type="button">Next config line →</button><button id="bootReset" type="button">Restart trace ↻</button></div><div class="boot-step-count" id="bootCount">STEP 1 OF 6</div></div>
+<div><div class="boot-timeline" id="bootTimeline">
+<button class="boot-step active" type="button" data-step="0"><span class="step-index">01</span><span><b>Sysinit action</b><small>inittab invokes the startup script</small><code>::sysinit:/etc/init.d/rcS</code></span></button>
+<button class="boot-step" type="button" data-step="1"><span class="step-index">02</span><span><b>Mount sysfs</b><small>Expose kernel device / system attributes</small><code>mount -t sysfs /sys /sys</code></span></button>
+<button class="boot-step" type="button" data-step="2"><span class="step-index">03</span><span><b>Mount proc</b><small>Expose process and kernel information</small><code>mount -t proc /proc /proc</code></span></button>
+<button class="boot-step" type="button" data-step="3"><span class="step-index">04</span><span><b>Mount devtmpfs</b><small>Populate the /dev device-node filesystem</small><code>mount -t devtmpfs /dev /dev</code></span></button>
+<button class="boot-step" type="button" data-step="4"><span class="step-index">05</span><span><b>Respawn shell</b><small>inittab configures /bin/sh as a respawn action</small><code>::respawn:/bin/sh</code></span></button>
+<button class="boot-step" type="button" data-step="5"><span class="step-index">06</span><span><b>Ctrl+Alt+Del action</b><small>Separate control action, not a normal boot step</small><code>::ctrlaltdel:/bin/umount -a -r</code></span></button>
+</div><p class="boot-caveat"><b>Source note:</b> the checked-in rcS contains the three mount commands above. The inittab contains the sysinit, respawn and ctrlaltdel entries. No network, audio or desktop-start command appears in this startup script.</p></div>
+</div>
+</div></section>
+
+<section class="console-section" id="console"><div class="wrap">
+<div class="section-head"><div><div class="eyebrow">03 / Browser-side read-only console</div><h2>Inspect the <em>system tree.</em></h2></div><p>Try the source-backed commands below. This is a documentation console that returns known repository data—not a shell attached to a running SZH machine.</p></div>
+<div class="console-window">
+<div class="console-top"><span class="leds"><i></i><i></i><i></i></span><span>szh-inspector / readonly-session</span><span class="console-right">NO KERNEL ATTACHED</span></div>
+<div class="console-output" id="consoleOutput" aria-live="polite"><p>Welcome to the SZH source inspector.</p><p>Type <b>help</b> or choose a command. Output is drawn from the current repository tree.</p></div>
+<form class="console-command-row" id="consoleForm"><label>visitor@szh:~$</label><input id="consoleInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="try: cat /etc/inittab" aria-label="SZH source inspector command"><button type="submit">RUN ↵</button></form>
+<div class="console-shortcuts"><span>QUICK INSPECT</span><button type="button" data-cmd="uname -r">uname -r</button><button type="button" data-cmd="cat /etc/inittab">inittab</button><button type="button" data-cmd="cat /etc/init.d/rcS">rcS</button><button type="button" data-cmd="ls /bin">ls /bin</button><button type="button" data-cmd="ls /usr/lib">ls /usr/lib</button><button type="button" data-cmd="tinywl">tinywl</button><button type="button" data-cmd="qemu">qemu</button></div>
+</div></div></section>
+
+<section id="components"><div class="wrap">
+<div class="section-head"><div><div class="eyebrow">04 / Component inventory</div><h2>What is in the <em>repository?</em></h2></div><p>Presence labels are deliberately specific: source present is not the same as a successful build, integrated boot path or tested desktop.</p></div>
+<div class="component-grid">
+<article class="component"><div><h3>Linux 6.18.37 source</h3><p>Full kernel source tree is included. The Makefile reports 6.18.37; x86_64 and i386 defconfig templates are present.</p><a href="https://github.com/KernelGhost-gif/szh/tree/main/linux_distro_original/src/linux" target="_blank" rel="noreferrer">BROWSE KERNEL SOURCE ↗</a></div><span class="state present">SOURCE PRESENT</span></article>
+<article class="component"><div><h3>Toybox command paths</h3><p>The rootfs lists 65 paths under /bin and 146 under /usr/bin, plus administrative paths under /sbin and /usr/sbin. Applet availability depends on build configuration.</p><a href="https://github.com/KernelGhost-gif/szh/tree/main/linux_distro_original/distro/fs/bin" target="_blank" rel="noreferrer">BROWSE /bin ↗</a></div><span class="state present">ROOTFS ENTRIES</span></article>
+<article class="component"><div><h3>musl loader & libraries</h3><p>/lib contains ld-musl-x86_64.so.1. /usr/lib contains 19 entries, including Wayland, wlroots, DRM, libinput and xkbcommon libraries.</p><a href="https://github.com/KernelGhost-gif/szh/tree/main/linux_distro_original/distro/fs/usr/lib" target="_blank" rel="noreferrer">BROWSE LIBRARIES ↗</a></div><span class="state present">ROOTFS ENTRIES</span></article>
+<article class="component"><div><h3>Init configuration</h3><p>inittab runs rcS as sysinit, respawns /bin/sh and defines a ctrlaltdel unmount action. rcS mounts sysfs, proc and devtmpfs.</p><a href="https://github.com/KernelGhost-gif/szh/blob/main/linux_distro_original/distro/fs/etc/inittab" target="_blank" rel="noreferrer">VIEW INITTAB ↗</a></div><span class="state present">CONFIG PRESENT</span></article>
+<article class="component"><div><h3>Wayland / wlroots 0.18</h3><p>wlroots source and supporting shared libraries are present, including Wayland client/server, libdrm, libinput and libxkbcommon.</p><a href="https://github.com/KernelGhost-gif/szh/tree/main/linux_distro_original/src/wlroots" target="_blank" rel="noreferrer">BROWSE WLROOTS ↗</a></div><span class="state foundation">DESKTOP FOUNDATION</span></article>
+<article class="component"><div><h3>TinyWL compositor</h3><p>The TinyWL source and README are included. The documented minimal compositor supports xdg-shell, Alt+Escape to exit and Alt+F1 to cycle windows.</p><a href="https://github.com/KernelGhost-gif/szh/tree/main/linux_distro_original/src/wlroots/tinywl" target="_blank" rel="noreferrer">BROWSE TINYWL ↗</a></div><span class="state foundation">SOURCE PRESENT</span></article>
+<article class="component"><div><h3>Archive assembly workflow</h3><p>Two Git LFS split parts are reassembled, the tar archive is listed, then extracted with size checks before commit.</p><a href="https://github.com/KernelGhost-gif/szh/blob/main/assemble-distro.yml" target="_blank" rel="noreferrer">VIEW ASSEMBLY WORKFLOW ↗</a></div><span class="state present">WORKFLOW PRESENT</span></article>
+<article class="component"><div><h3>Initramfs / QEMU</h3><p>The tracked distro/init.cpio is 512 bytes. The README describes QEMU as an intended test path, but the current tree does not prove a bootable image or successful QEMU run.</p><a href="https://github.com/KernelGhost-gif/szh/tree/main/linux_distro_original/distro" target="_blank" rel="noreferrer">INSPECT DISTRO OUTPUT ↗</a></div><span class="state gap">NOT VERIFIED BOOTABLE</span></article>
+</div></div></section>
+
+<section class="architecture" id="desktop"><div class="wrap">
+<div class="section-head"><div><div class="eyebrow">05 / Graphical layer</div><h2>A windowing foundation,<br><em>not a finished desktop.</em></h2></div><p>The repository includes wlroots and TinyWL source plus related shared libraries. This visual is an explanatory mock-up of the compositor layer, not a screenshot from a running SZH session.</p></div>
+<div class="desktop">
+<div class="desktop-head"><b>TinyWL / Wayland foundation</b><span>CONCEPT PREVIEW · NOT A LIVE SESSION</span></div>
+<div class="desktop-screen">
+ <div class="fake-window"><div class="fake-title"><span>terminal — szh</span><span>— □ ×</span></div><div class="fake-content">A minimal Wayland compositor sits between the display backend and Wayland clients.<code>wlroots → compositor → xdg-shell clients
+Alt+F1       cycle between windows
+Alt+Escape   terminate compositor</code></div></div>
+ <div class="fake-panel"><span>SZH / TINYW L</span><span>WAYLAND FOUNDATION · DEMO ONLY</span></div>
+</div>
+<div class="desktop-caption">TinyWL’s README explicitly lists omissions: no HiDPI support, no output-layout configuration, no layer-shell panels/taskbars, no XWayland, and no optional protocols such as screen capture or primary selection. Those limits are part of this project snapshot, not something this page hides.</div>
+</div></div></section>
+
+<section class="build" id="build"><div class="wrap">
+<div class="section-head"><div><div class="eyebrow">06 / Build & assembly</div><h2>From source to <em>system image.</em></h2></div><p>The README’s development outline and the checked-in archive workflow are shown separately: one describes how a Linux system is assembled; the other is the actual archive extraction automation in this repository.</p></div>
+<div class="build-grid">
+<div class="build-flow">
+<div class="build-step"><span class="n">01 / KERNEL</span><b>Configure the kernel</b><span>Obtain and configure the Linux source for the target architecture.</span></div>
+<div class="build-step"><span class="n">02 / USERLAND</span><b>Build Toybox</b><span>Build the required applets for the intended root filesystem.</span></div>
+<div class="build-step"><span class="n">03 / ROOTFS</span><b>Prepare userspace</b><span>Copy binaries, libraries and the musl-based filesystem.</span></div>
+<div class="build-step"><span class="n">04 / INIT</span><b>Configure startup</b><span>Set up inittab and rcS for initial userspace actions.</span></div>
+<div class="build-step"><span class="n">05 / GRAPHICS</span><b>Add Wayland foundations</b><span>Include Wayland, wlroots and TinyWL components.</span></div>
+<div class="build-step"><span class="n">06 / IMAGE</span><b>Assemble the filesystem</b><span>Package the required components into an image or filesystem.</span></div>
+<div class="build-step"><span class="n">07 / TEST</span><b>Boot and inspect</b><span>Test the environment, including through QEMU where configured.</span></div>
+<div class="build-step"><span class="n">NOTE / TOOLCHAIN</span><b>Commands are configuration-specific</b><span>The README does not provide a single universal build command.</span></div>
+</div>
+<div class="archive-card"><h3>Archive extraction workflow</h3><p>The repository includes two Git LFS pointer files for a split Linux distro archive. The manual workflow reassembles them, validates the tar listing and checks extracted size.</p>
+<div class="archive-stat"><span>PART AA</span><b>419,430,400 bytes</b></div>
+<div class="archive-stat"><span>PART AB</span><b>273,928,980 bytes</b></div>
+<div class="archive-stat"><span>TRIGGER</span><b>workflow_dispatch</b></div>
+<code>cat linux-distro-part-aa linux-distro-part-ab
+tar -tf /tmp/linux-distro
+tar -xf /tmp/linux-distro -C linux-distro
+# then verify file and total-size limits</code>
+<a href="https://github.com/KernelGhost-gif/szh/blob/main/.github/workflows/assemble-distro.yml" target="_blank" rel="noreferrer">OPEN GITHUB ACTION WORKFLOW ↗</a>
+</div>
+</div></div></section>
+
+<section class="truth" id="reality"><div class="wrap truth-grid">
+<div class="truth-intro"><div class="eyebrow">07 / Honest status</div><h2>What’s here.<br><em>What’s next.</em></h2><p>This section separates repository evidence from project goals. A component can be present in source without being integrated into a verified boot path.</p><a class="btn primary" href="https://github.com/KernelGhost-gif/szh" target="_blank" rel="noreferrer">Inspect the full repository ↗</a></div>
+<div class="truth-list">
+<div class="truth-row"><b>CONFIRMED IN TREE</b><span>Linux 6.18.37 source, x86 defconfig templates, rootfs command paths, musl loader, startup config, wlroots source and TinyWL source.</span></div>
+<div class="truth-row"><b>FOUNDATION PRESENT</b><span>Wayland / wlroots shared-library entries and a minimal compositor source tree. A complete desktop session is not established by these files alone.</span></div>
+<div class="truth-row"><b>CONFIGURATION LIMIT</b><span>The checked-in rcS mounts sysfs, proc and devtmpfs. The checked-in inittab respawns /bin/sh. It does not show a desktop startup command.</span></div>
+<div class="truth-row"><b>BOOT GAP</b><span>The tracked distro/init.cpio is 512 bytes. It should not be represented as a verified, populated initramfs.</span></div>
+<div class="truth-row"><b>TESTING GAP</b><span>The README names QEMU as an intended testing path, but the inspected repository snapshot does not include evidence of a successful QEMU boot.</span></div>
+<div class="truth-row"><b>NEXT ENGINEERING GATES</b><span>Build and validate a populated initramfs, verify kernel + rootfs startup, test QEMU boot, then prove the Wayland / TinyWL session end to end.</span></div>
+</div>
+</div></section>
+</main>
+<footer><div class="wrap footer-inner"><small>© KERNELGHOST-GIF · SZH / TOYBOX LINUX · SOURCE-FIRST ENGINEERING</small><div><a href="index.html">BACK TO PORTFOLIO ↑</a> &nbsp; · &nbsp; <a href="https://github.com/KernelGhost-gif/szh" target="_blank" rel="noreferrer">SOURCE ↗</a></div></div></footer>
+<script>
+const layerInfo={
+ kernel:{label:"LAYER 01 / CORE",title:"Linux kernel 6.18.37",text:"The checked-in kernel Makefile identifies VERSION 6, PATCHLEVEL 18 and SUBLEVEL 37. The source lives under linux_distro_original/src/linux; x86_64_defconfig and i386_defconfig are present. A particular built kernel image and config are not confirmed by this source inspection.",code:"linux_distro_original/src/linux/Makefile\nVERSION = 6\nPATCHLEVEL = 18\nSUBLEVEL = 37"},
+ rootfs:{label:"LAYER 02 / FILESYSTEM",title:"A minimal root filesystem",text:"The repository contains distro/fs with /bin, /etc, /lib, /sbin and /usr. Its tracked contents include init configuration, command paths, the musl loader and shared libraries. The checked-in init.cpio is only 512 bytes, so this directory should not be confused with a verified bootable initramfs.",code:"distro/fs/\n├── bin/\n├── etc/inittab\n├── etc/init.d/rcS\n├── lib/ld-musl-x86_64.so.1\n├── sbin/\n└── usr/{bin,lib,sbin}/"},
+ toybox:{label:"LAYER 03 / COMMAND LINE",title:"Toybox-style userland",text:"The rootfs has 65 named paths under /bin and 146 under /usr/bin, plus administrative paths under /sbin and /usr/sbin. The project README notes that available Toybox applets depend on the build configuration, so path count is not the same as a verified applet inventory.",code:"/bin:       65 paths\n/usr/bin:  146 paths\n/sbin:      25 paths\n/usr/sbin:   9 paths"},
+ init:{label:"LAYER 04 / STARTUP",title:"inittab and rcS",text:"The inittab config runs /etc/init.d/rcS as sysinit, respawns /bin/sh, and defines a ctrlaltdel action to unmount filesystems. rcS mounts sysfs at /sys, proc at /proc and devtmpfs at /dev. No graphical session launch appears in this script.",code:"::sysinit:/etc/init.d/rcS\n::respawn:/bin/sh\n::ctrlaltdel:/bin/umount -a -r"},
+ musl:{label:"LAYER 05 / C RUNTIME",title:"musl dynamic loader and libraries",text:"The rootfs includes /lib/ld-musl-x86_64.so.1. Under /usr/lib, the tree lists 19 entries, including libwayland-client, libwayland-server, libwlroots-0.18, libdrm, libinput, libseat and libxkbcommon.",code:"/lib/ld-musl-x86_64.so.1\n/usr/lib/libwayland-client.so.0\n/usr/lib/libwayland-server.so.0\n/usr/lib/libwlroots-0.18.so"},
+ wayland:{label:"LAYER 06 / GRAPHICS",title:"Wayland, wlroots 0.18 and TinyWL",text:"The wlroots source tree and TinyWL example compositor source are included. TinyWL is documented as a minimal compositor: xdg-shell only, Alt+Escape exits and Alt+F1 cycles windows. Its README lists missing HiDPI, output layout, layer-shell, XWayland and optional protocol features.",code:"src/wlroots/\n└── tinywl/tinywl.c\n\nDocumented keys: Alt+Escape · Alt+F1"}
+};
+document.querySelectorAll('.arch-card').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.arch-card').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
+ const d=layerInfo[btn.dataset.layer];document.getElementById('detailLabel').textContent=d.label;document.getElementById('detailTitle').textContent=d.title;document.getElementById('detailText').textContent=d.text;document.getElementById('detailCode').textContent=d.code;
+}));
+const bootSteps=[
+ {title:"The init table calls rcS.",desc:"The configured sysinit action points to /etc/init.d/rcS. The startup script is the next file in the chain.",line:"::sysinit:/etc/init.d/rcS"},
+ {title:"rcS mounts sysfs.",desc:"The script requests a sysfs mount at /sys. This exposes kernel-maintained device and system attributes.",line:"mount -t sysfs /sys /sys"},
+ {title:"rcS mounts proc.",desc:"The script requests a proc filesystem mount at /proc, used for process and kernel information.",line:"mount -t proc /proc /proc"},
+ {title:"rcS mounts devtmpfs.",desc:"The script requests devtmpfs at /dev for device nodes.",line:"mount -t devtmpfs /dev /dev"},
+ {title:"The shell is configured to respawn.",desc:"The inittab contains a respawn action for /bin/sh. This describes the configured console shell behavior.",line:"::respawn:/bin/sh"},
+ {title:"A separate Ctrl+Alt+Del action is configured.",desc:"This is a control-event action, not a normal sequential boot step. It requests a read-only remount/unmount sequence.",line:"::ctrlaltdel:/bin/umount -a -r"}
+];
+let bootIndex=0;
+function renderBoot(){
+ const s=bootSteps[bootIndex];document.getElementById('bootTitle').textContent=s.title;document.getElementById('bootDescription').textContent=s.desc;
+ document.getElementById('bootProgress').style.width=((bootIndex+1)/bootSteps.length*100)+'%';
+ document.getElementById('bootCount').textContent='STEP '+(bootIndex+1)+' OF '+bootSteps.length;
+ document.querySelectorAll('.boot-step').forEach((b,i)=>b.classList.toggle('active',i===bootIndex));
+ document.getElementById('bootNext').textContent=bootIndex===bootSteps.length-1?'Replay trace ↻':'Next config line →';
+}
+document.querySelectorAll('.boot-step').forEach(b=>b.addEventListener('click',()=>{bootIndex=Number(b.dataset.step);renderBoot()}));
+document.getElementById('bootNext').addEventListener('click',()=>{bootIndex=(bootIndex+1)%bootSteps.length;renderBoot()});
+document.getElementById('bootReset').addEventListener('click',()=>{bootIndex=0;renderBoot()});
+renderBoot();
+
+const commandData={
+ help:"Available read-only commands:\nhelp\nuname -r\ncat /etc/inittab\ncat /etc/init.d/rcS\nls /bin\nls /usr/lib\nmount\ntinywl\nqemu\nclear",
+ "uname -r":"6.18.37\nSource: linux_distro_original/src/linux/Makefile\nThis is the repository's source version, not the kernel running your browser.",
+ "cat /etc/inittab":"::sysinit:/etc/init.d/rcS\n::respawn:/bin/sh\n::ctrlaltdel:/bin/umount -a -r",
+ "cat /etc/init.d/rcs":"#!/bin/sh\n\nmount -t sysfs /sys /sys\nmount -t proc /proc /proc\nmount -t devtmpfs /dev /dev",
+ "ls /bin":"[ blkdiscard blkid cat chattr chgrp chmod chown cksum cp cpio crc32 date df dmesg echo grep help hostname kill ln login ls mkdir mount mv netcat netstat openvt pidof printenv ps pwd rm rmdir sed sh sleep stat su sync tinywl toybox touch true umount uname vmstat ]\n65 path entries listed in this directory.",
+ "ls /usr/lib":"ld-musl-x86_64.so.1 (loader is under /lib)\nlibcap.so.2\nlibdisplay-info.so.3\nlibdrm.so.2\nlibelogind.so.0\nlibevdev.so.2\nlibffi.so.8\nlibinput.so.10\nlibmtdev.so.1\nlibncursesw.so.6\nlibpixman-1.so.0\nlibreadline.so.8\nlibseat.so.1\nlibudev.so.1\nlibwayland-client.so.0\nlibwayland-server.so.0\nlibwlroots-0.18.so\nlibwlroots-0.18.so.0\nlibxkbcommon.so.0",
+ mount:"Configured mount requests from rcS:\nmount -t sysfs /sys /sys\nmount -t proc /proc /proc\nmount -t devtmpfs /dev /dev\nThese are source-configured commands, not live mount output.",
+ tinywl:"TinyWL source: linux_distro_original/src/wlroots/tinywl/tinywl.c\nDocumented shortcuts: Alt+Escape exits; Alt+F1 cycles windows.\nREADME limitation: xdg-shell only; no layer-shell panels, XWayland, HiDPI or output-layout configuration.\nThis console does not launch the compositor.",
+ qemu:"QEMU is named in the project README as an intended virtual-machine testing path. The inspected tree does not establish a successful QEMU boot or a populated initramfs. The tracked distro/init.cpio is 512 bytes.",
+ "ls /usr/bin":"A rootfs directory is present with 146 named command paths. Examples include: vi, tar, top, wget, ping, find, mount helpers, text processing, networking and system-inspection tools. Exact applet availability depends on the build configuration."
+};
+const out=document.getElementById('consoleOutput'),input=document.getElementById('consoleInput');
+function runCommand(raw){
+ const cmd=raw.trim().toLowerCase();if(!cmd)return;if(cmd==="clear"){out.innerHTML="";return}
+ const p=document.createElement('p');p.className='console-prompt';p.textContent='visitor@szh:~$ '+raw;out.appendChild(p);
+ const r=document.createElement('p');r.className='console-response';
+ if(Object.prototype.hasOwnProperty.call(commandData,cmd)){r.textContent=commandData[cmd]}
+ else if(cmd.startsWith("cat /etc/")){r.className='console-warning';r.textContent="That exact file is not part of the inspected startup configuration. Try /etc/inittab or /etc/init.d/rcS."}
+ else if(cmd==="ps"||cmd==="top"){r.className='console-warning';r.textContent="No SZH process table is connected to this page. This is a static source inspector, not a running Linux instance."}
+ else{r.className='console-warning';r.textContent="Command not available in this read-only explorer. Type help for the commands backed by repository files."}
+ out.appendChild(r);while(out.children.length>28)out.removeChild(out.firstChild);out.scrollTop=out.scrollHeight;
+}
+document.getElementById('consoleForm').addEventListener('submit',e=>{e.preventDefault();runCommand(input.value);input.value='';input.focus()});
+document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.cmd;runCommand(input.value);input.value=''}));
+</script>
+</body></html>
