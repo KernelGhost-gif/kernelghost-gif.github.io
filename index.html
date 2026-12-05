@@ -161,7 +161,108 @@ footer{background:#28352b;border-color:#28352b}.copyright,.footer-links{color:#e
 @media(max-width:900px){.arcade-board{grid-template-columns:1fr}.arcade-side{padding:25px}.arcade-number{font-size:58px;margin:18px 0 10px}.dojo-stamp{right:28px;bottom:22px}.notes-grid{grid-template-columns:1fr 1fr}.note-card:last-child{grid-column:span 2}.note-card:last-child .note-visual{height:160px}}
 @media(max-width:700px){.arcade,.terminal-section,.field-notes{padding:76px 0}.arcade-main{padding:22px 17px}.game-options{grid-template-columns:1fr}.game-options button{min-height:48px}.dojo-stamp{width:72px;height:72px;font-size:8px}.shell-screen{height:230px;padding:16px;font-size:10px}.shell-input-row{gap:7px;padding:12px}.shell-input-row label{font-size:9px}.shell-input-row button{padding:8px}.shell-shortcuts{gap:6px}.notes-grid{grid-template-columns:1fr}.note-card:last-child{grid-column:auto}.note-card:last-child .note-visual{height:180px}.note-bottom{align-items:flex-start;flex-direction:column;gap:9px}.note-bottom b{text-align:left}}
 
+
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:9px 12px;border:1px solid rgba(34,37,31,.22);border-radius:7px;background:transparent;color:#40463a;font:9px var(--mono);letter-spacing:.1em;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.theme-toggle:hover{transform:translateY(-1px);border-color:#c65b3b;background:rgba(198,91,59,.07)}
+.theme-toggle span:first-child{font-size:14px;line-height:1}
+html[data-theme="dark"]{color-scheme:dark;--bg:#171b16;--surface:#222a21;--surface2:#2b3429;--ink:#f1ecdf;--muted:#b5b8a8;--line:rgba(239,232,212,.16);--cyan:#ef9a73;--blue:#9bb9c0;--purple:#b5c39a;--pink:#e5a17f;--orange:#f0b17a;--lime:#cbd08c}
+html[data-theme="dark"] body{background:#171b16;color:#f1ecdf}
+html[data-theme="dark"] body:before{background:radial-gradient(ellipse at 5% 10%,rgba(205,105,69,.13),transparent 34%),radial-gradient(ellipse at 92% 17%,rgba(119,147,126,.14),transparent 35%),radial-gradient(ellipse at 47% 92%,rgba(121,145,111,.1),transparent 42%),linear-gradient(135deg,#151a15,#1d241b 58%,#151a15)}
+html[data-theme="dark"] body:after{opacity:.045;background-image:linear-gradient(rgba(245,239,220,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(245,239,220,.25) 1px,transparent 1px)}
+html[data-theme="dark"] .nav{background:rgba(22,27,22,.9);border-color:var(--line)}
+html[data-theme="dark"] .brand{color:#f1ecdf}
+html[data-theme="dark"] .brand small{color:#a6ad9a}
+html[data-theme="dark"] .nav-links{color:#d4d6c9}
+html[data-theme="dark"] .nav-links a:hover{color:#ef9a73}
+html[data-theme="dark"] .nav-cta{border-color:#d47b58;color:#f0a17c}
+html[data-theme="dark"] .nav-cta:hover{background:#d47b58;color:#1a1d17}
+html[data-theme="dark"] .menu-btn{color:#f1ecdf;border-color:var(--line)}
+html[data-theme="dark"] .theme-toggle{color:#f1ecdf;border-color:var(--line)}
+html[data-theme="dark"] .theme-toggle:hover{border-color:#ef9a73;background:rgba(239,154,115,.1)}
+html[data-theme="dark"] .hero h1{color:#f1ecdf}
+html[data-theme="dark"] .hero-desc{color:#c0c2b3}
+html[data-theme="dark"] .hero-desc strong{color:#fff4e5}
+html[data-theme="dark"] .proof b{color:#f1ecdf}
+html[data-theme="dark"] .proof span{color:#a9ae9d}
+html[data-theme="dark"] .hero-photo.profile-photo{border-color:#252d23;outline-color:rgba(239,232,212,.2);box-shadow:0 22px 55px rgba(0,0,0,.35),12px 14px 0 rgba(120,132,95,.15)}
+html[data-theme="dark"] .hero-caption{background:#273025;color:#f1ecdf;border-color:var(--line);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+html[data-theme="dark"] .hero-caption b{color:#f1ecdf}
+html[data-theme="dark"] .orbit-chip{background:#293329;border-color:#596c50;color:#e1e4d4}
+html[data-theme="dark"] .marquee{background:#293b30;border-color:#3b4c3d}
+html[data-theme="dark"] .marquee-item{color:#e3e7d8}
+html[data-theme="dark"] .section-head h2{color:#f1ecdf}
+html[data-theme="dark"] .section-head p{color:#b5b8a8}
+html[data-theme="dark"] .project{background:linear-gradient(145deg,#252e24,#1e261e);border-color:var(--line);box-shadow:0 8px 25px rgba(0,0,0,.14)}
+html[data-theme="dark"] .project:hover{border-color:rgba(239,154,115,.55);box-shadow:0 20px 45px rgba(0,0,0,.28)}
+html[data-theme="dark"] .project-body{background:transparent}
+html[data-theme="dark"] .project h3{color:#f1ecdf}
+html[data-theme="dark"] .project p{color:#c0c3b5}
+html[data-theme="dark"] .project-meta{border-color:var(--line)}
+html[data-theme="dark"] .project-meta strong{color:#aab29e}
+html[data-theme="dark"] .chip{background:#303a2e;border-color:rgba(239,232,212,.16);color:#d7dbc9}
+html[data-theme="dark"] .story{background:linear-gradient(110deg,rgba(110,93,62,.22),rgba(56,78,61,.3) 50%,rgba(106,72,57,.2));border-color:var(--line)}
+html[data-theme="dark"] .story-content h2{color:#f1ecdf}
+html[data-theme="dark"] .story-content p{color:#c0c4b6}
+html[data-theme="dark"] .story-list div{background:#222b22;border-color:var(--line)}
+html[data-theme="dark"] .story-list b{color:#f1ecdf}
+html[data-theme="dark"] .story-list span{color:#bbc1b0}
+html[data-theme="dark"] .gallery-tile{border-color:var(--line);background:#222a21}
+html[data-theme="dark"] .cap{background:#222b22;border-color:var(--line);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+html[data-theme="dark"] .cap h3{color:#f1ecdf}
+html[data-theme="dark"] .cap p{color:#bcc1b1}
+html[data-theme="dark"] .stack{background:#1c231b;border-color:var(--line)}
+html[data-theme="dark"] .stack-card{background:linear-gradient(145deg,#293329,#202820);border-color:var(--line)}
+html[data-theme="dark"] .stack-card p{color:#c2c6b6}
+html[data-theme="dark"] .cta-box{background:radial-gradient(ellipse at 85% 0%,rgba(111,147,160,.18),transparent 42%),radial-gradient(ellipse at 8% 100%,rgba(220,101,63,.12),transparent 43%),#252f25;border-color:rgba(239,154,115,.27);box-shadow:0 14px 35px rgba(0,0,0,.2)}
+html[data-theme="dark"] .cta-box h2{color:#f4efdf}
+html[data-theme="dark"] .cta-box p{color:#c1c5b5}
+html[data-theme="dark"] .cta-box:after{color:rgba(245,239,220,.035)}
+html[data-theme="dark"] footer{background:#111710;border-color:var(--line)}
+html[data-theme="dark"] .copyright,html[data-theme="dark"] .footer-links{color:#c1c8b7}
+html[data-theme="dark"] .bug-lab{background:#1d251d;border-color:var(--line);color:#f1ecdf}
+html[data-theme="dark"] .bug-heading h2{color:#f1ecdf}
+html[data-theme="dark"] .bug-heading>p{color:#c0c4b5}
+html[data-theme="dark"] .bug-console{border-color:var(--line);box-shadow:0 22px 50px rgba(0,0,0,.3)}
+html[data-theme="dark"] .cat-card{background:#252e24;border-color:var(--line);box-shadow:0 18px 44px rgba(0,0,0,.18)}
+html[data-theme="dark"] .cat-copy h3{color:#f1ecdf}
+html[data-theme="dark"] .cat-copy p{color:#c0c4b5}
+html[data-theme="dark"] .cat-quote{background:#30392d;border-color:#d47b58;color:#ece8d8}
+html[data-theme="dark"] .cat-stamp{background:#e4ddc9;color:#30382c}
+html[data-theme="dark"] .bug-badges>div{background:#273126;border-color:var(--line)}
+html[data-theme="dark"] .bug-badges b{color:#f1ecdf}
+html[data-theme="dark"] .bug-badges small{color:#b7bead}
+html[data-theme="dark"] .arcade{background:#1c241c;border-color:var(--line)}
+html[data-theme="dark"] .arcade-board{background:#252e24;border-color:var(--line);box-shadow:0 20px 55px rgba(0,0,0,.22)}
+html[data-theme="dark"] .arcade-main h4{color:#f1ecdf}
+html[data-theme="dark"] .game-terminal-head{border-color:var(--line);color:#c1c7b5}
+html[data-theme="dark"] .game-options button{background:#30392e;border-color:var(--line);color:#e7e7d9}
+html[data-theme="dark"] .game-options button:hover:not(:disabled){background:#3a4435;border-color:#ef9a73}
+html[data-theme="dark"] .game-options button.correct{background:#344833;border-color:#8eae78;color:#e4efd9}
+html[data-theme="dark"] .game-options button.incorrect{background:#4a3028;border-color:#c77e63;color:#f0d5c7}
+html[data-theme="dark"] .game-feedback{color:#c1c4b5}
+html[data-theme="dark"] .game-feedback.good{color:#b8d99e}
+html[data-theme="dark"] .game-feedback.bad{color:#f0a083}
+html[data-theme="dark"] .arcade-footnote{color:#adb5a2}
+html[data-theme="dark"] .terminal-section{background:#20281f}
+html[data-theme="dark"] .shell-window{box-shadow:0 24px 65px rgba(0,0,0,.3)}
+html[data-theme="dark"] .field-notes{background:#171d17}
+html[data-theme="dark"] .note-card{background:#242d23;border-color:var(--line);box-shadow:0 12px 32px rgba(0,0,0,.17)}
+html[data-theme="dark"] .note-copy>span{color:#ef9a73}
+html[data-theme="dark"] .note-copy h3{color:#f1ecdf}
+html[data-theme="dark"] .note-copy p{color:#c0c4b5}
+html[data-theme="dark"] .note-bottom{background:#303e31}
+@media(max-width:700px){html[data-theme="dark"] .nav-links{background:rgba(22,27,22,.98);border-color:var(--line)}}
+
 </style>
+<script>
+try {
+  const savedTheme = localStorage.getItem("kg-theme");
+  const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = savedTheme || (systemDark ? "dark" : "light");
+} catch (_) {
+  document.documentElement.dataset.theme = "light";
+}
+</script>
 </head>
 <body>
 <header class="nav"><div class="wrap nav-inner">
@@ -169,6 +270,7 @@ footer{background:#28352b;border-color:#28352b}.copyright,.footer-links{color:#e
 <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">MENU</button>
 <nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#work">PROJECTS</a><a href="szh.html">SZH / OS LAB ↗</a><a href="#approach">APPROACH</a><a href="#buglab">BUG LAB</a><a href="#arcade">DEBUG GAME</a><a href="#terminal">TERMINAL</a><a href="#lab">THE LAB</a><a href="#toolkit">TOOLKIT</a><a href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">GITHUB ↗</a></nav>
 <a class="nav-cta" href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">EXPLORE THE CODE ↗</a>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span> <span class="theme-toggle-label">DARK</span></button>
 </div></header>
 <main id="top">
 <section class="hero"><div class="wrap hero-grid">
@@ -392,6 +494,23 @@ document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click
 
 const catButton=document.getElementById('catButton');
 if(catButton)catButton.addEventListener('click',()=>{catIndex=(catIndex+1)%catAdvice.length;document.getElementById('catQuote').textContent='“'+catAdvice[catIndex]+'”'});
+
+
+const themeToggle=document.getElementById('themeToggle');
+function applyTheme(theme,save=true){
+ document.documentElement.dataset.theme=theme;
+ if(save){try{localStorage.setItem('kg-theme',theme)}catch(_){}}
+ const dark=theme==='dark';
+ if(themeToggle){
+  themeToggle.innerHTML=dark?'<span aria-hidden="true">☼</span> <span class="theme-toggle-label">LIGHT</span>':'<span aria-hidden="true">◐</span> <span class="theme-toggle-label">DARK</span>';
+  themeToggle.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');
+  themeToggle.setAttribute('aria-pressed',String(dark));
+ }
+ const themeMeta=document.querySelector('meta[name="theme-color"]');
+ if(themeMeta)themeMeta.setAttribute('content',dark?'#171b16':'#f3eee3');
+}
+applyTheme(document.documentElement.dataset.theme||'light',false);
+if(themeToggle)themeToggle.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 
 </script>
 </body></html>

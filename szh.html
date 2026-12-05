@@ -32,13 +32,87 @@ footer{padding:25px 0;background:#293b30;color:#e8e2d3}.footer-inner{display:fle
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr;gap:20px}.system-art{min-height:370px}.stat-grid{grid-template-columns:repeat(2,1fr)}.boot-grid,.build-grid,.truth-grid{grid-template-columns:1fr}.arch-grid{grid-template-columns:repeat(2,1fr)}.arch-detail{grid-template-columns:1fr;gap:10px}}
 @media(max-width:620px){.wrap{width:calc(100% - 34px)}.topbar{height:64px}.top-links{display:none}.top-cta{font-size:8px}.hero{padding:65px 0 55px}.hero h1{font-size:56px}.system-art{min-height:320px}.system-art-card{padding:16px}.art-sticker{right:0;top:5px}.art-profile{width:65px;height:65px;bottom:0}.subnav{top:64px}.subnav .wrap{gap:18px}section{padding:70px 0}.section-head{display:block}.section-head p{margin-top:13px}.arch-grid,.component-grid{grid-template-columns:1fr}.arch-card{min-height:unset}.stat b{font-size:18px}.boot-side{padding:20px}.boot-step{padding:10px}.console-output{height:245px;padding:15px;font-size:9px}.console-command-row{gap:7px;padding:11px}.console-command-row label{font-size:8px}.console-command-row button{padding:7px}.desktop-screen{min-height:280px;padding:14px}.build-flow{grid-template-columns:1fr 1fr}.truth-row{grid-template-columns:1fr;gap:4px}.truth-intro h2{font-size:34px}.footer-inner{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:8px 11px;border:1px solid rgba(37,40,32,.2);border-radius:6px;background:transparent;color:#454c40;font:8px var(--mono);letter-spacing:.1em;cursor:pointer;transition:.2s}
+.theme-toggle:hover{background:rgba(212,93,60,.08);border-color:var(--tomato);transform:translateY(-1px)}
+.theme-toggle span:first-child{font-size:13px;line-height:1}
+html[data-theme="dark"]{color-scheme:dark;--paper:#171b16;--paper2:#232a21;--card:#252d23;--ink:#f2eddf;--muted:#b8bbac;--line:rgba(239,232,212,.16);--tomato:#ef9874;--orange:#edb17b;--sage:#a5b98d;--blue:#9bbac2;--forest:#293b30;--forest2:#202e25;--cream:#f4efdf}
+html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] .topbar{background:rgba(23,27,22,.92);border-color:var(--line)}
+html[data-theme="dark"] .brand{color:#f2eddf}
+html[data-theme="dark"] .brand small{color:#b0b6a5}
+html[data-theme="dark"] .top-links{color:#d4d8c9}
+html[data-theme="dark"] .top-links a:hover{color:var(--tomato)}
+html[data-theme="dark"] .top-cta{border-color:var(--tomato);color:#f0a17d}
+html[data-theme="dark"] .top-cta:hover{background:var(--tomato);color:#1c2019}
+html[data-theme="dark"] .theme-toggle{color:#f2eddf;border-color:var(--line)}
+html[data-theme="dark"] .theme-toggle:hover{background:rgba(239,152,116,.1);border-color:var(--tomato)}
+html[data-theme="dark"] .hero{background:radial-gradient(ellipse at 85% 20%,rgba(119,152,163,.13),transparent 35%),radial-gradient(ellipse at 5% 85%,rgba(212,93,60,.1),transparent 38%),var(--paper)}
+html[data-theme="dark"] .hero-lead{color:#c2c5b7}
+html[data-theme="dark"] .hero-lead strong{color:#fff6e9}
+html[data-theme="dark"] .hero-note{color:#b0b5a5}
+html[data-theme="dark"] .art-profile{border-color:var(--paper)}
+html[data-theme="dark"] .subnav{background:#222a21;border-color:var(--line)}
+html[data-theme="dark"] .subnav a{color:#c0c6b6}
+html[data-theme="dark"] .subnav a:hover{color:var(--tomato)}
+html[data-theme="dark"] .section-head h2{color:#f2eddf}
+html[data-theme="dark"] .section-head p{color:#b8bbac}
+html[data-theme="dark"] .architecture{background:#1c221b}
+html[data-theme="dark"] .arch-card{background:#252d23;border-color:var(--line);color:#f2eddf}
+html[data-theme="dark"] .arch-card p{color:#bdc2b2}
+html[data-theme="dark"] .arch-card:hover,html[data-theme="dark"] .arch-card.active{border-color:var(--tomato);box-shadow:0 10px 25px rgba(0,0,0,.2)}
+html[data-theme="dark"] .arch-detail{background:#252e24;border-color:var(--line)}
+html[data-theme="dark"] .arch-detail h3{color:#f2eddf}
+html[data-theme="dark"] .arch-detail p{color:#c2c5b6}
+html[data-theme="dark"] .arch-detail code{background:#101710;color:#dce6d3}
+html[data-theme="dark"] .boot{background:#202e25}
+html[data-theme="dark"] .console-section{background:#20271f}
+html[data-theme="dark"] .component{background:#252d23;border-color:var(--line)}
+html[data-theme="dark"] .component h3{color:#f2eddf}
+html[data-theme="dark"] .component p{color:#c0c4b5}
+html[data-theme="dark"] .state.present{background:#33442e;color:#d3e6c7}
+html[data-theme="dark"] .state.foundation{background:#4a3a28;color:#f0c58f}
+html[data-theme="dark"] .state.gap{background:#4b3028;color:#f1b29a}
+html[data-theme="dark"] .component a{color:#f0a17d}
+html[data-theme="dark"] .desktop{background:#252d23;border-color:var(--line)}
+html[data-theme="dark"] .desktop-head{background:#303a2e;border-color:var(--line);color:#f2eddf}
+html[data-theme="dark"] .desktop-head span{color:#c0c6b6}
+html[data-theme="dark"] .desktop-caption{background:#242d23;color:#c0c5b6}
+html[data-theme="dark"] .fake-window{background:#252d23;border-color:#596452}
+html[data-theme="dark"] .fake-title{background:#354133;color:#f1ecdf}
+html[data-theme="dark"] .fake-content{color:#d3d6c9}
+html[data-theme="dark"] .build{background:#1c221b}
+html[data-theme="dark"] .build-step{background:#252d23;border-color:var(--line)}
+html[data-theme="dark"] .build-step b{color:#f2eddf}
+html[data-theme="dark"] .build-step span{color:#c0c4b5}
+html[data-theme="dark"] .truth{background:#222a21}
+html[data-theme="dark"] .truth-intro h2{color:#f2eddf}
+html[data-theme="dark"] .truth-intro p{color:#c0c4b5}
+html[data-theme="dark"] .truth-row{background:#2a3328;border-color:var(--line)}
+html[data-theme="dark"] .truth-row b{color:#c6d1b6}
+html[data-theme="dark"] .truth-row span{color:#c2c6b8}
+html[data-theme="dark"] footer{background:#111710;border-color:var(--line)}
+html[data-theme="dark"] .footer-inner small{color:#c0c8b6}
+html[data-theme="dark"] .footer-inner a{color:#f0ad82}
+@media(max-width:620px){html[data-theme="dark"] .topbar{background:rgba(23,27,22,.96)}}
+
 </style>
+<script>
+try {
+  const savedTheme = localStorage.getItem("kg-theme");
+  const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = savedTheme || (systemDark ? "dark" : "light");
+} catch (_) {
+  document.documentElement.dataset.theme = "light";
+}
+</script>
 </head>
 <body>
 <header class="topbar"><div class="wrap topbar-inner">
 <a class="brand" href="index.html"><span class="brand-mark">KG</span><span>KernelGhost-gif<small>BACK TO THE WORKSHOP</small></span></a>
 <nav class="top-links"><a href="#architecture">ARCHITECTURE</a><a href="#boot">STARTUP</a><a href="#console">CONSOLE</a><a href="#components">COMPONENTS</a><a href="#build">BUILD</a></nav>
 <a class="top-cta" href="https://github.com/KernelGhost-gif/szh" target="_blank" rel="noreferrer">OPEN SZH SOURCE ↗</a>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span> <span class="theme-toggle-label">DARK</span></button>
 </div></header>
 <main>
 <section class="hero"><div class="wrap hero-grid">
@@ -234,5 +308,22 @@ function runCommand(raw){
 }
 document.getElementById('consoleForm').addEventListener('submit',e=>{e.preventDefault();runCommand(input.value);input.value='';input.focus()});
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.cmd;runCommand(input.value);input.value=''}));
+
+const themeToggle=document.getElementById('themeToggle');
+function applyTheme(theme,save=true){
+ document.documentElement.dataset.theme=theme;
+ if(save){try{localStorage.setItem('kg-theme',theme)}catch(_){}}
+ const dark=theme==='dark';
+ if(themeToggle){
+  themeToggle.innerHTML=dark?'<span aria-hidden="true">☼</span> <span class="theme-toggle-label">LIGHT</span>':'<span aria-hidden="true">◐</span> <span class="theme-toggle-label">DARK</span>';
+  themeToggle.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');
+  themeToggle.setAttribute('aria-pressed',String(dark));
+ }
+ const themeMeta=document.querySelector('meta[name="theme-color"]');
+ if(themeMeta)themeMeta.setAttribute('content',dark?'#171b16':'#f3eee3');
+}
+applyTheme(document.documentElement.dataset.theme||'light',false);
+if(themeToggle)themeToggle.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+
 </script>
 </body></html>
