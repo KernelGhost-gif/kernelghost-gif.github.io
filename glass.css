@@ -84,3 +84,11 @@ html[data-theme="dark"] .copyright,html[data-theme="dark"] .footer-links,html[da
  .top-links.open{display:flex!important}
  html[data-theme="dark"] .top-links{background:#1b2a40ed!important;border-color:#ffffff26!important}
 }
+
+/* Fix intrinsic avatar sizing: the logo is always a fixed, clipped flex item. */
+.brand{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;flex:0 0 auto!important;line-height:1.2!important}
+.brand-mark{position:relative!important;display:block!important;box-sizing:border-box!important;width:43px!important;height:43px!important;min-width:43px!important;min-height:43px!important;max-width:43px!important;max-height:43px!important;flex:0 0 43px!important;overflow:hidden!important;line-height:0!important}
+.brand-mark img,.brand-mark .brand-avatar{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}
+.brand>span:last-child{display:block!important;min-width:0!important;white-space:nowrap!important}
+header.nav .nav-inner,header.topbar .topbar-inner{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important}
+@media(max-width:700px){.brand-mark{width:41px!important;height:41px!important;min-width:41px!important;min-height:41px!important;max-width:41px!important;max-height:41px!important;flex-basis:41px!important}.brand small{font-size:7px!important;letter-spacing:.12em!important}}
