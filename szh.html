@@ -390,6 +390,7 @@ crw8hIxTMEWNCMjHAD0Wx3SmUOiP87YijlutDsSDa4/KM7b8Lib+R/HrO8yx
 OTvfazgbZhTlKyqA0kgEs18kLpUOzBVq1lg2bmLQe5PtaOaISO5vwoo0CcKH
 wXSBr7SCmRTQSGvnB4AELCDRXGXZXSZmKAA=
 " alt="KernelGhost-gif profile picture"></span><span>KernelGhost-gif<small>BACK TO THE WORKSHOP</small></span></a>
+<button class="menu-btn" id="szhMenuBtn" type="button" aria-expanded="false">MENU</button>
 <nav class="top-links"><a href="#architecture">ARCHITECTURE</a><a href="#boot">STARTUP</a><a href="#console">CONSOLE</a><a href="#components">COMPONENTS</a><a href="#build">BUILD</a><a href="blog.html">DEV BLOG ↗</a></nav>
 <a class="top-cta" href="https://github.com/KernelGhost-gif/szh" target="_blank" rel="noreferrer">OPEN SZH SOURCE ↗</a>
 <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span> <span class="theme-toggle-label">DARK</span></button>
@@ -875,6 +876,11 @@ function applyTheme(theme,save=true){
 }
 applyTheme(document.documentElement.dataset.theme||'light',false);
 if(themeToggle)themeToggle.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+
+
+const szhMenuBtn=document.getElementById('szhMenuBtn');
+const szhLinks=document.querySelector('.top-links');
+if(szhMenuBtn&&szhLinks){szhMenuBtn.addEventListener('click',()=>{const open=szhLinks.classList.toggle('open');szhMenuBtn.setAttribute('aria-expanded',String(open));szhMenuBtn.textContent=open?'CLOSE':'MENU'});szhLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{szhLinks.classList.remove('open');szhMenuBtn.setAttribute('aria-expanded','false');szhMenuBtn.textContent='MENU'}));}
 
 </script>
 </body></html>

@@ -293,7 +293,8 @@ xeF3FHmQJpnIeA/RiS3A4onlyro7R5sTIwX3pnV99wfTTU/XbALgLa2LME6j
 crw8hIxTMEWNCMjHAD0Wx3SmUOiP87YijlutDsSDa4/KM7b8Lib+R/HrO8yx
 OTvfazgbZhTlKyqA0kgEs18kLpUOzBVq1lg2bmLQe5PtaOaISO5vwoo0CcKH
 wXSBr7SCmRTQSGvnB4AELCDRXGXZXSZmKAA=
-" alt=""></span><span>KernelGhost-gif<small>AUTHOR STUDIO</small></span></a><nav class="nav-links"><a href="blog.html">JOURNAL</a><a href="index.html">PORTFOLIO</a><a href="szh.html">SZH LAB</a></nav><button class="theme-toggle" id="themeToggle" type="button"><span>◐</span><span>DARK</span></button></div></header>
+" alt=""></span><span>KernelGhost-gif<small>AUTHOR STUDIO</small></span></a>
+<button class="menu-btn" id="writeMenuBtn" type="button" aria-expanded="false">MENU</button><nav class="nav-links"><a href="blog.html">JOURNAL</a><a href="index.html">PORTFOLIO</a><a href="szh.html">SZH LAB</a></nav><button class="theme-toggle" id="themeToggle" type="button"><span>◐</span><span>DARK</span></button></div></header>
 <main><section class="writer-shell">
 <div class="eyebrow">Private publishing / Owner account required</div><h1>Your ideas.<br>Ready to publish.</h1>
 <p>Draft your article here and preview it as you write. Nothing in this editor is uploaded. When you're happy, copy the Markdown and open the authenticated GitHub publisher to submit it.</p>
@@ -325,4 +326,5 @@ function update(){const title=fields[0].value.trim()||'Your title will appear he
 fields.forEach(el=>el.addEventListener('input',update));document.getElementById('copyBody').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(fields[4].value);status.textContent='Markdown copied. Paste it into the GitHub workflow content field.'}catch(_){fields[4].select();status.textContent='Select the article text and copy it into the GitHub workflow.'}});
 document.getElementById('openPublisher').addEventListener('click',()=>{status.textContent='GitHub publisher opened in a new tab. Paste in your title, summary, category, tags and Markdown.';window.open('https://github.com/KernelGhost-gif/kernelghost-gif.github.io/actions/workflows/publish-blog.yml','_blank','noopener')});
 update();
+const writeMenuBtnButton=document.getElementById('writeMenuBtn');const writeMenuBtnLinks=document.querySelector('.nav-links');if(writeMenuBtnButton&&writeMenuBtnLinks){writeMenuBtnButton.addEventListener('click',()=>{const open=writeMenuBtnLinks.classList.toggle('open');writeMenuBtnButton.setAttribute('aria-expanded',String(open));writeMenuBtnButton.textContent=open?'CLOSE':'MENU'});writeMenuBtnLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{writeMenuBtnLinks.classList.remove('open');writeMenuBtnButton.setAttribute('aria-expanded','false');writeMenuBtnButton.textContent='MENU'}));}
 </script></body></html>
