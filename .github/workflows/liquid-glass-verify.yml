@@ -1,0 +1,51 @@
+name: Liquid Glass verification
+on:
+  push:
+    branches: [feat/apple-liquid-glass]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: liquid-glass-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout the candidate revision
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and axe-core
+        run: |
+          npm init -y
+          npm install --no-save playwright @axe-core/playwright
+          npx playwright install --with-deps chromium
+      - name: Start local static server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/kernelghost-pages.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/kernelghost-pages.log
+          exit 1
+      - name: Run browser interaction and WCAG audits
+        env:
+          SITE_URL: http://127.0.0.1:4173
+          AUDIT_OUTPUT: liquid-glass-report
+        run: node scripts/liquid-glass-verify.mjs
+      - name: Upload screenshots and audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: liquid-glass-screenshots-${{ github.sha }}
+          path: liquid-glass-report/
+          if-no-files-found: warn
+          retention-days: 30
