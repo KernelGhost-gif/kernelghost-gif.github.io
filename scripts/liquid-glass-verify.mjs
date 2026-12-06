@@ -52,26 +52,35 @@ async function openRoute(context,route,viewport,theme){
  if(axeDetails.length)warnings.push({kind:"axe",route:route.key,viewport:viewport.name,theme,violations:axeDetails});
  const revealDiagnostic=await page.evaluate(async()=>{
   const scroller=document.scrollingElement||document.documentElement;
-  const max=Math.max(scroller.scrollHeight,document.body.scrollHeight),step=Math.max(320,Math.floor(innerHeight*.72));
-  let visited=0;
-  for(let y=0;y<max;y+=step){
-    scroller.scrollTop=y;
-    await new Promise(resolve=>setTimeout(resolve,55));
-    visited++;
+  const doc=document.documentElement,oldBehavior=doc.style.scrollBehavior;
+  doc.style.setProperty("scroll-behavior","auto","important");
+  const step=Math.max(320,Math.floor(innerHeight*.65));
+  let y=0,visited=0,maxScrollObserved=0,maxHeight=0;
+  while(y<Math.max(scroller.scrollHeight,document.body.scrollHeight)){
+    scroller.scrollTop=y;document.body.scrollTop=y;
+    window.scrollTo({top:y,left:0,behavior:"instant"});
+    await new Promise(resolve=>setTimeout(resolve,70));
+    maxScrollObserved=Math.max(maxScrollObserved,window.scrollY,scroller.scrollTop,document.documentElement.scrollTop);
+    maxHeight=Math.max(maxHeight,scroller.scrollHeight,document.body.scrollHeight);
+    y+=step;visited++;
   }
-  scroller.scrollTop=0;
-  await new Promise(resolve=>setTimeout(resolve,900));
+  const maxExpected=Math.max(0,maxHeight-innerHeight);
+  scroller.scrollTop=0;document.body.scrollTop=0;window.scrollTo({top:0,left:0,behavior:"instant"});
+  doc.style.scrollBehavior=oldBehavior;
+  await new Promise(resolve=>setTimeout(resolve,950));
   const nodes=[...document.querySelectorAll(".reveal")];
   const hidden=nodes.filter(el=>Number.parseFloat(getComputedStyle(el).opacity)<.92);
   return {
     total:nodes.length,
     revealed:nodes.filter(el=>el.classList.contains("lg-revealed")&&el.classList.contains("visible")).length,
     scrollPositionsVisited:visited,
-    finalScrollTop:scroller.scrollTop,
+    maxScrollObserved,maxExpected,reachedBottom:maxScrollObserved>=maxExpected-3,
+    finalScrollTop:window.scrollY,
     hidden:hidden.slice(0,8).map(el=>({className:typeof el.className==="string"?el.className:"",opacity:getComputedStyle(el).opacity,top:Math.round(el.getBoundingClientRect().top)}))
   };
  });
  check(route.key+" scroll reveals resolve",revealDiagnostic.hidden.length===0,JSON.stringify(revealDiagnostic));
+ check(route.key+" screenshot scroll reaches bottom",revealDiagnostic.reachedBottom,JSON.stringify({maxScrollObserved:revealDiagnostic.maxScrollObserved,maxExpected:revealDiagnostic.maxExpected,visited:revealDiagnostic.scrollPositionsVisited}));
  const shot=route.key+"-"+viewport.name+"-"+theme+".png";
  await page.screenshot({path:path.join(OUT,shot),fullPage:true,animations:"disabled",timeout:60000});screenshots.push(shot);
  return {page,consoleErrors,pageErrors,badAssets,failed};

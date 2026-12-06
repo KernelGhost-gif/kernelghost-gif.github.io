@@ -343,7 +343,7 @@ html[data-theme="dark"] .note-copy p,html[data-theme="dark"] .cap p,html[data-th
 .topbar{background:transparent!important;border:0!important}.hero{background:transparent!important}
 .hero-lead{color:var(--kg-muted)!important}.hero h1{color:var(--kg-ink)!important}.hero h1 span{color:#a55e56!important}
 .architecture,.boot,.console-section,.build,.truth{background:transparent!important}
-.arch-card,.boot-side,.component,.build-step,.truth-row,.archive-card{background:var(--glass-regular)!important;border:1px solid var(--glass-edge)!important;box-shadow:var(--glass-shadow)!important}
+ .arch-card,.boot-side,.component,.build-step,.truth-row{background:var(--glass-regular)!important;border:1px solid var(--glass-edge)!important;box-shadow:var(--glass-shadow)!important}
 .arch-card h3,.boot-side h3,.component h3,.build-step h3{color:var(--kg-ink)!important}
 .arch-card p,.boot-side p,.component p,.build-step p{color:var(--kg-muted)!important}
 .arch-card.active{border-color:rgba(117,149,194,.75)!important;box-shadow:0 15px 38px rgba(53,78,112,.16),inset 0 0 0 1px rgba(255,255,255,.50)!important}
@@ -537,15 +537,10 @@ html[data-theme="dark"] .desktop-head>span{color:#d1d8c5!important}
 
 /* SZH contrast: retain the archive panel's dark standard-material surface. */
 .desktop-caption{color:#47513e!important}
-.archive-card.lg-surface--regular{
+.archive-card{
   background:#293b30!important;
   color:#f4efdf!important;
   border-color:rgba(255,255,255,.32)!important;
-}
-.archive-card.lg-surface--regular>.lg-optics>.lg-optics-wash{
-  background:linear-gradient(145deg,rgba(41,59,48,.96),rgba(28,43,34,.94))!important;
-  -webkit-backdrop-filter:blur(16px) saturate(185%) contrast(110%)!important;
-  backdrop-filter:blur(16px) saturate(185%) contrast(110%)!important;
 }
 .archive-card h3{color:#f4efdf!important}
 .archive-card p{color:#d4ddcf!important}
@@ -553,6 +548,3 @@ html[data-theme="dark"] .desktop-head>span{color:#d1d8c5!important}
 .archive-card .archive-stat b{color:#f0c28f!important}
 .archive-card a{color:#ffd0a3!important}
 html[data-theme="dark"] .desktop-caption{color:#d1d8c5!important}
-html[data-theme="dark"] .archive-card.lg-surface--regular>.lg-optics>.lg-optics-wash{
-  background:linear-gradient(145deg,rgba(33,52,41,.97),rgba(15,31,24,.96))!important;
-}
