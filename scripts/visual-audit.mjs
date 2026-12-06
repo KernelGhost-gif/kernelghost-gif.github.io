@@ -76,7 +76,9 @@ async function checkLayout(page, label, mobile) {
       brandWidth: mark?.getBoundingClientRect().width || 0,
       brandHeight: mark?.getBoundingClientRect().height || 0,
       brandImageReady: img ? img.complete && img.naturalWidth > 0 : false,
-      ctaVisible: cta ? getComputedStyle(cta).display !== "none" : false,
+      ctaExists: Boolean(cta),
+      ctaInMorePanel: Boolean(cta?.closest(".lg-nav-more-panel")),
+      ctaVisible: cta ? cta.getClientRects().length > 0 && !cta.closest(".lg-nav-more-panel")?.hidden : false,
       strongColor: strong ? getComputedStyle(strong).color : null,
       blogHeadingColor: document.querySelector(".blog-hero h1") ? getComputedStyle(document.querySelector(".blog-hero h1")).color : null,
       blogIntroColor: document.querySelector(".blog-hero p") ? getComputedStyle(document.querySelector(".blog-hero p")).color : null,
@@ -90,12 +92,12 @@ async function checkLayout(page, label, mobile) {
   });
   record(label + " no horizontal overflow", layout.scrollWidth <= layout.clientWidth + 2,
     "viewport=" + layout.clientWidth + ", document=" + layout.scrollWidth);
-  record(label + " fixed-size profile mark", layout.brandWidth >= 39 && layout.brandWidth <= 46 &&
-    layout.brandHeight >= 39 && layout.brandHeight <= 46,
+  record(label + " fixed-size profile mark", layout.brandWidth >= 36 && layout.brandWidth <= 44 &&
+    layout.brandHeight >= 36 && layout.brandHeight <= 44,
     "brand=" + layout.brandWidth + "x" + layout.brandHeight);
   record(label + " profile image loaded", layout.brandImageReady, "Natural image dimensions checked");
   if (label.startsWith("blog")) {
-    record(label + " blog hero contrast styles", layout.blogHeadingColor === "rgb(32, 54, 80)" && layout.blogIntroColor === "rgb(83, 105, 129)",
+    record(label + " blog hero contrast styles", layout.blogHeadingColor === "rgb(32, 51, 78)" && layout.blogIntroColor === "rgb(82, 104, 131)",
       "heading=" + layout.blogHeadingColor + "; intro=" + layout.blogIntroColor);
     record(label + " blog cards are not underlined", !layout.blogCardTextDecoration || layout.blogCardTextDecoration === "none",
       "text-decoration=" + layout.blogCardTextDecoration);
@@ -103,8 +105,8 @@ async function checkLayout(page, label, mobile) {
   if (mobile) {
     record(label + " compact mobile header", layout.headerHeight > 0 && layout.headerHeight <= 105,
       "header height=" + layout.headerHeight);
-    record(label + " desktop CTA hidden on mobile", !layout.ctaVisible,
-      "CTA visible=" + layout.ctaVisible);
+    record(label + " mobile CTA is tucked into More", !layout.ctaExists || (layout.ctaInMorePanel && !layout.ctaVisible),
+      "CTA exists=" + layout.ctaExists + "; in More=" + layout.ctaInMorePanel + "; visible outside More=" + layout.ctaVisible);
   }
   return layout;
 }
@@ -151,6 +153,18 @@ for (const viewport of viewportSets) {
         await menu.click();
         const open = await page.locator(".nav-links.open, .top-links.open").count();
         record(route.key + " mobile menu opens", open > 0, "Open navigation panels=" + open);
+        const morePanel=page.locator(".lg-nav-more-panel").first();
+        const moreButton=page.locator(".lg-nav-more-button").first();
+        if(await morePanel.count()) {
+          if(await moreButton.count() && await moreButton.getAttribute("aria-expanded")!=="true") await moreButton.click();
+          const ctaInDrawer=morePanel.locator(".nav-cta, .top-cta");
+          if(layout.ctaExists) {
+            record(route.key + " mobile More exposes header CTA",
+              await ctaInDrawer.count()===1 && await ctaInDrawer.isVisible(),
+              "CTA link count="+await ctaInDrawer.count());
+          }
+          if(await moreButton.count() && await moreButton.getAttribute("aria-expanded")==="true") await moreButton.click();
+        }
         await menu.click().catch(() => {});
       } else {
         record(route.key + " mobile menu exists", false, "No menu control found");

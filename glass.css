@@ -559,3 +559,16 @@ html[data-theme="dark"] .story-content h2 span,
 html[data-theme="dark"] .about-lead span{color:#c5baf0!important}
 html[data-theme="dark"] .story-content p{color:#cbd6e6!important}
 html[data-theme="dark"] .truth-intro p{color:#d1dcc8!important}
+
+/* Keep the existing header CTA reachable after it is moved into the More drawer. */
+@media(max-width:800px){
+  .lg-nav-more-panel .nav-cta,
+  .lg-nav-more-panel .top-cta{
+    display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    width:100%!important;min-height:42px!important;margin:0!important;padding:0 13px!important;
+    border:0!important;border-radius:14px!important;background:transparent!important;
+    color:var(--kg-ink)!important;font:700 10px var(--sans)!important;white-space:nowrap!important;
+  }
+  html[data-theme="dark"] .lg-nav-more-panel .nav-cta,
+  html[data-theme="dark"] .lg-nav-more-panel .top-cta{color:#edf4fc!important}
+}
