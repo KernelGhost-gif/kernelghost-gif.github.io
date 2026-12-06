@@ -47,7 +47,8 @@ async function openPage(context, url, label) {
   await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
   await page.waitForTimeout(450);
   record(label + " HTTP response", Boolean(response && response.ok()), response ? String(response.status()) : "No response");
-  record(label + " document title", page.title().length > 0, page.title());
+  const documentTitle = await page.title();
+  record(label + " document title", documentTitle.length > 0, documentTitle);
   if (pageErrors.length) record(label + " JavaScript runtime", false, pageErrors.join(" | "));
   else record(label + " JavaScript runtime", true, "No uncaught page errors");
   if (consoleErrors.length) report.warnings.push({ name: label + " console errors", details: consoleErrors.slice(0, 12) });
@@ -77,6 +78,13 @@ async function checkLayout(page, label, mobile) {
       brandImageReady: img ? img.complete && img.naturalWidth > 0 : false,
       ctaVisible: cta ? getComputedStyle(cta).display !== "none" : false,
       strongColor: strong ? getComputedStyle(strong).color : null,
+      blogHeadingColor: document.querySelector(".blog-hero h1") ? getComputedStyle(document.querySelector(".blog-hero h1")).color : null,
+      blogIntroColor: document.querySelector(".blog-hero p") ? getComputedStyle(document.querySelector(".blog-hero p")).color : null,
+      blogCardTextDecoration: document.querySelector(".glass-post") ? getComputedStyle(document.querySelector(".glass-post")).textDecorationLine : null,
+      overflowOffenders: [...document.querySelectorAll("body *")].map(el => {
+        const r = el.getBoundingClientRect();
+        return {tag:el.tagName.toLowerCase(),id:el.id||"",className:typeof el.className==="string"?el.className.slice(0,70):"",left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width)};
+      }).filter(x => x.right > innerWidth + 1 || x.left < -1).sort((a,b) => Math.max(b.right-innerWidth,-b.left)-Math.max(a.right-innerWidth,-a.left)).slice(0,8),
       theme: document.documentElement.dataset.theme || "unset"
     };
   });
@@ -86,6 +94,12 @@ async function checkLayout(page, label, mobile) {
     layout.brandHeight >= 39 && layout.brandHeight <= 46,
     "brand=" + layout.brandWidth + "x" + layout.brandHeight);
   record(label + " profile image loaded", layout.brandImageReady, "Natural image dimensions checked");
+  if (label.startsWith("blog")) {
+    record(label + " blog hero contrast styles", layout.blogHeadingColor === "rgb(32, 54, 80)" && layout.blogIntroColor === "rgb(83, 105, 129)",
+      "heading=" + layout.blogHeadingColor + "; intro=" + layout.blogIntroColor);
+    record(label + " blog cards are not underlined", !layout.blogCardTextDecoration || layout.blogCardTextDecoration === "none",
+      "text-decoration=" + layout.blogCardTextDecoration);
+  }
   if (mobile) {
     record(label + " compact mobile header", layout.headerHeight > 0 && layout.headerHeight <= 105,
       "header height=" + layout.headerHeight);
@@ -126,7 +140,8 @@ for (const viewport of viewportSets) {
 
   for (const route of routes) {
     const page = await openPage(context, BASE + route.path, route.key + " / " + viewport.name);
-    record(route.key + " expected title", route.title.test(page.title()), page.title());
+    const actualTitle = await page.title();
+    record(route.key + " expected title", route.title.test(actualTitle), actualTitle);
     const layout = await checkLayout(page, route.key + " / " + viewport.name, viewport.isMobile);
     await screenshotPage(page, route.key + "-full-" + viewport.name + ".png");
 

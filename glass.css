@@ -1,3 +1,8 @@
+/* Consistent border-box sizing prevents padding from expanding fixed mobile page widths. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip!important}
+a{text-decoration:none!important}
+@media(max-width:700px){.brand small{display:none!important}.brand>span:last-child{font-size:12px!important}}
 :root{--kg-ink:#1c3049;--kg-muted:#61738a;--kg-line:rgba(43,67,101,.13);--kg-glass:rgba(255,255,255,.62);--kg-shadow:0 18px 54px rgba(58,81,117,.12),inset 0 1px 0 rgba(255,255,255,.94)}
 html{scroll-behavior:smooth;scroll-padding-top:110px}
 body{background:#edf2f8!important;color:var(--kg-ink)!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Manrope",system-ui,sans-serif!important}

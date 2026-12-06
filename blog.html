@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#edf2f8"><meta name="description" content="Build notes and technical essays from KernelGhost-gif."><title>Journal — KernelGhost-gif</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="glass.css?v=31a9c370">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="glass.css?v=blog-contrast-20261206">
 <script>try{const t=localStorage.getItem('kg-theme');const d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=t||(d?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
 <style>
 .blog-hero{margin:24px auto 18px;width:min(1420px,calc(100% - 24px));padding:clamp(38px,7vw,90px);border-radius:38px;background:linear-gradient(135deg,#ffffffbd,#ffffff45);border:1px solid #ffffffc9;box-shadow:var(--kg-shadow);position:relative;overflow:hidden}.blog-hero:after{content:"";position:absolute;right:-40px;top:-140px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#93a4d26f,#c3a9d12b 47%,transparent 70%);pointer-events:none}.blog-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;gap:35px;align-items:center}.blog-hero h1{font-size:clamp(50px,8vw,94px);line-height:.95;letter-spacing:-.085em;margin:22px 0;color:#1c2e47}.blog-hero h1 span{display:block;background:linear-gradient(100deg,#6886be,#a596c8,#cf9baa);-webkit-background-clip:text;background-clip:text;color:transparent}.blog-hero p{max-width:660px;color:#586b83;font-size:15px;line-height:1.9}.blog-avatar{width:150px;height:150px;border-radius:50%;overflow:hidden;border:8px solid #ffffffd9;box-shadow:0 16px 45px #42577d2e;transform:rotate(3deg)}.blog-avatar img{width:100%;height:100%;object-fit:cover}.blog-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:26px}.glass-action{display:inline-flex;align-items:center;gap:10px;padding:13px 18px;border-radius:999px;border:1px solid #ffffffed;background:#ffffffa0;color:#435b84;font:10px var(--mono);box-shadow:0 8px 22px #465a801a,inset 0 1px 0 #fff}.glass-action.primary{background:linear-gradient(135deg,#829bc8,#a99bcf);color:white}
@@ -13,6 +13,27 @@ html[data-theme="dark"] .blog-hero{background:linear-gradient(135deg,#243349c2,#
 html[data-theme="dark"] .blog-toolbar{background:#1e2c3fbd;border-color:#ffffff26}.blog-search,html[data-theme="dark"] .blog-search,html[data-theme="dark"] .blog-filter{background:#2d3e55bf;border-color:#ffffff26;color:#e5ecf7}.blog-filter.active{background:#778eb8;color:#111b2b}.blog-count,html[data-theme="dark"] .blog-count,.blog-section-label span{color:#b5c2d3}
 html[data-theme="dark"] .glass-post{background:#1f2e41e0;border-color:#ffffff25}.glass-post h3{color:#f0f4fa}.glass-post p{color:#bdc9d8}.post-tag{background:#435773b3;color:#dce6f5}.post-foot{border-color:#ffffff24;color:#b1c0d2}.post-open{color:#c2d4f3}.blog-empty{background:#25354c;color:#c5d0df}.author-strip{background:linear-gradient(110deg,#4a5e85e6,#5c4f76eb)}.author-strip a{background:#f7f9ffeb;color:#354966}
 @media(max-width:900px){.post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-hero-grid{grid-template-columns:1fr auto}}@media(max-width:650px){.blog-hero{width:calc(100% - 14px);padding:32px 23px;border-radius:28px}.blog-hero-grid{grid-template-columns:1fr;gap:18px}.blog-avatar{grid-row:1;width:108px;height:108px}.blog-hero h1{font-size:57px}.blog-hero p{font-size:12px}.blog-toolbar,.blog-content{width:calc(100% - 30px)}.post-grid{grid-template-columns:1fr}.blog-section-label{align-items:flex-start;flex-direction:column;gap:7px}.author-strip{padding:24px;align-items:flex-start;flex-direction:column}.author-strip a{align-self:flex-start}.blog-count{margin-left:0}}
+
+/* Journal contrast and card-link polish: content must remain readable over glass. */
+.blog-hero h1{color:#203650!important}
+.blog-hero p{color:#536981!important}
+.blog-hero .eyebrow{color:#667faf!important}
+.blog-section-label h2{color:#203650!important}
+.glass-post{color:#203650!important;text-decoration:none!important}
+.glass-post h3{color:#203650!important;text-decoration:none!important}
+.glass-post p{color:#5b6e84!important;text-decoration:none!important}
+.glass-post .post-category,.glass-post .post-index{color:#6d82a5!important}
+.glass-post .post-foot{color:#74859a!important}
+.blog-footer a,.blog-footer small{color:#f7f9ff!important}
+html[data-theme="dark"] .blog-hero h1,html[data-theme="dark"] .blog-section-label h2{color:#f1f5fb!important}
+html[data-theme="dark"] .blog-hero p{color:#d0d9e8!important}
+html[data-theme="dark"] .blog-hero .eyebrow{color:#b5c7ee!important}
+html[data-theme="dark"] .glass-post{color:#f1f5fb!important}
+html[data-theme="dark"] .glass-post h3{color:#f1f5fb!important}
+html[data-theme="dark"] .glass-post p{color:#c6d2e2!important}
+html[data-theme="dark"] .glass-post .post-category,html[data-theme="dark"] .glass-post .post-index{color:#c0cfee!important}
+html[data-theme="dark"] .glass-post .post-foot{color:#bdcadb!important}
+
 </style></head><body>
 <header class="nav"><div class="wrap nav-inner"><a class="brand" href="index.html"><span class="brand-mark"><img src="data:image/webp;base64,UklGRogvAABXRUJQVlA4IHwvAADQewGdASq+Ab4BPkkgi0OioiEYGbVcKASE
 s4RIxhbI14DNBMARXG5tyCV9qPEDsD+Q/e8uDPjn+Q9KTUoMk3zrzG93/5Fp
