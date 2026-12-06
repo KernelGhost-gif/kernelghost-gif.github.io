@@ -250,15 +250,55 @@
     if(cta){cta.classList.add("lg-nav-more-link","lg-nav-more-cta");panel.append(cta)}
     more.append(button,panel);nav.append(more);
     const isMobile=()=>matchMedia("(max-width:800px)").matches;
+    let moreOpen=false;
+    const renderMoreProgress=value=>{
+      const p=clamp(value,0,1);
+      panel.style.setProperty("--lg-panel-opacity",p.toFixed(3));
+      panel.style.setProperty("--lg-panel-y",((1-p)*-10).toFixed(2)+"px");
+      panel.style.setProperty("--lg-panel-scale",(.965+.035*p).toFixed(3));
+      if(!moreOpen&&p<=.001)panel.hidden=true;
+    };
+    const moreSpring=new Spring(0,{stiffness:270,damping:25,mass:.72,onUpdate:renderMoreProgress});
+    renderMoreProgress(0);
     const setOpen=open=>{
-      button.setAttribute("aria-expanded",String(open));panel.hidden=!open;panel.classList.toggle("is-drawer",isMobile()&&nav.classList.contains("open"));more.classList.toggle("is-open",open);
+      moreOpen=open;
+      button.setAttribute("aria-expanded",String(open));
+      panel.classList.toggle("is-drawer",isMobile()&&nav.classList.contains("open"));
+      more.classList.toggle("is-open",open);
+      if(open)panel.hidden=false;
+      if(reducedMotion.matches){
+        moreSpring.value=open?1:0;moreSpring.target=open?1:0;moreSpring.velocity=0;activeSprings.delete(moreSpring);
+        renderMoreProgress(open?1:0);
+      }else moreSpring.set(open?1:0);
     };
     button.addEventListener("click",e=>{e.preventDefault();setOpen(button.getAttribute("aria-expanded")!=="true")});
     panel.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setOpen(false)));
     nav.querySelectorAll("a[data-lg-primary]").forEach(a=>a.addEventListener("click",()=>setOpen(false)));
     const menu=nav.parentElement?.querySelector(".menu-btn");
+    let drawerOpen=nav.classList.contains("open");
+    const renderDrawerProgress=value=>{
+      const p=clamp(value,0,1);
+      nav.style.setProperty("--lg-drawer-opacity",p.toFixed(3));
+      nav.style.setProperty("--lg-drawer-y",((1-p)*-13).toFixed(2)+"px");
+      nav.style.setProperty("--lg-drawer-scale",(.98+.02*p).toFixed(3));
+      if(!drawerOpen&&p<=.001)nav.classList.remove("open");
+    };
+    const drawerSpring=new Spring(drawerOpen?1:0,{stiffness:255,damping:24,mass:.78,onUpdate:renderDrawerProgress});
+    renderDrawerProgress(drawerOpen?1:0);
+    const animateDrawer=open=>{
+      drawerOpen=open;
+      if(open)nav.classList.add("open");
+      else nav.classList.add("open");
+      if(reducedMotion.matches){
+        drawerSpring.value=open?1:0;drawerSpring.target=open?1:0;drawerSpring.velocity=0;activeSprings.delete(drawerSpring);
+        renderDrawerProgress(open?1:0);
+        if(!open)nav.classList.remove("open");
+      }else drawerSpring.set(open?1:0);
+    };
     if(menu)menu.addEventListener("click",()=>{
-      const opened=nav.classList.contains("open");more.classList.toggle("mobile-drawer-more",opened);
+      const opened=nav.classList.contains("open");
+      animateDrawer(opened);
+      more.classList.toggle("mobile-drawer-more",opened);
       if(opened)setOpen(secondary.length>0);else setOpen(false);
     });
     document.addEventListener("pointerdown",e=>{if(!more.contains(e.target))setOpen(false)});

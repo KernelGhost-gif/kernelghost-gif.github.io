@@ -75,9 +75,12 @@ async function homeTests(page,viewport){
  const before=await page.locator("html").getAttribute("data-theme");await page.locator("#themeToggle").click();await page.waitForTimeout(850);
  const after=await page.locator("html").getAttribute("data-theme");check("Theme toggle",before!==after,before+" → "+after);
  const nav=page.locator("#navLinks");
- if(viewport.isMobile){await page.locator("#menuBtn").click();check("Mobile navigation drawer",await nav.evaluate(e=>e.classList.contains("open")),"drawer opened")}
+ if(viewport.isMobile){await page.locator("#menuBtn").click();check("Mobile navigation drawer",await nav.evaluate(e=>e.classList.contains("open")),"drawer opened");await page.waitForTimeout(650);
+  check("Mobile drawer spring settled",await nav.evaluate(e=>Number.parseFloat(getComputedStyle(e).getPropertyValue("--lg-drawer-scale"))>=.995),"spring scale="+await nav.evaluate(e=>getComputedStyle(e).getPropertyValue("--lg-drawer-scale")))}
  const more=page.locator("#navLinks .lg-nav-more-button");if(await more.getAttribute("aria-expanded")!=="true")await more.click();
  check("More popover opens",await page.locator("#navLinks .lg-nav-more-panel").evaluate(e=>!e.hidden),"secondary links visible");
+ await page.waitForTimeout(650);
+ check("More popover spring settled",await page.locator("#navLinks .lg-nav-more-panel").evaluate(e=>Number.parseFloat(getComputedStyle(e).getPropertyValue("--lg-panel-scale"))>=.995),"spring scale="+await page.locator("#navLinks .lg-nav-more-panel").evaluate(e=>getComputedStyle(e).getPropertyValue("--lg-panel-scale")));
  check("More preserves secondary links",await page.locator("#navLinks [data-lg-secondary]").count()>=4,"secondary anchor count");
  if(await more.getAttribute("aria-expanded")==="true")await more.click();if(viewport.isMobile)await page.locator("#menuBtn").click();
 }

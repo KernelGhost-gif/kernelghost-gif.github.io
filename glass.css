@@ -518,3 +518,19 @@ html[data-theme="dark"] .boot-caveat b{color:#f2c995!important}
 html[data-theme="dark"] .state.foundation{background:#4a3a28!important;color:#f0c58f!important}
 html[data-theme="dark"] .state.gap{background:#4b3028!important;color:#f1b29a!important}
 html[data-theme="dark"] .desktop-head>span{color:#d1d8c5!important}
+
+/* Spring-driven expansion for the More popover and mobile navigation drawer. */
+.lg-nav-more-panel{
+  opacity:var(--lg-panel-opacity,0);
+  transform:translate3d(0,var(--lg-panel-y,-10px),0) scale(var(--lg-panel-scale,.965));
+  transform-origin:top right;
+  will-change:opacity,transform;
+}
+@media(max-width:800px){
+  .nav-links.open,.top-links.open{
+    opacity:var(--lg-drawer-opacity,1)!important;
+    transform:translate3d(0,var(--lg-drawer-y,0px),0) scale(var(--lg-drawer-scale,1))!important;
+    transform-origin:top center!important;
+    will-change:opacity,transform;
+  }
+}
