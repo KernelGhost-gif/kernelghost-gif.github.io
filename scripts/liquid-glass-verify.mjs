@@ -50,6 +50,7 @@ async function openRoute(context,route,viewport,theme){
  const axeDetails=axe.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.slice(0,6).map(n=>({target:n.target,summary:(n.failureSummary||"").slice(0,220)}))}));
  check(route.key+" WCAG 2.2 AA",axe.violations.length===0,axe.violations.map(v=>v.id+" ("+v.impact+") "+v.help).join(" | ")||"zero axe violations");
  if(axeDetails.length)warnings.push({kind:"axe",route:route.key,viewport:viewport.name,theme,violations:axeDetails});
+ await page.evaluate(async()=>{const max=document.documentElement.scrollHeight,step=Math.max(320,Math.floor(innerHeight*.78));for(let y=0;y<max;y+=step){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,55))}window.scrollTo(0,0);await new Promise(r=>setTimeout(r,700))});
  const shot=route.key+"-"+viewport.name+"-"+theme+".png";
  await page.screenshot({path:path.join(OUT,shot),fullPage:true,animations:"disabled",timeout:60000});screenshots.push(shot);
  return {page,consoleErrors,pageErrors,badAssets,failed};
@@ -63,14 +64,14 @@ async function homeTests(page,viewport){
  check("Debugging Dojo diagnosis",!(await page.locator("#gameNext").isDisabled()),"next enabled");
  await page.locator("#shellInput").fill("help");await page.locator("#shellForm").evaluate(f=>f.requestSubmit());
  check("Interactive Terminal help",await page.locator("#shellOutput").innerText().then(v=>v.toLowerCase().includes("available commands")),"help result shown");
- const before=await page.locator("html").getAttribute("data-theme");await page.locator("#themeToggle").click();
+ const before=await page.locator("html").getAttribute("data-theme");await page.locator("#themeToggle").click();await page.waitForTimeout(850);
  const after=await page.locator("html").getAttribute("data-theme");check("Theme toggle",before!==after,before+" → "+after);
  const nav=page.locator("#navLinks");
  if(viewport.isMobile){await page.locator("#menuBtn").click();check("Mobile navigation drawer",await nav.evaluate(e=>e.classList.contains("open")),"drawer opened")}
- const more=page.locator("#navLinks .lg-nav-more-button");await more.click();
+ const more=page.locator("#navLinks .lg-nav-more-button");if(await more.getAttribute("aria-expanded")!=="true")await more.click();
  check("More popover opens",await page.locator("#navLinks .lg-nav-more-panel").evaluate(e=>!e.hidden),"secondary links visible");
  check("More preserves secondary links",await page.locator("#navLinks [data-lg-secondary]").count()>=4,"secondary anchor count");
- await more.click();if(viewport.isMobile)await page.locator("#menuBtn").click();
+ if(await more.getAttribute("aria-expanded")==="true")await more.click();if(viewport.isMobile)await page.locator("#menuBtn").click();
 }
 async function szhTests(page){
  const second=page.locator("#archGrid .arch-card").nth(1);await second.click();

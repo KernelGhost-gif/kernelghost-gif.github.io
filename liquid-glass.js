@@ -58,9 +58,10 @@
   });
   reducedMotion.addEventListener?.("change",event=>{
     setAmbientMotion(!event.matches);
-    if(event.matches)document.querySelectorAll(".lg-tilt").forEach(el=>{
-      el.style.setProperty("--lg-rx","0deg");el.style.setProperty("--lg-ry","0deg");el.style.setProperty("--lg-lift","0px");
-    });
+    if(event.matches){
+      for(const spring of [...activeSprings]){spring.value=spring.target;spring.velocity=0;spring.active=false;activeSprings.delete(spring);spring.onUpdate(spring.value,0)}
+      document.querySelectorAll(".lg-tilt").forEach(el=>{el.style.setProperty("--lg-rx","0deg");el.style.setProperty("--lg-ry","0deg");el.style.setProperty("--lg-lift","0px")});
+    }
   });
 
   function createLightfield(){
@@ -79,11 +80,13 @@
     }
     window.addEventListener("resize",resize,{passive:true});
     window.addEventListener("pointermove",event=>{
-      if(coarsePointer)return;
+      if(coarsePointer||reducedMotion.matches)return;
       pointerX.set(event.clientX/Math.max(1,innerWidth));pointerY.set(event.clientY/Math.max(1,innerHeight));
     },{passive:true});
     new MutationObserver(()=>{
-      themeValue.set(root.dataset.theme==="dark"?1:0);
+      const value=root.dataset.theme==="dark"?1:0;
+      if(reducedMotion.matches){themeValue.value=value;themeValue.target=value;themeValue.velocity=0;activeSprings.delete(themeValue);renderer.draw(0)}
+      else themeValue.set(value);
     }).observe(root,{attributes:true,attributeFilter:["data-theme"]});
 
     const gl=canvas.getContext("webgl2",{alpha:true,antialias:false,depth:false,stencil:false,powerPreference:"low-power"});
@@ -195,7 +198,7 @@
     function moveTo(link,instant=false){
       if(!link||!nav.isConnected)return;
       const nr=nav.getBoundingClientRect(),r=link.getBoundingClientRect(),nx=r.left-nr.left-5,ny=r.top-nr.top-4,nw=r.width+10,nh=r.height+8;
-      if(instant){[[x,nx],[y,ny],[width,nw],[height,nh]].forEach(([s,v])=>{s.value=v;s.target=v;s.velocity=0});update()}
+      if(instant||reducedMotion.matches){[[x,nx],[y,ny],[width,nw],[height,nh]].forEach(([s,v])=>{s.value=v;s.target=v;s.velocity=0;activeSprings.delete(s)});update()}
       else{x.set(nx,clamp(x.velocity,-900,900));y.set(ny,clamp(y.velocity,-900,900));width.set(nw+Math.min(8,Math.hypot(x.velocity,y.velocity)*.004));height.set(nh)}
       links.forEach(a=>a.classList.toggle("is-current",a===link));
     }
