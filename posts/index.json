@@ -1,0 +1,47 @@
+[
+  {
+    "slug": "2026-12-05-ubuntu-mate-on-android",
+    "title": "A full Linux desktop in an Android workflow",
+    "excerpt": "What it takes to bring Ubuntu MATE into Termux:X11: session startup, D-Bus, panel layout and the integration details that matter.",
+    "category": "android",
+    "tags": [
+      "Ubuntu",
+      "MATE",
+      "Termux:X11",
+      "PRoot"
+    ],
+    "date": "2026-12-05",
+    "readTime": 8,
+    "content": "Running a Linux command in a terminal is one thing. Getting a complete desktop session to start reliably, draw its panels, manage windows and behave like a desktop is a different kind of engineering problem.\n\nThe Noble MATE work in the udroid-download project uses Ubuntu's full MATE desktop environment rather than only a minimal core package. That choice makes the desktop experience more complete, but it also means more integration work: session configuration, D-Bus, launch scripts, desktop services and panel defaults all need to agree.\n\n## Make the session start deliberately\n\nThe launcher is a wrapper rather than a magic command. It prepares the environment and starts the desktop session through `dbus-run-session` and `mate-session`. Caja is started with `--no-default-window --force-desktop` so the desktop process is explicitly part of the session.\n\nConfiguration matters too. The dconf setup uses the MATE session schema path `[org/mate/desktop/session]` and the `familiar` layout. That is the sort of tiny mismatch that can turn a seemingly correct install into a confusing desktop experience.\n\n## Don't stop at “the packages installed”\n\nA successful package installation does not prove that a desktop session works. The project uses a Termux:MATE smoke test and screenshot checks to catch obvious failures such as a black or empty desktop. Those checks are useful as a first gate, but a screenshot still needs a human visual inspection to confirm that panels, launchers and the desktop layout are actually right.\n\n> Test the experience at the layer where the user meets it. “Installed” is not the same as “usable”."
+  },
+  {
+    "slug": "2026-12-05-szh-bootable-vs-boot-sequence",
+    "title": "A boot sequence is not the same thing as a bootable system",
+    "excerpt": "Trace the SZH startup configuration while separating what the source describes from what has actually been boot-tested.",
+    "category": "systems",
+    "tags": [
+      "SZH",
+      "Linux",
+      "initramfs",
+      "Boot"
+    ],
+    "date": "2026-12-05",
+    "readTime": 6,
+    "content": "Operating-system projects invite impressive diagrams. Kernel, root filesystem, init, shell, graphics stack: put them in boxes, connect the arrows and it starts looking like a finished system. But a diagram is only a map of intentions. The interesting work is proving that the pieces really connect.\n\nIn the SZH source tree, the checked-in `/etc/inittab` configures `/etc/init.d/rcS` as a sysinit action and configures `/bin/sh` as a respawn action. The rcS script requests mounts for sysfs at `/sys`, proc at `/proc` and devtmpfs at `/dev`. That gives us a concrete startup path to inspect.\n\n## What the source tells us — and what it doesn't\n\nThose lines tell us what the init configuration intends to do. They do not prove that the kernel image, root filesystem, initramfs, boot parameters and emulator setup work together on a real boot. Each boundary needs a test, and the complete boot needs its own end-to-end verification.\n\nThat distinction is not pessimism; it is how a systems project earns trust. A good project page should show the actual status, name the missing proof and make the next engineering task obvious.\n\n> A reproducible boot test is more valuable than a beautiful “boot successful” badge that cannot be repeated."
+  },
+  {
+    "slug": "2026-12-05-building-ai-from-small-pieces",
+    "title": "Building AI from the small pieces up",
+    "excerpt": "Why tiny models are useful teachers: tokenization, tensors, training loops, loss curves and observability.",
+    "category": "ai",
+    "tags": [
+      "Python",
+      "PyTorch",
+      "Models",
+      "Training"
+    ],
+    "date": "2026-12-05",
+    "readTime": 5,
+    "content": "It is easy to use a model as a black box. It is much harder — and much more educational — to build a small one and trace what happens inside it. Suddenly words become token IDs, token IDs become tensors, tensors move through layers, and a training loop turns a prediction error into an update.\n\n## Make each stage observable\n\nA useful learning setup keeps the pipeline understandable: inspect the vocabulary, print tensor shapes, track loss, save checkpoints and run a small evaluation after training. When something goes wrong, those observations help narrow the problem. Without them, a training run can become a long wait followed by a mysterious number.\n\nSmall experiments are not a shortcut to frontier-scale models. They are a way to learn the mechanics without hiding the details behind too many abstractions. The point is to make the system understandable enough that each design choice can be questioned.\n\n> First make it explainable. Then make it bigger. Scaling a mystery only gives you a more expensive mystery."
+  }
+]

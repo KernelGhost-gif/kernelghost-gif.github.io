@@ -1,70 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f3eee3">
-<meta name="description" content="Developer notes from KernelGhost-gif: Linux systems, AI experiments, Android desktop environments, debugging and open-source engineering.">
-<meta property="og:title" content="Dev Blog — KernelGhost-gif">
-<meta property="og:description" content="Build logs, engineering notes and lessons from the workbench.">
-<title>Dev Blog — KernelGhost-gif</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#edf2f8"><meta name="description" content="Build notes and technical essays from KernelGhost-gif."><title>Journal — KernelGhost-gif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="glass.css">
+<script>try{const t=localStorage.getItem('kg-theme');const d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=t||(d?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
 <style>
-:root{--paper:#f3eee3;--paper2:#e9e2d4;--card:#fffaf1;--ink:#252820;--muted:#666c60;--line:rgba(37,40,32,.15);--tomato:#d45d3c;--orange:#e5a05e;--sage:#778762;--blue:#7798a3;--forest:#293b30;--cream:#f4efdf;--mono:"DM Mono",monospace;--sans:"Manrope",sans-serif;--max:1120px}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7}a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(var(--max),calc(100% - 48px));margin:auto}
-.nav{height:74px;position:sticky;top:0;z-index:30;background:rgba(243,238,227,.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.nav-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:800;letter-spacing:-.04em}.brand-mark{position:relative;display:block;flex:0 0 44px;width:44px;height:44px;overflow:hidden;border-radius:50%;background:#e7d8c7;box-shadow:0 5px 16px rgba(92,64,42,.18)}.brand-avatar{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}.brand small{display:block;color:#788071;font:9px var(--mono);letter-spacing:.14em;margin-top:-3px}
-.nav-links{display:flex;align-items:center;gap:23px;color:#555d50;font:9px var(--mono);letter-spacing:.08em}.nav-links a:hover{color:var(--tomato)}.theme-toggle{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:9px var(--mono);cursor:pointer}.theme-toggle span:first-child{font-size:14px}
-.menu-btn{display:none;border:1px solid var(--line);border-radius:6px;background:transparent;padding:9px;color:var(--ink);font:9px var(--mono)}
-.eyebrow{display:flex;align-items:center;gap:9px;color:var(--tomato);font:9px var(--mono);letter-spacing:.15em;text-transform:uppercase}.eyebrow:before{content:"";width:22px;height:1px;background:currentColor}
-.hero{padding:96px 0 82px;background:radial-gradient(ellipse at 90% 20%,rgba(119,152,163,.18),transparent 35%),radial-gradient(ellipse at 4% 90%,rgba(212,93,60,.12),transparent 38%)}.hero-grid{display:grid;grid-template-columns:1fr .52fr;gap:45px;align-items:center}.hero h1{font-size:clamp(53px,7vw,86px);letter-spacing:-.085em;line-height:.99;margin:22px 0}.hero h1 span{display:block;color:var(--tomato)}.hero p{max-width:680px;color:#64695d;font-size:14px;line-height:1.95}.hero-art{justify-self:end;width:190px;height:190px;border-radius:50%;overflow:hidden;border:8px solid #fffaf1;box-shadow:0 20px 50px rgba(73,55,36,.17);transform:rotate(3deg)}.hero-art img{width:100%;height:100%;object-fit:cover}
-.hero-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:25px;color:#7c806f;font:9px var(--mono);letter-spacing:.09em;text-transform:uppercase}.hero-meta span:before{content:"✳";margin-right:7px;color:var(--tomato)}
-.toolbar{padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#ece5d8}.toolbar-inner{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.search{flex:1;min-width:210px;padding:12px 14px;border:1px solid rgba(37,40,32,.18);border-radius:7px;background:#fffaf1;color:#252820;font:11px var(--mono);outline:none}.search:focus{border-color:var(--tomato)}.filter{padding:10px 12px;border-radius:6px;background:transparent;border:1px solid rgba(37,40,32,.18);color:#596052;font:8px var(--mono);cursor:pointer}.filter.active,.filter:hover{background:var(--forest);border-color:var(--forest);color:#fff7e7}.result-count{font:8px var(--mono);color:#737969;margin-left:auto}
-main{padding-bottom:70px}.posts{padding:68px 0 45px}.section-label{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}.section-label h2{font-size:24px;letter-spacing:-.05em;margin:0}.section-label span{font:8px var(--mono);letter-spacing:.12em;color:#888b7e}
-.featured{display:grid;grid-template-columns:1.1fr .9fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fffaf1;margin-bottom:18px}.feature-art{min-height:320px;display:grid;place-items:center;background:linear-gradient(135deg,#83947a,#435a4a);position:relative;overflow:hidden}.feature-art:before{content:"";position:absolute;width:340px;height:340px;border:1px solid #ffffff55;border-radius:50%;box-shadow:0 0 0 34px #ffffff10,0 0 0 70px #ffffff09}.feature-art:after{content:"TERMUX / X11";position:absolute;left:22px;bottom:18px;color:#fff1d7;font:9px var(--mono);letter-spacing:.13em}.screen-illustration{z-index:1;width:76%;background:#fff7e9;border:7px solid #28392e;border-radius:11px;padding:13px;box-shadow:0 25px 35px #1e2a1c55;transform:rotate(-4deg)}.screen-title{font:8px var(--mono);color:#a14e33;border-bottom:1px solid #ded5c4;padding-bottom:8px}.screen-code{padding-top:10px;color:#4b5947;font:9px/2 var(--mono)}.screen-code i{color:#bc5738;font-style:normal}.feature-copy{padding:34px;align-self:center}.post-kicker{font:8px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#b45335}.feature-copy h3{font-size:29px;line-height:1.1;letter-spacing:-.06em;margin:12px 0}.feature-copy p{color:#656b5e;font-size:12px;line-height:1.9}.post-meta{display:flex;gap:12px;flex-wrap:wrap;color:#888b7e;font:8px var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-top:18px}.read-link{display:inline-flex;gap:10px;align-items:center;margin-top:19px;color:#b65336;font:9px var(--mono);letter-spacing:.08em;text-transform:uppercase}.read-link:hover{gap:15px}
-.post-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.post-card{border:1px solid var(--line);border-radius:12px;background:#fffaf1;padding:24px;transition:transform .2s,box-shadow .2s}.post-card:hover{transform:translateY(-4px);box-shadow:0 15px 30px rgba(56,47,32,.08)}.post-card[hidden]{display:none}.post-number{font:9px var(--mono);color:#b95a3d}.post-card h3{font-size:21px;letter-spacing:-.05em;line-height:1.2;margin:12px 0 9px}.post-card p{font-size:11px;line-height:1.9;color:#697064;margin:0}.post-card .read-link{margin-top:17px}
-.article-list{padding:38px 0 25px}.article{scroll-margin-top:92px;padding:34px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:.32fr 1fr;gap:35px}.article-side{font:8px/1.9 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#838778}.article-side b{display:block;font-size:11px;color:#b65336;margin-bottom:8px}.article-body{max-width:760px}.article-body h2{font-size:clamp(27px,4vw,39px);letter-spacing:-.065em;line-height:1.1;margin:0 0 15px}.article-body p{font-size:13px;line-height:1.95;color:#62685d}.article-body h3{font-size:15px;letter-spacing:-.03em;margin:24px 0 6px}.article-body ul{padding-left:20px;color:#62685d;font-size:12px;line-height:1.95}.article-body code{padding:2px 5px;background:#e8e1d3;border-radius:4px;color:#9c4b32;font:10px var(--mono)}.article-callout{margin:20px 0;padding:17px 19px;background:#e9e4d8;border-left:3px solid var(--tomato);color:#555d4f;font-size:12px;line-height:1.8}
-.end-card{margin-top:35px;padding:32px;background:#293b30;color:#f3efdf;border-radius:13px;display:flex;align-items:center;justify-content:space-between;gap:22px}.end-card h2{margin:0;font-size:26px;letter-spacing:-.06em}.end-card p{color:#c7cfbf;font-size:11px;margin:7px 0 0}.end-card a{padding:11px 14px;border-radius:6px;background:#e5a05e;color:#302b21;font:9px var(--mono);white-space:nowrap}
-footer{padding:24px 0;background:#293b30;color:#e9e2d3}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.footer-inner small{font:8px var(--mono);letter-spacing:.09em;color:#c5cbbb}.footer-inner a{font:8px var(--mono);color:#f0ad82}
-.no-results{padding:25px;border:1px dashed var(--line);border-radius:10px;color:#74796c;font-size:12px;display:none}
-@media(max-width:760px){.wrap{width:calc(100% - 34px)}.nav{height:68px}.nav-links{display:none;position:absolute;top:67px;left:0;right:0;padding:20px;background:#f3eee3;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:17px}.nav-links.open{display:flex}.menu-btn{display:block}.hero{padding:65px 0}.hero-grid{grid-template-columns:1fr;gap:25px}.hero-art{width:130px;height:130px;justify-self:start;grid-row:1}.hero h1{font-size:56px}.hero p{font-size:13px}.featured{grid-template-columns:1fr}.feature-art{min-height:230px}.feature-copy{padding:24px}.feature-copy h3{font-size:25px}.post-grid{grid-template-columns:1fr}.article{grid-template-columns:1fr;gap:12px;padding:26px 0}.article-side b{display:inline;margin-right:8px}.end-card{align-items:flex-start;flex-direction:column}.section-label h2{font-size:20px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
-.theme-toggle{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:9px var(--mono);cursor:pointer}.theme-toggle span:first-child{font-size:14px}
-html[data-theme="dark"]{color-scheme:dark;--paper:#171b16;--paper2:#232a21;--card:#252d23;--ink:#f2eddf;--muted:#b8bbac;--line:rgba(239,232,212,.16);--tomato:#ef9874;--orange:#edb17b;--sage:#a5b98d;--blue:#9bbac2;--forest:#293b30;--cream:#f4efdf}
-html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
-html[data-theme="dark"] .nav{background:rgba(23,27,22,.94);border-color:var(--line)}
-html[data-theme="dark"] .brand{color:#f2eddf}
-html[data-theme="dark"] .brand small,html[data-theme="dark"] .nav-links{color:#cbd1c0}
-html[data-theme="dark"] .nav-links{background:#1c231b}
-html[data-theme="dark"] .theme-toggle,html[data-theme="dark"] .menu-btn{color:#f2eddf;border-color:var(--line)}
-html[data-theme="dark"] .hero{background:radial-gradient(ellipse at 90% 20%,rgba(119,152,163,.13),transparent 35%),radial-gradient(ellipse at 4% 90%,rgba(212,93,60,.1),transparent 38%),#171b16}
-html[data-theme="dark"] .hero p{color:#c2c5b7}
-html[data-theme="dark"] .hero-art{border-color:#30392d}
-html[data-theme="dark"] .hero-meta{color:#b5b9a8}
-html[data-theme="dark"] .toolbar{background:#222a21;border-color:var(--line)}
-html[data-theme="dark"] .search{background:#252d23;color:#f2eddf;border-color:var(--line)}
-html[data-theme="dark"] .filter{border-color:var(--line);color:#c4caba}
-html[data-theme="dark"] .filter.active,html[data-theme="dark"] .filter:hover{background:#536448;color:#fff}
-html[data-theme="dark"] .result-count,html[data-theme="dark"] .section-label span{color:#abb29f}
-html[data-theme="dark"] .section-label h2,html[data-theme="dark"] .article-body h2,html[data-theme="dark"] .article-body h3,html[data-theme="dark"] .post-card h3{color:#f2eddf}
-html[data-theme="dark"] .featured,html[data-theme="dark"] .post-card{background:#252d23;border-color:var(--line)}
-html[data-theme="dark"] .feature-copy p,html[data-theme="dark"] .post-card p,html[data-theme="dark"] .article-body p,html[data-theme="dark"] .article-body ul{color:#c2c6b8}
-html[data-theme="dark"] .post-meta,html[data-theme="dark"] .article-side{color:#aeb5a3}
-html[data-theme="dark"] .article{border-color:var(--line)}
-html[data-theme="dark"] .article-body code{background:#30392c;color:#f0a17c}
-html[data-theme="dark"] .article-callout{background:#293429;color:#d2d8c8}
-html[data-theme="dark"] .no-results{color:#bbc1b2}
-@media(max-width:760px){html[data-theme="dark"] .nav-links{background:#1c231b}}
-</style>
-<script>
-try{const saved=localStorage.getItem("kg-theme");const dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=saved||(dark?"dark":"light")}catch(_){document.documentElement.dataset.theme="light"}
-</script>
-</head>
-<body>
-<header class="nav"><div class="wrap nav-inner">
-<a class="brand" href="index.html" aria-label="KernelGhost-gif home"><span class="brand-mark"><img class="brand-avatar" src="data:image/webp;base64,UklGRogvAABXRUJQVlA4IHwvAADQewGdASq+Ab4BPkkgi0OioiEYGbVcKASE
+.blog-hero{margin:24px auto 18px;width:min(1420px,calc(100% - 24px));padding:clamp(38px,7vw,90px);border-radius:38px;background:linear-gradient(135deg,#ffffffbd,#ffffff45);border:1px solid #ffffffc9;box-shadow:var(--kg-shadow);position:relative;overflow:hidden}.blog-hero:after{content:"";position:absolute;right:-40px;top:-140px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#93a4d26f,#c3a9d12b 47%,transparent 70%);pointer-events:none}.blog-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;gap:35px;align-items:center}.blog-hero h1{font-size:clamp(50px,8vw,94px);line-height:.95;letter-spacing:-.085em;margin:22px 0;color:#1c2e47}.blog-hero h1 span{display:block;background:linear-gradient(100deg,#6886be,#a596c8,#cf9baa);-webkit-background-clip:text;background-clip:text;color:transparent}.blog-hero p{max-width:660px;color:#586b83;font-size:15px;line-height:1.9}.blog-avatar{width:150px;height:150px;border-radius:50%;overflow:hidden;border:8px solid #ffffffd9;box-shadow:0 16px 45px #42577d2e;transform:rotate(3deg)}.blog-avatar img{width:100%;height:100%;object-fit:cover}.blog-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:26px}.glass-action{display:inline-flex;align-items:center;gap:10px;padding:13px 18px;border-radius:999px;border:1px solid #ffffffed;background:#ffffffa0;color:#435b84;font:10px var(--mono);box-shadow:0 8px 22px #465a801a,inset 0 1px 0 #fff}.glass-action.primary{background:linear-gradient(135deg,#829bc8,#a99bcf);color:white}
+.blog-toolbar{width:min(1220px,calc(100% - 38px));margin:0 auto;padding:15px;border:1px solid #ffffffd9;background:#ffffff8c;border-radius:22px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;box-shadow:0 12px 35px #42567714}.blog-search{flex:1;min-width:190px;border:1px solid #ffffffed;background:#ffffffa8;border-radius:999px;padding:12px 16px;color:#253b59;font:10px var(--mono);outline:none}.blog-filter{border:1px solid #ffffffed;background:#ffffff8f;color:#59708f;border-radius:999px;padding:10px 13px;font:8px var(--mono);cursor:pointer}.blog-filter.active{background:#566f9a;color:white;border-color:#566f9a}.blog-count{margin-left:auto;color:#70829a;font:8px var(--mono);letter-spacing:.08em}
+.blog-content{width:min(1220px,calc(100% - 38px));margin:65px auto 100px}.blog-section-label{display:flex;justify-content:space-between;align-items:center;margin:0 0 20px}.blog-section-label h2{font-size:26px;letter-spacing:-.05em;margin:0;color:#213550}.blog-section-label span{font:8px var(--mono);letter-spacing:.12em;color:#8392a6}
+.post-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.glass-post{display:flex;flex-direction:column;min-height:305px;padding:24px;border-radius:25px;background:#ffffffb3;border:1px solid #ffffffed;box-shadow:0 12px 34px #40547814,inset 0 1px 0 #fff;transition:transform .25s,box-shadow .25s}.glass-post:hover{transform:translateY(-6px);box-shadow:0 22px 45px #40547826,inset 0 1px 0 #fff}.post-topline{display:flex;justify-content:space-between;gap:8px}.post-category{font:8px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#6c83b0}.post-index{color:#9da9b8;font:8px var(--mono)}.glass-post h3{font-size:22px;line-height:1.12;letter-spacing:-.055em;color:#1e334f;margin:20px 0 10px}.glass-post p{font-size:11px;line-height:1.85;color:#64758a;margin:0 0 20px}.post-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.post-tag{padding:5px 8px;border-radius:999px;background:#e2e9f4c9;color:#667b9b;font:7px var(--mono)}.post-foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #51678b1f;padding-top:15px;margin-top:18px;color:#8a98aa;font:8px var(--mono)}.post-open{color:#5876aa;font:9px var(--mono)}
+.blog-empty{display:none;padding:28px;border-radius:20px;background:#ffffff90;color:#687b94}.author-strip{margin-top:50px;padding:28px 32px;border-radius:28px;background:linear-gradient(110deg,#6983b8e6,#988cb9e8);color:white;display:flex;justify-content:space-between;align-items:center;gap:25px;box-shadow:0 18px 40px #5264922e}.author-strip h2{font-size:25px;margin:0;letter-spacing:-.05em}.author-strip p{font-size:11px;opacity:.9;margin:6px 0 0;max-width:550px;line-height:1.8}.author-strip a{flex:0 0 auto;color:#425980;background:#ffffffdc;border:1px solid #ffffffed;border-radius:999px;padding:12px 16px;font:9px var(--mono)}.author-lock-note{display:block;margin-top:13px;color:#e7eafa;font:8px var(--mono);letter-spacing:.04em}
+.blog-footer{padding:28px 0;background:#2e3f5ff2;color:#f3f6fb}.blog-footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.blog-footer small,.blog-footer a{font:8px var(--mono);letter-spacing:.1em;color:#ffffffd9}
+html[data-theme="dark"] .blog-hero{background:linear-gradient(135deg,#243349c2,#352f46a1);border-color:#ffffff26}.blog-hero h1,.blog-section-label h2{color:#f0f4fa}.blog-hero p{color:#c2cede}.blog-avatar{border-color:#ffffff2e}
+html[data-theme="dark"] .blog-toolbar{background:#1e2c3fbd;border-color:#ffffff26}.blog-search,html[data-theme="dark"] .blog-search,html[data-theme="dark"] .blog-filter{background:#2d3e55bf;border-color:#ffffff26;color:#e5ecf7}.blog-filter.active{background:#778eb8;color:#111b2b}.blog-count,html[data-theme="dark"] .blog-count,.blog-section-label span{color:#b5c2d3}
+html[data-theme="dark"] .glass-post{background:#1f2e41e0;border-color:#ffffff25}.glass-post h3{color:#f0f4fa}.glass-post p{color:#bdc9d8}.post-tag{background:#435773b3;color:#dce6f5}.post-foot{border-color:#ffffff24;color:#b1c0d2}.post-open{color:#c2d4f3}.blog-empty{background:#25354c;color:#c5d0df}.author-strip{background:linear-gradient(110deg,#4a5e85e6,#5c4f76eb)}.author-strip a{background:#f7f9ffeb;color:#354966}
+@media(max-width:900px){.post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-hero-grid{grid-template-columns:1fr auto}}@media(max-width:650px){.blog-hero{width:calc(100% - 14px);padding:32px 23px;border-radius:28px}.blog-hero-grid{grid-template-columns:1fr;gap:18px}.blog-avatar{grid-row:1;width:108px;height:108px}.blog-hero h1{font-size:57px}.blog-hero p{font-size:12px}.blog-toolbar,.blog-content{width:calc(100% - 30px)}.post-grid{grid-template-columns:1fr}.blog-section-label{align-items:flex-start;flex-direction:column;gap:7px}.author-strip{padding:24px;align-items:flex-start;flex-direction:column}.author-strip a{align-self:flex-start}.blog-count{margin-left:0}}
+</style></head><body>
+<header class="nav"><div class="wrap nav-inner"><a class="brand" href="index.html"><span class="brand-mark"><img src="data:image/webp;base64,UklGRogvAABXRUJQVlA4IHwvAADQewGdASq+Ab4BPkkgi0OioiEYGbVcKASE
 s4RIxhbI14DNBMARXG5tyCV9qPEDsD+Q/e8uDPjn+Q9KTUoMk3zrzG93/5Fp
 o9//UT/PP+fiCVq/RfW55no5IQ3iBE6uc9XyrajeU8rLjwxzRft0VBT/6R/B
 uh+CDm3kzitHcH8letn1iA/C9ub12cxADySsqPo03gbPMD/1EL+oS+BPu6Bt
@@ -335,15 +285,8 @@ xeF3FHmQJpnIeA/RiS3A4onlyro7R5sTIwX3pnV99wfTTU/XbALgLa2LME6j
 crw8hIxTMEWNCMjHAD0Wx3SmUOiP87YijlutDsSDa4/KM7b8Lib+R/HrO8yx
 OTvfazgbZhTlKyqA0kgEs18kLpUOzBVq1lg2bmLQe5PtaOaISO5vwoo0CcKH
 wXSBr7SCmRTQSGvnB4AELCDRXGXZXSZmKAA=
-" alt="KernelGhost-gif profile picture"></span><span>KernelGhost-gif<small>NOTES FROM THE WORKBENCH</small></span></a>
-<button class="menu-btn" id="menuBtn" type="button" aria-expanded="false">MENU</button>
-<nav class="nav-links" id="navLinks"><a href="index.html">PORTFOLIO ↗</a><a href="szh.html">SZH LAB ↗</a><a href="#posts">ARTICLES</a><a href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">GITHUB ↗</a></nav>
-<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span>◐</span><span class="theme-label">DARK</span></button>
-</div></header>
-<main>
-<section class="hero"><div class="wrap hero-grid">
-<div><div class="eyebrow">Developer blog / lab notebook</div><h1>Notes from<br><span>the workbench.</span></h1><p>Build logs, technical deep dives, experiments that worked, experiments that absolutely did not, and the occasional cat-approved engineering decision. Written by KernelGhost-gif while exploring systems, AI and developer tools.</p><div class="hero-meta"><span>Linux & systems</span><span>AI experiments</span><span>Open source</span><span>Unfiltered debugging</span></div></div>
-<div class="hero-art"><img src="data:image/webp;base64,UklGRogvAABXRUJQVlA4IHwvAADQewGdASq+Ab4BPkkgi0OioiEYGbVcKASE
+" alt=""></span><span>KernelGhost-gif<small>THE DEVELOPER JOURNAL</small></span></a><button class="menu-btn" id="menuBtn" type="button" aria-expanded="false">MENU</button><nav class="nav-links" id="navLinks"><a href="index.html">PORTFOLIO</a><a href="szh.html">SZH LAB</a><a href="#journal">JOURNAL</a><a href="https://github.com/KernelGhost-gif" target="_blank" rel="noreferrer">GITHUB ↗</a></nav><button class="theme-toggle" id="themeToggle" type="button"><span>◐</span><span class="theme-label">DARK</span></button></div></header>
+<main><section class="blog-hero"><div class="blog-hero-grid"><div><div class="eyebrow">Open notebook / Engineering journal</div><h1>Thinking in<br><span>public.</span></h1><p>Build logs, deep dives, debugging stories and the occasional detour. Notes from the systems underneath the screen — written while the ideas are still warm.</p><div class="blog-actions"><a class="glass-action primary" href="#journal">Explore the journal ↘</a><a class="glass-action" href="index.html">Back to portfolio ↗</a></div></div><div class="blog-avatar"><img src="data:image/webp;base64,UklGRogvAABXRUJQVlA4IHwvAADQewGdASq+Ab4BPkkgi0OioiEYGbVcKASE
 s4RIxhbI14DNBMARXG5tyCV9qPEDsD+Q/e8uDPjn+Q9KTUoMk3zrzG93/5Fp
 o9//UT/PP+fiCVq/RfW55no5IQ3iBE6uc9XyrajeU8rLjwxzRft0VBT/6R/B
 uh+CDm3kzitHcH8letn1iA/C9ub12cxADySsqPo03gbPMD/1EL+oS+BPu6Bt
@@ -614,77 +557,17 @@ xeF3FHmQJpnIeA/RiS3A4onlyro7R5sTIwX3pnV99wfTTU/XbALgLa2LME6j
 crw8hIxTMEWNCMjHAD0Wx3SmUOiP87YijlutDsSDa4/KM7b8Lib+R/HrO8yx
 OTvfazgbZhTlKyqA0kgEs18kLpUOzBVq1lg2bmLQe5PtaOaISO5vwoo0CcKH
 wXSBr7SCmRTQSGvnB4AELCDRXGXZXSZmKAA=
-" alt="KernelGhost-gif profile picture"></div>
-</div></section>
-<section class="toolbar" id="posts"><div class="wrap toolbar-inner">
-<input class="search" id="postSearch" type="search" placeholder="Search the workbench…" aria-label="Search blog posts">
-<button class="filter active" data-filter="all" type="button">ALL NOTES</button><button class="filter" data-filter="systems" type="button">SYSTEMS</button><button class="filter" data-filter="android" type="button">ANDROID</button><button class="filter" data-filter="ai" type="button">AI</button>
-<span class="result-count" id="resultCount">3 NOTES</span>
-</div></section>
-<section class="posts"><div class="wrap">
-<div class="section-label"><h2>Latest from the workbench</h2><span>BUILD NOTES / VOL. 01</span></div>
-<article class="featured post-item" data-tags="android systems" data-search="ubuntu mate termux x11 android proot desktop environment dconf dbus">
-<div class="feature-art"><div class="screen-illustration"><div class="screen-title">kernelghost@android:~ / desktop-session</div><div class="screen-code"><i>$</i> udroid-mate-x11<br><i>→</i> starting dbus session<br><i>→</i> mate-session<br><i>✓</i> desktop ready (in testing)</div></div></div>
-<div class="feature-copy"><span class="post-kicker">FEATURED / ANDROID × LINUX</span><h3>A full Linux desktop in an Android workflow.</h3><p>What it takes to bring Ubuntu MATE into Termux:X11: the package choices, session startup, D-Bus, panel layout and the small integration details that matter more than the install command.</p><div class="post-meta"><span>05 DEC 2026</span><span>8 MIN READ</span><span>FIELD NOTE 001</span></div><a class="read-link" href="#post-android">READ THE NOTE ↘</a></div>
-</article>
-<div class="post-grid">
-<article class="post-card post-item" data-tags="systems" data-search="szh toybox linux init inittab rcS initramfs bootable boot path">
-<span class="post-number">FIELD NOTE / 002</span><div class="post-meta"><span>05 DEC 2026</span><span>SYSTEMS</span></div><h3>A boot sequence is not the same thing as a bootable system.</h3><p>Reading the startup configuration, tracing inittab to rcS, and separating what the repository describes from what has actually been boot-tested.</p><a class="read-link" href="#post-szh">READ THE NOTE ↘</a>
-</article>
-<article class="post-card post-item" data-tags="ai" data-search="ai machine learning model training pytorch tokenizer architecture experiments debugging">
-<span class="post-number">FIELD NOTE / 003</span><div class="post-meta"><span>05 DEC 2026</span><span>AI / EXPERIMENTS</span></div><h3>Building AI from the small pieces up.</h3><p>Why tiny models are useful teachers: tokenization, tensors, training loops, loss curves and the value of understanding every moving part.</p><a class="read-link" href="#post-ai">READ THE NOTE ↘</a>
-</article>
-</div>
-<div class="no-results" id="noResults">No notes found. Try a different search. The bug is probably in the search term.</div>
-</div></section>
-<section class="article-list"><div class="wrap">
-<article class="article" id="post-android">
-<div class="article-side"><b>FIELD NOTE 001</b>05 DEC 2026<br>ANDROID / LINUX<br>8 MIN READ</div>
-<div class="article-body"><h2>A full Linux desktop in an Android workflow.</h2>
-<p>Running a Linux command in a terminal is one thing. Getting a complete desktop session to start reliably, draw its panels, manage windows and behave like a desktop is a different kind of engineering problem.</p>
-<p>The Noble MATE work in the udroid-download project uses Ubuntu's full MATE desktop environment rather than only a minimal core package. That choice makes the desktop experience more complete, but it also means more integration work: session configuration, D-Bus, launch scripts, desktop services and panel defaults all need to agree.</p>
-<h3>Make the session start deliberately</h3>
-<p>The launcher is a wrapper rather than a magic command. It prepares the environment and starts the desktop session through <code>dbus-run-session</code> and <code>mate-session</code>. Caja is started with <code>--no-default-window --force-desktop</code> so the desktop process is explicitly part of the session.</p>
-<p>Configuration matters too. The dconf setup uses the MATE session schema path <code>[org/mate/desktop/session]</code> and the <code>familiar</code> layout. That is the sort of tiny mismatch that can turn a seemingly correct install into a confusing desktop experience.</p>
-<h3>Don't stop at “the packages installed”</h3>
-<p>A successful package installation does not prove that a desktop session works. The project uses a Termux:MATE smoke test and screenshot checks to catch obvious failures such as a black or empty desktop. Those checks are useful as a first gate, but a screenshot still needs a human visual inspection to confirm that panels, launchers and the desktop layout are actually right.</p>
-<div class="article-callout">The useful lesson: test the experience at the layer where the user meets it. “Installed” is not the same as “usable”.</div>
-</div></article>
-<article class="article" id="post-szh">
-<div class="article-side"><b>FIELD NOTE 002</b>05 DEC 2026<br>SYSTEMS / LINUX<br>6 MIN READ</div>
-<div class="article-body"><h2>A boot sequence is not the same thing as a bootable system.</h2>
-<p>Operating-system projects invite impressive diagrams. Kernel, root filesystem, init, shell, graphics stack: put them in boxes, connect the arrows and it starts looking like a finished system. But a diagram is only a map of intentions. The interesting work is proving that the pieces really connect.</p>
-<p>In the SZH source tree, the checked-in <code>/etc/inittab</code> configures <code>/etc/init.d/rcS</code> as a sysinit action and configures <code>/bin/sh</code> as a respawn action. The rcS script requests mounts for sysfs at <code>/sys</code>, proc at <code>/proc</code> and devtmpfs at <code>/dev</code>. That gives us a concrete startup path to inspect.</p>
-<h3>What the source tells us — and what it doesn't</h3>
-<p>Those lines tell us what the init configuration intends to do. They do not prove that the kernel image, root filesystem, initramfs, boot parameters and emulator setup work together on a real boot. Each boundary needs a test, and the complete boot needs its own end-to-end verification.</p>
-<p>That distinction is not pessimism; it is how a systems project earns trust. A good project page should show the actual status, name the missing proof and make the next engineering task obvious.</p>
-<div class="article-callout">A reproducible boot test is more valuable than a beautiful “boot successful” badge that cannot be repeated.</div>
-</div></article>
-<article class="article" id="post-ai">
-<div class="article-side"><b>FIELD NOTE 003</b>05 DEC 2026<br>AI / RESEARCH<br>5 MIN READ</div>
-<div class="article-body"><h2>Building AI from the small pieces up.</h2>
-<p>It is easy to use a model as a black box. It is much harder — and much more educational — to build a small one and trace what happens inside it. Suddenly words become token IDs, token IDs become tensors, tensors move through layers, and a training loop turns a prediction error into an update.</p>
-<h3>Make each stage observable</h3>
-<p>A useful learning setup keeps the pipeline understandable: inspect the vocabulary, print tensor shapes, track loss, save checkpoints and run a small evaluation after training. When something goes wrong, those observations help narrow the problem. Without them, a training run can become a long wait followed by a mysterious number.</p>
-<p>Small experiments are not a shortcut to frontier-scale models. They are a way to learn the mechanics without hiding the details behind too many abstractions. The point is to make the system understandable enough that each design choice can be questioned.</p>
-<div class="article-callout">First make it explainable. Then make it bigger. Scaling a mystery only gives you a more expensive mystery.</div>
-</div></article>
-<div class="end-card"><div><h2>Back to building.</h2><p>Browse the projects, inspect the source and follow the next experiment.</p></div><a href="index.html">RETURN TO PORTFOLIO ↗</a></div>
-</div></section>
-</main>
-<footer><div class="wrap footer-inner"><small>© 2026 KERNELGHOST-GIF · NOTES FROM THE WORKBENCH.</small><a href="https://github.com/KernelGhost-gif/kernelghost-gif.github.io" target="_blank" rel="noreferrer">SOURCE CODE ↗</a></div></footer>
+" alt="KernelGhost-gif profile picture"></div></div></section>
+<section class="blog-toolbar" id="journal"><input class="blog-search" id="postSearch" type="search" placeholder="Search the journal…" aria-label="Search blog articles"><button class="blog-filter active" data-filter="all" type="button">ALL</button><button class="blog-filter" data-filter="systems" type="button">SYSTEMS</button><button class="blog-filter" data-filter="android" type="button">ANDROID</button><button class="blog-filter" data-filter="ai" type="button">AI</button><button class="blog-filter" data-filter="devlog" type="button">DEVLOG</button><span class="blog-count" id="resultCount">LOADING NOTES</span></section>
+<section class="blog-content"><div class="blog-section-label"><h2>Latest writing</h2><span>FIELD NOTES · BUILD LOGS · LONG READS</span></div><div class="post-grid" id="postGrid" aria-live="polite"><div class="glass-post"><span class="post-category">LOADING JOURNAL</span><h3>Fetching the latest notes…</h3><p>The build log is warming up.</p></div></div><div class="blog-empty" id="noResults">No posts match that search. Try a different term.</div>
+<div class="author-strip"><div><h2>Your writing desk.</h2><p>Start a post whenever you want. The private publisher takes your title, summary, tags and Markdown, validates it, updates the journal and deploys the site.</p><small class="author-lock-note">PRIVATE PUBLISHING · ONLY THE KERNELGHOST-GIF ACCOUNT CAN PUBLISH</small></div><a href="write.html">OPEN AUTHOR STUDIO ↗</a></div></section></main>
+<footer class="blog-footer"><div class="wrap"><small>© 2026 KERNELGHOST-GIF · WRITTEN BETWEEN BUILDS.</small><a href="https://github.com/KernelGhost-gif/kernelghost-gif.github.io" target="_blank" rel="noreferrer">SOURCE ↗</a></div></footer>
 <script>
-const menuBtn=document.getElementById('menuBtn'),navLinks=document.getElementById('navLinks');
-if(menuBtn)menuBtn.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'CLOSE':'MENU'});
-navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='MENU'}));
-const themeToggle=document.getElementById('themeToggle');
-function setTheme(theme,save=true){document.documentElement.dataset.theme=theme;if(save){try{localStorage.setItem('kg-theme',theme)}catch(_){}}const dark=theme==='dark';themeToggle.innerHTML=dark?'<span>☼</span><span class="theme-label">LIGHT</span>':'<span>◐</span><span class="theme-label">DARK</span>';themeToggle.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');themeToggle.setAttribute('aria-pressed',String(dark));}
-setTheme(document.documentElement.dataset.theme||'light',false);
-themeToggle.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
-let activeFilter='all';
-const cards=[...document.querySelectorAll('.post-item')],search=document.getElementById('postSearch');
-function filterPosts(){const q=search.value.toLowerCase().trim();let count=0;cards.forEach(card=>{const tags=card.dataset.tags.split(' '),hay=(card.dataset.search+' '+card.textContent).toLowerCase();const show=(activeFilter==='all'||tags.includes(activeFilter))&&(!q||hay.includes(q));card.hidden=!show;if(show)count++});document.getElementById('resultCount').textContent=count+' NOTES';document.getElementById('noResults').style.display=count?'none':'block'}
-document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));btn.classList.add('active');activeFilter=btn.dataset.filter;filterPosts()}));
-search.addEventListener('input',filterPosts);
-</script>
-</body></html>
+try{const t=localStorage.getItem('kg-theme');const d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=t||(d?'dark':'light')}catch(_){}
+const tt=document.getElementById('themeToggle');function setTheme(x,save=true){document.documentElement.dataset.theme=x;if(save){try{localStorage.setItem('kg-theme',x)}catch(_){}}tt.innerHTML=x==='dark'?'<span>☼</span><span>LIGHT</span>':'<span>◐</span><span>DARK</span>'}setTheme(document.documentElement.dataset.theme||'light',false);tt.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+const mb=document.getElementById('menuBtn'),nl=document.getElementById('navLinks');mb.addEventListener('click',()=>{let o=nl.classList.toggle('open');mb.setAttribute('aria-expanded',String(o));mb.textContent=o?'CLOSE':'MENU'});nl.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nl.classList.remove('open');mb.setAttribute('aria-expanded','false');mb.textContent='MENU'}));
+let all=[],filter='all';const q=document.getElementById('postSearch'),grid=document.getElementById('postGrid');function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let query=q.value.trim().toLowerCase(),list=all.filter(p=>(filter==='all'||p.category===filter)&&(!query||[p.title,p.excerpt,p.category,(p.tags||[]).join(' '),p.content].join(' ').toLowerCase().includes(query)));grid.innerHTML=list.map((p,i)=>'<a class="glass-post" href="post.html?slug='+encodeURIComponent(p.slug)+'"><div class="post-topline"><span class="post-category">'+esc(p.category)+'</span><span class="post-index">NOTE / '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(p.title)+'</h3><p>'+esc(p.excerpt)+'</p><div class="post-tags">'+(p.tags||[]).slice(0,4).map(t=>'<span class="post-tag">'+esc(t)+'</span>').join('')+'</div><div class="post-foot"><span>'+esc(p.date)+' · '+esc(p.readTime)+' MIN</span><span class="post-open">READ ↗</span></div></a>').join('');document.getElementById('resultCount').textContent=list.length+' NOTES';document.getElementById('noResults').style.display=list.length?'none':'block'}
+document.querySelectorAll('.blog-filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.blog-filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;render()}));q.addEventListener('input',render);
+fetch('posts/index.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('index');return r.json()}).then(d=>{all=Array.isArray(d)?d:[];all.sort((a,b)=>(b.date||'').localeCompare(a.date||''));render()}).catch(()=>{grid.innerHTML='<div class="glass-post"><h3>Journal is temporarily unavailable.</h3><p>Refresh the page or check the repository deployment.</p></div>';document.getElementById('resultCount').textContent='UNAVAILABLE'});
+</script></body></html>
