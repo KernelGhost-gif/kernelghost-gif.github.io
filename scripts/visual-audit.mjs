@@ -143,7 +143,7 @@ for (const viewport of viewportSets) {
     }
 
     if (route.key === "home") {
-      if (viewport.isMobile) await captureSections(page, route, viewport.name);
+      await captureSections(page, route, viewport.name);
       const theme = page.locator("#themeToggle");
       if (await theme.count()) {
         await theme.click();
@@ -170,7 +170,7 @@ for (const viewport of viewportSets) {
     }
 
     if (route.key === "szh") {
-      if (viewport.isMobile) await captureSections(page, route, viewport.name);
+      await captureSections(page, route, viewport.name);
       const layer = page.locator("#archGrid button").nth(1);
       if (await layer.count()) {
         await layer.click();
