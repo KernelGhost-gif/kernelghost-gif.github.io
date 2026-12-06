@@ -506,3 +506,15 @@ html[data-theme="dark"] #detailText{color:#d4decd!important}
 html[data-theme="dark"] .boot-step .step-index{color:#f0c99f!important}
 html[data-theme="dark"] .boot-step code{color:#dcc7a5!important}
 html[data-theme="dark"] a[href="#reality"]{color:#dbe6f3!important}
+
+/* SZH contrast fixes based on the actual rendered light surfaces in axe-core. */
+.boot-caveat{color:#4e5948!important}
+.boot-caveat b{color:#713e1c!important}
+.state.foundation{color:#70400f!important}
+.state.gap{color:#80321f!important}
+.desktop-head>span{color:#4a5344!important}
+html[data-theme="dark"] .boot-caveat{color:#d0ddc5!important}
+html[data-theme="dark"] .boot-caveat b{color:#f2c995!important}
+html[data-theme="dark"] .state.foundation{background:#4a3a28!important;color:#f0c58f!important}
+html[data-theme="dark"] .state.gap{background:#4b3028!important;color:#f1b29a!important}
+html[data-theme="dark"] .desktop-head>span{color:#d1d8c5!important}
