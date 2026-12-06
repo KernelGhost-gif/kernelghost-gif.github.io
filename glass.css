@@ -494,3 +494,15 @@ html[data-theme="dark"] .article-content code{color:#d8e6f7!important;background
 .system-art-card .art-wide{background:#314d3a!important}
 html[data-theme="dark"] .system-art-card.lg-surface--regular>.lg-optics>.lg-optics-wash{background:linear-gradient(145deg,rgba(33,57,46,.92),rgba(14,32,26,.96))!important}
 .lg-pressable,.lg-magnetic,.lg-tilt{transition:none!important}
+
+/* Last SZH light-theme text contrast calibration, confirmed against axe node backgrounds. */
+#detailLabel{color:#99412b!important}
+#detailText{color:#4f5647!important}
+.boot-step .step-index{color:#7b4a27!important}
+.boot-step code{color:#70431f!important}
+a[href="#reality"]{color:#46513c!important}
+html[data-theme="dark"] #detailLabel{color:#f0ae95!important}
+html[data-theme="dark"] #detailText{color:#d4decd!important}
+html[data-theme="dark"] .boot-step .step-index{color:#f0c99f!important}
+html[data-theme="dark"] .boot-step code{color:#dcc7a5!important}
+html[data-theme="dark"] a[href="#reality"]{color:#dbe6f3!important}
