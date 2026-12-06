@@ -534,3 +534,25 @@ html[data-theme="dark"] .desktop-head>span{color:#d1d8c5!important}
     will-change:opacity,transform;
   }
 }
+
+/* SZH contrast: retain the archive panel's dark standard-material surface. */
+.desktop-caption{color:#47513e!important}
+.archive-card.lg-surface--regular{
+  background:#293b30!important;
+  color:#f4efdf!important;
+  border-color:rgba(255,255,255,.32)!important;
+}
+.archive-card.lg-surface--regular>.lg-optics>.lg-optics-wash{
+  background:linear-gradient(145deg,rgba(41,59,48,.96),rgba(28,43,34,.94))!important;
+  -webkit-backdrop-filter:blur(16px) saturate(185%) contrast(110%)!important;
+  backdrop-filter:blur(16px) saturate(185%) contrast(110%)!important;
+}
+.archive-card h3{color:#f4efdf!important}
+.archive-card p{color:#d4ddcf!important}
+.archive-card .archive-stat{color:#d4ddcf!important}
+.archive-card .archive-stat b{color:#f0c28f!important}
+.archive-card a{color:#ffd0a3!important}
+html[data-theme="dark"] .desktop-caption{color:#d1d8c5!important}
+html[data-theme="dark"] .archive-card.lg-surface--regular>.lg-optics>.lg-optics-wash{
+  background:linear-gradient(145deg,rgba(33,52,41,.97),rgba(15,31,24,.96))!important;
+}
