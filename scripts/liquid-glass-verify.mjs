@@ -50,7 +50,15 @@ async function openRoute(context,route,viewport,theme){
  const axeDetails=axe.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.slice(0,6).map(n=>({target:n.target,summary:(n.failureSummary||"").slice(0,220)}))}));
  check(route.key+" WCAG 2.2 AA",axe.violations.length===0,axe.violations.map(v=>v.id+" ("+v.impact+") "+v.help).join(" | ")||"zero axe violations");
  if(axeDetails.length)warnings.push({kind:"axe",route:route.key,viewport:viewport.name,theme,violations:axeDetails});
- await page.evaluate(async()=>{const max=document.documentElement.scrollHeight,step=Math.max(320,Math.floor(innerHeight*.78));for(let y=0;y<max;y+=step){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,55))}window.scrollTo(0,0);await new Promise(r=>setTimeout(r,700))});
+ const revealDiagnostic=await page.evaluate(async()=>{
+  const max=document.documentElement.scrollHeight,step=Math.max(320,Math.floor(innerHeight*.78));
+  for(let y=0;y<max;y+=step){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,65))}
+  window.scrollTo(0,0);await new Promise(r=>setTimeout(r,850));
+  const nodes=[...document.querySelectorAll(".reveal")];
+  const hidden=nodes.filter(el=>getComputedStyle(el).opacity<.92);
+  return {total:nodes.length,revealed:nodes.filter(el=>el.classList.contains("lg-revealed")&&el.classList.contains("visible")).length,hidden:hidden.slice(0,8).map(el=>({className:typeof el.className==="string"?el.className:"",opacity:getComputedStyle(el).opacity,top:Math.round(el.getBoundingClientRect().top)}))};
+ });
+ check(route.key+" scroll reveals resolve",revealDiagnostic.hidden.length===0,JSON.stringify(revealDiagnostic));
  const shot=route.key+"-"+viewport.name+"-"+theme+".png";
  await page.screenshot({path:path.join(OUT,shot),fullPage:true,animations:"disabled",timeout:60000});screenshots.push(shot);
  return {page,consoleErrors,pageErrors,badAssets,failed};

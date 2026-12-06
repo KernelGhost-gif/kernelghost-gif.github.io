@@ -361,11 +361,30 @@
       el.classList.add("lg-reveal-ready");el.style.setProperty("--lg-enter-y","22px");el.style.setProperty("--lg-enter-blur","8px");el.style.setProperty("--lg-enter-scale",".985");el.style.setProperty("--lg-enter-opacity","0");
       el.__kgReveal={y:springProperty(el,"--lg-enter-y",22,{stiffness:145,damping:19,mass:.75}),blur:springProperty(el,"--lg-enter-blur",8,{stiffness:180,damping:23,mass:.8}),scale:springProperty(el,"--lg-enter-scale",.985,{stiffness:165,damping:21,mass:.7}),opacity:springProperty(el,"--lg-enter-opacity",0,{stiffness:195,damping:24,mass:.65})};
     });
+    const revealElement=(el,ratio=1)=>{
+      if(el.classList.contains("lg-revealed"))return;
+      const springs=el.__kgReveal;
+      el.classList.add("visible","lg-revealed");
+      if(springs){const strength=clamp(ratio,0,1);springs.y.set(0,-strength*5);springs.blur.set(0);springs.scale.set(1);springs.opacity.set(1)}
+    };
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
-      if(!entry.isIntersecting)return;const el=entry.target,s=el.__kgReveal;el.classList.add("visible","lg-revealed");
-      if(s){const ratio=clamp(entry.intersectionRatio,0,1);s.y.set(0,-ratio*5);s.blur.set(0);s.scale.set(1);s.opacity.set(1)}observer.unobserve(el);
-    }),{threshold:.12,rootMargin:"0px 0px -8% 0px"});
+      if(!entry.isIntersecting)return;
+      revealElement(entry.target,entry.intersectionRatio);
+      observer.unobserve(entry.target);
+    }),{threshold:[0,.01,.12],rootMargin:"24px 0px 24px 0px"});
     elements.forEach(el=>observer.observe(el));
+    // Scroll geometry fallback covers fast wheel jumps, browser zoom and
+    // full-page captures where observer delivery can be delayed.
+    const revealVisible=()=>{
+      for(const el of elements){
+        if(el.classList.contains("lg-revealed"))continue;
+        const rect=el.getBoundingClientRect();
+        if(rect.bottom>=-12&&rect.top<=innerHeight+12)revealElement(el,1);
+      }
+    };
+    window.addEventListener("scroll",revealVisible,{passive:true});
+    window.addEventListener("resize",revealVisible,{passive:true});
+    revealVisible();
   }
 
   function installMarquee(){
