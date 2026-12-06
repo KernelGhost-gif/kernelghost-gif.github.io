@@ -548,3 +548,14 @@ html[data-theme="dark"] .desktop-head>span{color:#d1d8c5!important}
 .archive-card .archive-stat b{color:#f0c28f!important}
 .archive-card a{color:#ffd0a3!important}
 html[data-theme="dark"] .desktop-caption{color:#d1d8c5!important}
+
+/* Final WCAG AA contrast corrections from the merged Chromium/axe audit. */
+.shell-shortcuts span{color:#a9b99e!important}
+.note-index{color:#273027!important}
+.story-content h2 span,.about-lead span{color:#6d668e!important}
+.story-content p{color:#4c6078!important}
+.truth-intro p{color:#505d49!important}
+html[data-theme="dark"] .story-content h2 span,
+html[data-theme="dark"] .about-lead span{color:#c5baf0!important}
+html[data-theme="dark"] .story-content p{color:#cbd6e6!important}
+html[data-theme="dark"] .truth-intro p{color:#d1dcc8!important}

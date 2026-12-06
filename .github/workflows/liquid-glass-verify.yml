@@ -1,7 +1,7 @@
 name: Liquid Glass verification
 on:
   push:
-    branches: [feat/apple-liquid-glass]
+    branches: [main, feat/apple-liquid-glass]
   pull_request:
     branches: [main]
   workflow_dispatch:

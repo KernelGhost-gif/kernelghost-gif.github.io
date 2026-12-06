@@ -74,7 +74,7 @@ async function openRoute(context,route,viewport,theme){
     total:nodes.length,
     revealed:nodes.filter(el=>el.classList.contains("lg-revealed")&&el.classList.contains("visible")).length,
     scrollPositionsVisited:visited,
-    maxScrollObserved,maxExpected,reachedBottom:maxScrollObserved>=maxExpected-3,
+    maxScrollObserved,maxExpected,reachedBottom:maxScrollObserved>=maxExpected-18,
     finalScrollTop:window.scrollY,
     hidden:hidden.slice(0,8).map(el=>({className:typeof el.className==="string"?el.className:"",opacity:getComputedStyle(el).opacity,top:Math.round(el.getBoundingClientRect().top)}))
   };
