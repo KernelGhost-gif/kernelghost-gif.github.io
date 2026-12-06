@@ -14,7 +14,7 @@ Open `index.html` in a browser, or serve the repository root with any static HTT
 
 ## Deploy
 
-Publish this repository with GitHub Pages from the `main` branch, root directory.
+GitHub Pages is deployed with `.github/workflows/deploy.yml` whenever `main` changes. The repository's Pages source is configured for GitHub Actions.
 
 ## Assets and implementation
 
@@ -25,10 +25,8 @@ Publish this repository with GitHub Pages from the `main` branch, root directory
 
 ## Writing and publishing blog posts
 
-Use the [Author Studio](https://kernelghost-gif.github.io/write.html), sign in to GitHub as **KernelGhost-gif**, and open the **Publish a blog post** workflow. The workflow accepts a title, summary, category, optional tags and a Markdown article body. It validates the content, adds a record to `posts/index.json`, commits it, then deploys the Pages artifact.
+Open the [Author Studio](https://kernelghost-gif.github.io/write.html) to draft an article and preview the Markdown locally. Copy the body, then open the **Publish a blog post** workflow while signed in to GitHub as **KernelGhost-gif**. Enter the title, summary, category, optional tags and Markdown body. The workflow validates the content, adds a record to `posts/index.json`, commits it, and deploys the Pages artifact.
 
 The publish job checks `github.actor == 'KernelGhost-gif'` on the server. This is an identity gate, not a client-side button hide; the browser contains no publishing token. Other accounts cannot publish through this workflow.
 
-### One-time Pages configuration
-
-In repository **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**. The previous site used branch publishing; the new author workflow deploys a Pages artifact directly. Once changed, normal pushes to `main` deploy through `.github/workflows/deploy.yml`.
+The Pages deployment workflow has been run successfully. Keep **Settings → Pages → Build and deployment → Source** set to **GitHub Actions**. The publish workflow deploys directly after committing the post; the standard deploy workflow handles normal pushes to `main`.
