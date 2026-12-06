@@ -1,0 +1,131 @@
+import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+import fs from "node:fs/promises";
+import path from "node:path";
+const BASE=(process.env.SITE_URL||"http://127.0.0.1:4173").replace(/\/$/,"");
+const OUT=process.env.AUDIT_OUTPUT||"liquid-glass-report";
+await fs.mkdir(OUT,{recursive:true});
+const checks=[],failures=[],warnings=[],screenshots=[];
+function check(name,ok,details){const x={name,passed:Boolean(ok),details:details||""};checks.push(x);if(!x.passed)failures.push(x)}
+const homeIds=["top","menuBtn","navLinks","themeToggle","work","buglab","bugCounter","bugEmoji","bugType","bugTitle","bugText","bugSeverity","bugCause","bugButton","catQuote","catButton","arcade","gameRound","gameTitle","gameDesc","gameMeter","gameScore","gameStatus","gameLog","gameOptions","gameFeedback","gameNext","terminal","shellOutput","shellForm","shellInput","fieldnotes","approach","lab","toolkit","year"];
+const postsRes=await fetch(BASE+"/posts/index.json");
+if(!postsRes.ok)throw new Error("posts/index.json HTTP "+postsRes.status);
+const posts=await postsRes.json();if(!Array.isArray(posts)||!posts.length)throw new Error("Empty journal index");
+const routes=[
+{key:"home",path:"/",title:"KernelGhost",ids:homeIds},
+{key:"szh",path:"/szh.html",title:"SZH",ids:["archGrid","bootNext","bootReset","consoleForm","consoleInput","bootTimeline"]},
+{key:"blog",path:"/blog.html",title:"Journal",ids:["postSearch","postGrid","resultCount"]},
+{key:"article",path:"/post.html?slug="+encodeURIComponent(posts[0].slug),title:"KernelGhost",ids:["postTitle","articleContent"]},
+{key:"account",path:"/account.html",title:"Account",ids:["githubSignIn","googleSignIn","authStatus","accountNav"]},
+{key:"author",path:"/write.html",title:"Author Studio",ids:["title","excerpt","category","tags","body","preview","copyBody","openPublisher"]}
+];
+const viewports=[{name:"mobile",width:390,height:844,isMobile:true,hasTouch:true},{name:"desktop",width:1440,height:900,isMobile:false,hasTouch:false}];
+const themes=["light","dark"],browser=await chromium.launch({headless:true});
+async function openRoute(context,route,viewport,theme){
+ const page=await context.newPage(),consoleErrors=[],pageErrors=[],badAssets=[],failed=[];
+ page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text())});
+ page.on("pageerror",e=>pageErrors.push(String(e)));
+ page.on("requestfailed",r=>failed.push({url:r.url(),error:r.failure()?.errorText||"unknown"}));
+ page.on("response",r=>{if(r.status()>=400&&["document","script","stylesheet","image","font"].includes(r.request().resourceType()))badAssets.push({url:r.url(),status:r.status()})});
+ await page.addInitScript(t=>{try{localStorage.setItem("kg-theme",t)}catch(_){}},theme);
+ const response=await page.goto(BASE+route.path,{waitUntil:"domcontentloaded",timeout:60000});
+ await page.waitForLoadState("networkidle",{timeout:20000}).catch(()=>{});
+ await page.waitForTimeout(220);
+ check(route.key+" HTTP",Boolean(response&&response.ok()),response?String(response.status()):"no response");
+ const title=await page.title();check(route.key+" title",title.toLowerCase().includes(route.title.toLowerCase()),title);
+ const actualTheme=await page.locator("html").getAttribute("data-theme");check(route.key+" "+theme+" theme",actualTheme===theme,"data-theme="+actualTheme);
+ const missing=await page.evaluate(ids=>ids.filter(x=>!document.getElementById(x)),route.ids);
+ check(route.key+" original DOM IDs",missing.length===0,missing.length?"missing "+missing.join(", "):route.ids.length+" present");
+ const engine=await page.evaluate(()=>({api:!!window.KGLiquidGlass,canvas:!!document.querySelector("#kg-liquid-lightfield"),filter:!!document.querySelector("#kg-liquid-svg-defs feDisplacementMap"),surfaces:document.querySelectorAll(".lg-surface").length}));
+ check(route.key+" material engine",engine.api&&engine.canvas&&engine.filter&&engine.surfaces>0,JSON.stringify(engine));
+ const box=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,header:document.querySelector("header.nav,header.topbar")?.getBoundingClientRect().height||0,brand:document.querySelector(".brand-mark")?.getBoundingClientRect().toJSON()||null,avatar:!!(document.querySelector(".brand-mark img")?.complete&&document.querySelector(".brand-mark img")?.naturalWidth>0),links:document.querySelectorAll("nav a").length}));
+ check(route.key+" no horizontal overflow",box.scroll<=box.width+1,"viewport="+box.width+", scroll="+box.scroll);
+ check(route.key+" logo remains bounded",!!box.brand&&box.brand.width>=32&&box.brand.width<=44&&box.brand.height>=32&&box.brand.height<=44,box.brand?Math.round(box.brand.width)+"x"+Math.round(box.brand.height):"missing");
+ check(route.key+" avatar decoded",box.avatar,"brand image");
+ check(route.key+" links retained",box.links>=3,"anchor count="+box.links);
+ if(viewport.isMobile)check(route.key+" compact phone header",box.header>=48&&box.header<=100,"height="+box.header);
+ const broken=await page.evaluate(async()=>{const imgs=[...document.images];imgs.forEach(i=>i.loading="eager");await Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>null))),new Promise(r=>setTimeout(r,9000))]);return imgs.filter(i=>i.getAttribute("src")&&(!i.complete||i.naturalWidth===0)).map(i=>i.getAttribute("src"))});
+ check(route.key+" images decoded",broken.length===0,broken.join(" | ")||"all images decoded");
+ const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
+ const axeDetails=axe.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.slice(0,6).map(n=>({target:n.target,summary:(n.failureSummary||"").slice(0,220)}))}));
+ check(route.key+" WCAG 2.2 AA",axe.violations.length===0,axe.violations.map(v=>v.id+" ("+v.impact+") "+v.help).join(" | ")||"zero axe violations");
+ if(axeDetails.length)warnings.push({kind:"axe",route:route.key,viewport:viewport.name,theme,violations:axeDetails});
+ const shot=route.key+"-"+viewport.name+"-"+theme+".png";
+ await page.screenshot({path:path.join(OUT,shot),fullPage:true,animations:"disabled",timeout:60000});screenshots.push(shot);
+ return {page,consoleErrors,pageErrors,badAssets,failed};
+}
+async function homeTests(page,viewport){
+ const bug=await page.locator("#bugType").innerText();await page.locator("#bugButton").click();
+ check("Bug Lab updates",await page.locator("#bugType").innerText().then(v=>v!==bug),"incident refreshed");
+ const quote=await page.locator("#catQuote").innerText();await page.locator("#catButton").click();
+ check("Chief Debugging Officer responds",await page.locator("#catQuote").innerText().then(v=>v!==quote),"cat quote updated");
+ await page.locator("#gameOptions button").first().click();
+ check("Debugging Dojo diagnosis",!(await page.locator("#gameNext").isDisabled()),"next enabled");
+ await page.locator("#shellInput").fill("help");await page.locator("#shellForm").evaluate(f=>f.requestSubmit());
+ check("Interactive Terminal help",await page.locator("#shellOutput").innerText().then(v=>v.toLowerCase().includes("available commands")),"help result shown");
+ const before=await page.locator("html").getAttribute("data-theme");await page.locator("#themeToggle").click();
+ const after=await page.locator("html").getAttribute("data-theme");check("Theme toggle",before!==after,before+" → "+after);
+ const nav=page.locator("#navLinks");
+ if(viewport.isMobile){await page.locator("#menuBtn").click();check("Mobile navigation drawer",await nav.evaluate(e=>e.classList.contains("open")),"drawer opened")}
+ const more=page.locator("#navLinks .lg-nav-more-button");await more.click();
+ check("More popover opens",await page.locator("#navLinks .lg-nav-more-panel").evaluate(e=>!e.hidden),"secondary links visible");
+ check("More preserves secondary links",await page.locator("#navLinks [data-lg-secondary]").count()>=4,"secondary anchor count");
+ await more.click();if(viewport.isMobile)await page.locator("#menuBtn").click();
+}
+async function szhTests(page){
+ const second=page.locator("#archGrid .arch-card").nth(1);await second.click();
+ check("SZH architecture selection",await second.evaluate(e=>e.classList.contains("active")),"second layer selected");
+ const prior=await page.locator("#bootCount").innerText();await page.locator("#bootNext").click();
+ check("SZH boot trace",await page.locator("#bootCount").innerText().then(v=>v!==prior),"step advanced");
+ await page.locator("#consoleInput").fill("help");await page.locator("#consoleForm").evaluate(f=>f.requestSubmit());
+ check("SZH source console",await page.locator("#consoleOutput").innerText().then(v=>v.toLowerCase().includes("help")),"command handled");
+}
+async function blogTests(page){
+ const total=await page.locator(".glass-post").count();await page.locator('.blog-filter[data-filter="systems"]').click();
+ const filtered=await page.locator(".glass-post").count();check("Blog category filter",filtered>0&&filtered<=total,"systems posts="+filtered);
+ await page.locator('.blog-filter[data-filter="all"]').click();await page.locator("#postSearch").fill("Ubuntu");
+ check("Blog search",await page.locator(".glass-post").count()>0,"Ubuntu posts found");
+}
+async function authorTests(page){
+ await page.locator("#title").fill("Liquid Glass preview test");await page.locator("#excerpt").fill("Draft preview only.");
+ await page.locator("#body").fill("## Spring preview\n\nThis is a **local draft**.");
+ check("Author Studio live preview",await page.locator("#preview").innerText().then(v=>v.includes("Spring preview")&&v.includes("local draft")),"Markdown rendered");
+}
+async function accountTests(page){
+ check("GitHub sign-in button",await page.locator("#githubSignIn").count()===1,"present");
+ check("Google sign-in button",await page.locator("#googleSignIn").count()===1,"present");
+ const text=await page.locator("#authStatus").innerText();
+ check("Account configuration disclosed",text.includes("Setup required")||text.includes("Not signed in"),text);
+}
+for(const viewport of viewports){
+ for(const theme of themes){
+  const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1,isMobile:viewport.isMobile,hasTouch:viewport.hasTouch,colorScheme:theme,reducedMotion:"no-preference",serviceWorkers:"block"});
+  for(const route of routes){
+   const state=await openRoute(context,route,viewport,theme);
+   if(viewport.name==="mobile"&&theme==="light"){
+    if(route.key==="home")await homeTests(state.page,viewport);
+    if(route.key==="szh")await szhTests(state.page);
+    if(route.key==="blog")await blogTests(state.page);
+    if(route.key==="author")await authorTests(state.page);
+    if(route.key==="account")await accountTests(state.page);
+    if(route.key==="article")check("Article body rendered",await state.page.locator("#articleContent").innerText().then(v=>v.length>80),"article body present");
+   }
+   check(route.key+" no console errors",state.consoleErrors.length===0,state.consoleErrors.slice(0,6).join(" | ")||"none");
+   check(route.key+" no uncaught exceptions",state.pageErrors.length===0,state.pageErrors.join(" | ")||"none");
+   check(route.key+" no failed asset responses",state.badAssets.length===0,JSON.stringify(state.badAssets.slice(0,8)));
+   if(state.failed.length)warnings.push({kind:"request-failed",route:route.key,viewport:viewport.name,theme,items:state.failed.slice(0,12)});
+   await state.page.close();
+  }
+  await context.close();
+ }
+}
+await browser.close();
+const summary={generatedAt:new Date().toISOString(),baseUrl:BASE,totalChecks:checks.length,passed:checks.filter(x=>x.passed).length,failed:failures.length,screenshots:screenshots.length,checks,warnings,failures};
+await fs.writeFile(path.join(OUT,"liquid-glass-report.json"),JSON.stringify(summary,null,2),"utf8");
+await fs.writeFile(path.join(OUT,"liquid-glass-summary.md"),
+"# Liquid Glass verification\n\n- Checks: "+summary.totalChecks+"\n- Passed: "+summary.passed+"\n- Failed: "+summary.failed+"\n- Screenshots: "+screenshots.length+
+"\n- axe-core WCAG 2.2 AA: 6 routes × 2 viewports × 2 themes\n\n## Failures\n\n"+
+(failures.length?failures.map(x=>"- **"+x.name+"** — "+x.details).join("\n"):"None")+"\n\n## Warnings\n\n"+
+(warnings.length?warnings.map(x=>"- "+JSON.stringify(x)).join("\n"):"None")+"\n","utf8");
+console.log(JSON.stringify({checks:summary.totalChecks,passed:summary.passed,failed:summary.failed,screenshots:screenshots.length,warnings:warnings.length},null,2));
+if(failures.length)process.exitCode=1;
