@@ -1,0 +1,43 @@
+name: Visual audit and screenshots
+
+on:
+  workflow_run:
+    workflows: ["Deploy KernelGhost-gif"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact deployed revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Audit every page and capture screenshots
+        env:
+          SITE_URL: https://kernelghost-gif.github.io
+          AUDIT_OUTPUT: visual-audit
+        run: node scripts/visual-audit.mjs
+      - name: Upload screenshots and audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernelghost-site-audit-${{ github.event.workflow_run.head_sha }}
+          path: visual-audit/
+          if-no-files-found: warn
+          retention-days: 30

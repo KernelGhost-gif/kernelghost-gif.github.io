@@ -92,3 +92,15 @@ html[data-theme="dark"] .copyright,html[data-theme="dark"] .footer-links,html[da
 .brand>span:last-child{display:block!important;min-width:0!important;white-space:nowrap!important}
 header.nav .nav-inner,header.topbar .topbar-inner{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important}
 @media(max-width:700px){.brand-mark{width:41px!important;height:41px!important;min-width:41px!important;min-height:41px!important;max-width:41px!important;max-height:41px!important;flex-basis:41px!important}.brand small{font-size:7px!important;letter-spacing:.12em!important}}
+
+/* Mobile header audit fix: keep navigation compact and remove the redundant desktop CTA. */
+@media(max-width:700px){
+ .nav-cta,.top-cta{display:none!important}
+ .nav,.topbar{min-height:64px!important;height:auto!important}
+ .nav-inner,.topbar-inner{min-height:62px!important;gap:8px!important}
+ .brand{flex:1 1 auto!important;min-width:0!important}
+ .brand>span:last-child{overflow:hidden!important;text-overflow:ellipsis!important}
+ .theme-toggle,.menu-btn{flex:0 0 auto!important;white-space:nowrap!important}
+}
+.hero-desc strong,.hero-lead strong{color:#2a4568!important;font-weight:800!important;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+html[data-theme="dark"] .hero-desc strong,html[data-theme="dark"] .hero-lead strong{color:#fff2d8!important;text-shadow:0 1px 8px rgba(0,0,0,.18)}

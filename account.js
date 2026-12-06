@@ -1,5 +1,3 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
 const config = window.KG_SUPABASE_CONFIG || {};
 const url = String(config.url || "").trim();
 const publishableKey = String(config.publishableKey || "").trim();
@@ -22,6 +20,7 @@ if (!url || !publishableKey || /YOUR_PROJECT|YOUR_SUPABASE/i.test(url + publisha
   for (const id of ["githubSignIn", "googleSignIn"]) $(id).disabled = true;
   setStatus(authStatus, "Setup required: add your Supabase project URL and publishable key to supabase-config.js.");
 } else {
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
   const supabase = createClient(url, publishableKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
   });
