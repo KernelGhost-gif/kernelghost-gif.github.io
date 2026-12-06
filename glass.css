@@ -572,3 +572,17 @@ html[data-theme="dark"] .truth-intro p{color:#d1dcc8!important}
   html[data-theme="dark"] .lg-nav-more-panel .nav-cta,
   html[data-theme="dark"] .lg-nav-more-panel .top-cta{color:#edf4fc!important}
 }
+
+/* Gradient text and actions: preserve the prism palette while meeting contrast. */
+.hero h1 .line2{
+  background:linear-gradient(100deg,#5877a7 2%,#806eaa 49%,#a76f8d 92%)!important;
+}
+.btn.primary{color:#172d4a!important}
+.bug-button,.cat-button,.game-next{color:#172d4a!important}
+.blog-filter.active{
+  background:linear-gradient(135deg,#526f9e,#756891)!important;
+  color:#fff!important;
+}
+.cta-box{
+  background:linear-gradient(135deg,#4f6f9f,#685b85 58%,#805565)!important;
+}
