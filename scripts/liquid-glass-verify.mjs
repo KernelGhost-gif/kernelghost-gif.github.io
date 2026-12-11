@@ -69,7 +69,7 @@ async function openRoute(context,route,viewport,theme){
  if(route.key==="account"){
   const accountLayout=await page.evaluate(()=>{
    const grid=document.querySelector(".account-grid"),footerLink=document.querySelector(".blog-footer a");
-   return {tracks:grid?getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length:0,
+   return {tracks:grid?getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length:0,
     footerLinkWhiteSpace:footerLink?getComputedStyle(footerLink).whiteSpace:null,
     footerDisplay:document.querySelector(".blog-footer .wrap")?getComputedStyle(document.querySelector(".blog-footer .wrap")).display:null};
   });
