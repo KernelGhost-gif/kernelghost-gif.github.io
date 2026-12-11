@@ -74,7 +74,23 @@ async function openRoute(context,route,viewport,theme){
     maxHeight=Math.max(maxHeight,scroller.scrollHeight,document.body.scrollHeight);
     y+=step;visited++;
   }
-  const maxExpected=Math.max(0,maxHeight-innerHeight);
+  let maxExpected=Math.max(0,maxHeight-innerHeight);
+  // The last fixed-size step can stop short of the real bottom. Explicitly
+  // settle at the measured maximum so the 3px assertion tests the document,
+  // not the sampling increment.
+  for(let settle=0;settle<3;settle++){
+    maxHeight=Math.max(maxHeight,scroller.scrollHeight,document.body.scrollHeight);
+    maxExpected=Math.max(0,maxHeight-innerHeight);
+    scroller.scrollTop=maxExpected;
+    document.body.scrollTop=maxExpected;
+    doc.scrollTop=maxExpected;
+    window.scrollTo({top:maxExpected,left:0,behavior:"instant"});
+    await new Promise(resolve=>setTimeout(resolve,90));
+  }
+  maxScrollObserved=Math.max(maxScrollObserved,window.scrollY,scroller.scrollTop,document.documentElement.scrollTop);
+  maxHeight=Math.max(maxHeight,scroller.scrollHeight,document.body.scrollHeight);
+  maxExpected=Math.max(0,maxHeight-innerHeight);
+  const reachedBottom=maxScrollObserved>=maxExpected-3;
   scroller.scrollTop=0;document.body.scrollTop=0;window.scrollTo({top:0,left:0,behavior:"instant"});
   doc.style.scrollBehavior=oldBehavior;
   await new Promise(resolve=>setTimeout(resolve,950));
@@ -84,7 +100,7 @@ async function openRoute(context,route,viewport,theme){
     total:nodes.length,
     revealed:nodes.filter(el=>el.classList.contains("lg-revealed")&&el.classList.contains("visible")).length,
     scrollPositionsVisited:visited,
-    maxScrollObserved,maxExpected,reachedBottom:maxScrollObserved>=maxExpected-3,
+    maxScrollObserved,maxExpected,reachedBottom,
     finalScrollTop:window.scrollY,
     hidden:hidden.slice(0,8).map(el=>({className:typeof el.className==="string"?el.className:"",opacity:getComputedStyle(el).opacity,top:Math.round(el.getBoundingClientRect().top)}))
   };
