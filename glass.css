@@ -635,11 +635,12 @@ header.nav .lg-nav-more-panel>.lg-optics>.lg-optics-wash{
    Keep text paint independent from filter compositing, and let the hero
    photograph and its labels occupy explicit layout tracks. */
 .brand small{
-  display:block!important;
+  display:block;
   margin-top:2px!important;
   line-height:1.2!important;
   white-space:nowrap!important;
 }
+@media(max-width:700px){.brand small{display:none!important}}
 
 .hero h1 .line2{
   display:inline-block!important;
