@@ -42,7 +42,7 @@ async function openRoute(context,route,viewport,theme){
  const motionRuntime=await page.evaluate(()=>({status:window.KGMotionRuntime?.status,motionVersion:window.KGMotionRuntime?.motionVersion,lenisVersion:window.KGMotionRuntime?.lenisVersion}));
  check(route.key+" pinned Motion and Lenis imports",motionRuntime.status==="ready"&&motionRuntime.motionVersion==="15.0.2"&&motionRuntime.lenisVersion==="1.3.30",JSON.stringify(motionRuntime));
  const assets=await page.evaluate(()=>({css:[...document.querySelectorAll('link[rel="stylesheet"]')].find(e=>e.href.includes("glass.css"))?.href||"",glass:[...document.scripts].find(e=>e.src.includes("liquid-glass.js"))?.src||"",motion:[...document.scripts].find(e=>e.src.includes("liquid-motion.js"))?.src||"",icon:document.querySelector('link[rel="icon"]')?.href||""}));
- check(route.key+" cache-busted visual assets",assets.css.includes("lg-2026-12-11-04")&&assets.glass.includes("lg-2026-12-11-03")&&assets.motion.includes("motion-2026-12-11-02")&&assets.icon.includes("lg-2026-12-11-02"),JSON.stringify(assets));
+ check(route.key+" cache-busted visual assets",assets.css.includes("lg-2026-12-11-05")&&assets.glass.includes("lg-2026-12-11-03")&&assets.motion.includes("motion-2026-12-11-02")&&assets.icon.includes("lg-2026-12-11-02"),JSON.stringify(assets));
  if(route.key==="home"){
   const heading=await page.evaluate(()=>{
    const el=document.querySelector(".hero h1 .line2");if(!el)return null;
