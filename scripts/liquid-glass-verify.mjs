@@ -42,7 +42,44 @@ async function openRoute(context,route,viewport,theme){
  const motionRuntime=await page.evaluate(()=>({status:window.KGMotionRuntime?.status,motionVersion:window.KGMotionRuntime?.motionVersion,lenisVersion:window.KGMotionRuntime?.lenisVersion}));
  check(route.key+" pinned Motion and Lenis imports",motionRuntime.status==="ready"&&motionRuntime.motionVersion==="15.0.2"&&motionRuntime.lenisVersion==="1.3.30",JSON.stringify(motionRuntime));
  const assets=await page.evaluate(()=>({css:[...document.querySelectorAll('link[rel="stylesheet"]')].find(e=>e.href.includes("glass.css"))?.href||"",glass:[...document.scripts].find(e=>e.src.includes("liquid-glass.js"))?.src||"",motion:[...document.scripts].find(e=>e.src.includes("liquid-motion.js"))?.src||"",icon:document.querySelector('link[rel="icon"]')?.href||""}));
- check(route.key+" cache-busted visual assets",assets.css.includes("lg-2026-12-11-02")&&assets.glass.includes("lg-2026-12-11-02")&&assets.motion.includes("motion-2026-12-11-02")&&assets.icon.includes("lg-2026-12-11-02"),JSON.stringify(assets));
+ check(route.key+" cache-busted visual assets",assets.css.includes("lg-2026-12-11-03")&&assets.glass.includes("lg-2026-12-11-02")&&assets.motion.includes("motion-2026-12-11-02")&&assets.icon.includes("lg-2026-12-11-02"),JSON.stringify(assets));
+ if(route.key==="home"){
+  const heading=await page.evaluate(()=>{
+   const el=document.querySelector(".hero h1 .line2");if(!el)return null;
+   const style=getComputedStyle(el),r=el.getBoundingClientRect();
+   return {text:el.textContent.trim(),display:style.display,width:Math.round(r.width),height:Math.round(r.height),
+    backgroundImage:style.backgroundImage,backgroundClip:style.backgroundClip,
+    webkitBackgroundClip:style.webkitBackgroundClip,filter:style.filter};
+  });
+  check(route.key+" hero gradient headline paints as text",
+   Boolean(heading&&heading.text==="the surface."&&heading.width>100&&heading.height>30&&
+    heading.display==="inline-block"&&heading.backgroundImage.includes("gradient")&&
+    (heading.webkitBackgroundClip==="text"||heading.backgroundClip==="text")&&heading.filter==="none"),
+   JSON.stringify(heading));
+  const art=await page.evaluate(()=>{
+   const photo=document.querySelector(".hero-photo.profile-photo"),caption=document.querySelector(".hero-caption"),chip=document.querySelector(".orbit-chip");
+   if(!photo||!caption||!chip)return null;
+   const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}};
+   const p=box(photo),c=box(caption),o=box(chip);
+   const overlaps=(a,b)=>a.right>b.left+3&&b.right>a.left+3&&a.bottom>b.top+3&&b.bottom>a.top+3;
+   return {photoCaption:overlaps(p,c),photoChip:overlaps(p,o),captionChip:overlaps(c,o)};
+  });
+  check(route.key+" hero labels do not overlap",Boolean(art&&!art.photoCaption&&!art.photoChip&&!art.captionChip),JSON.stringify(art));
+ }
+ if(route.key==="account"){
+  const accountLayout=await page.evaluate(()=>{
+   const grid=document.querySelector(".account-grid"),footerLink=document.querySelector(".blog-footer a");
+   return {tracks:grid?getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length:0,
+    footerLinkWhiteSpace:footerLink?getComputedStyle(footerLink).whiteSpace:null,
+    footerDisplay:document.querySelector(".blog-footer .wrap")?getComputedStyle(document.querySelector(".blog-footer .wrap")).display:null};
+  });
+  check("Account uses one content column",accountLayout.tracks===1,JSON.stringify(accountLayout));
+  check("Account footer link does not wrap",accountLayout.footerLinkWhiteSpace==="nowrap"&&accountLayout.footerDisplay==="flex",JSON.stringify(accountLayout));
+ }
+ if(!viewport.isMobile){
+  const subtitle=await page.locator(".brand small").evaluate(el=>getComputedStyle(el).display).catch(()=>null);
+  if(subtitle!==null)check(route.key+" brand subtitle is stacked",subtitle==="block","display="+subtitle);
+ }
  if(route.key==="home"&&viewport.name==="desktop"&&theme==="dark"){
   const perf=await frameBudgetTest(page);
   check("Home idle animation scheduler sleeps",perf.idleFrameRequests<=4,JSON.stringify(perf));
