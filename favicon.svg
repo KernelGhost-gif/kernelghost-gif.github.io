@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>KernelGhost</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8d5"/>
+      <stop offset=".52" stop-color="#7baeff"/>
+      <stop offset="1" stop-color="#bb8cf2"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="19" fill="#101a2c"/>
+  <path d="M17 14h8v15l14-15h10L33 31l17 19H39L25 34v16h-8z" fill="url(#g)"/>
+  <circle cx="48.5" cy="46.5" r="3.5" fill="#ff9fc4"/>
+</svg>

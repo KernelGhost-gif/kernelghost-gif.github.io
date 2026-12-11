@@ -4,13 +4,11 @@
   if(!body||window.__KG_LIQUID_GLASS__) return;
   window.__KG_LIQUID_GLASS__=true;
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
-  const coarsePointer=window.matchMedia("(pointer: coarse)").matches;
   const canHover=window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
   const smoothstep=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
   const activeSprings=new Set();
-  let frameHandle=0,previousFrame=0,fieldRenderer=null,pageVisible=!document.hidden;
-  let ambientMotion=!reducedMotion.matches,currentTheme=root.dataset.theme==="dark"?"dark":"light";
+  let frameHandle=0,previousFrame=0,pageVisible=!document.hidden;
 
   class Spring {
     constructor(value,options={}) {
@@ -44,106 +42,19 @@
     const dt=previousFrame?clamp((timestamp-previousFrame)/1000,.001,.032):1/60;
     previousFrame=timestamp;
     for(const spring of [...activeSprings])spring.step(dt);
-    if(fieldRenderer&&pageVisible&&ambientMotion)fieldRenderer.draw(timestamp/1000);
-    if(activeSprings.size||(fieldRenderer&&pageVisible&&ambientMotion))requestFrame();
-  }
-  function setAmbientMotion(enabled){
-    ambientMotion=enabled&&!reducedMotion.matches;
-    if(fieldRenderer&&pageVisible){if(ambientMotion)requestFrame();else fieldRenderer.draw(0)}
+    if(activeSprings.size)requestFrame();
   }
   document.addEventListener("visibilitychange",()=>{
     pageVisible=!document.hidden;
-    if(pageVisible){previousFrame=0;if(activeSprings.size||(fieldRenderer&&ambientMotion))requestFrame();else if(fieldRenderer)fieldRenderer.draw(0)}
+    if(pageVisible){previousFrame=0;if(activeSprings.size)requestFrame()}
     else if(frameHandle){cancelAnimationFrame(frameHandle);frameHandle=0;previousFrame=0}
   });
   reducedMotion.addEventListener?.("change",event=>{
-    setAmbientMotion(!event.matches);
     if(event.matches){
       for(const spring of [...activeSprings]){spring.value=spring.target;spring.velocity=0;spring.active=false;activeSprings.delete(spring);spring.onUpdate(spring.value,0)}
       document.querySelectorAll(".lg-tilt").forEach(el=>{el.style.setProperty("--lg-rx","0deg");el.style.setProperty("--lg-ry","0deg");el.style.setProperty("--lg-lift","0px")});
     }
   });
-
-  function createLightfield(){
-    if(document.getElementById("kg-liquid-lightfield"))return null;
-    let canvas=document.createElement("canvas");canvas.id="kg-liquid-lightfield";
-    canvas.setAttribute("aria-hidden","true");canvas.setAttribute("role","presentation");body.prepend(canvas);
-    let width=1,height=1,dpr=1;
-    const pointerX=new Spring(.48,{stiffness:32,damping:14}),pointerY=new Spring(.34,{stiffness:32,damping:14});
-    const themeValue=new Spring(currentTheme==="dark"?1:0,{stiffness:18,damping:12});
-    const renderer={gl:null,draw(){}};
-    function resize(){
-      dpr=Math.min(window.devicePixelRatio||1,1.5);width=Math.max(1,innerWidth);height=Math.max(1,innerHeight);
-      canvas.width=Math.floor(width*dpr);canvas.height=Math.floor(height*dpr);
-      if(renderer.gl)renderer.gl.viewport(0,0,canvas.width,canvas.height);
-      if(!ambientMotion)renderer.draw(0);
-    }
-    window.addEventListener("resize",resize,{passive:true});
-    window.addEventListener("pointermove",event=>{
-      if(coarsePointer||reducedMotion.matches)return;
-      pointerX.set(event.clientX/Math.max(1,innerWidth));pointerY.set(event.clientY/Math.max(1,innerHeight));
-    },{passive:true});
-    new MutationObserver(()=>{
-      const value=root.dataset.theme==="dark"?1:0;
-      if(reducedMotion.matches){themeValue.value=value;themeValue.target=value;themeValue.velocity=0;activeSprings.delete(themeValue);renderer.draw(0)}
-      else themeValue.set(value);
-    }).observe(root,{attributes:true,attributeFilter:["data-theme"]});
-
-    const gl=canvas.getContext("webgl2",{alpha:true,antialias:false,depth:false,stencil:false,powerPreference:"low-power"});
-    renderer.gl=gl;
-    if(gl){
-      const vertex="#version 300 es\n"+
-        "in vec2 a_position;\n"+
-        "out vec2 v_uv;\n"+
-        "void main(){v_uv=a_position*0.5+0.5;gl_Position=vec4(a_position,0.0,1.0);}";
-      const fragment="#version 300 es\n"+
-        "precision highp float;\n"+
-        "in vec2 v_uv;out vec4 outColor;\n"+
-        "uniform vec2 u_resolution;uniform vec2 u_pointer;\n"+
-        "uniform float u_time;uniform float u_dark;uniform float u_motion;\n"+
-        "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}\n"+
-        "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}\n"+
-        "void main(){vec2 uv=v_uv;vec2 a=vec2(uv.x*u_resolution.x/max(1.0,u_resolution.y),uv.y);float t=u_time*.035*u_motion;float n1=noise(a*vec2(2.1,3.0)+vec2(t,-t*.62));float n2=noise(a*vec2(4.5,2.2)+vec2(-t*.7,t*.35));float ra=exp(-pow((uv.y-(.27+.12*sin(uv.x*5.1+t)+(n1-.5)*.12))*5.0,2.0));float rb=exp(-pow((uv.y-(.72+.10*cos(uv.x*4.2-t*.8)+(n2-.5)*.10))*6.0,2.0));float pg=exp(-distance(uv,u_pointer)*3.1);float c=clamp(ra*.45+rb*.32+pow(n1*n2,2.0)*.28,0.0,1.0);vec3 db=vec3(.014,.028,.060);vec3 dc=db+vec3(.11,.25,.52)*(ra*.55)+vec3(.08,.38,.30)*(rb*.55)+vec3(.30,.22,.54)*(c*.28);vec3 lc=vec3(.83,.88,.94)+vec3(.98,.97,.94)*.44+vec3(.37,.59,.80)*(ra*.24)+vec3(.77,.59,.72)*(rb*.18);vec3 col=mix(lc,dc,u_dark);col+=mix(vec3(.26,.34,.44),vec3(.22,.68,.60),u_dark)*pg*.17;col+=c*mix(.035,.075,u_dark);float vig=1.0-smoothstep(.20,1.18,distance(uv,vec2(.5,.53)));float alpha=mix(.62,.86,u_dark)*(.42+.58*vig);outColor=vec4(col,alpha);}";
-      function compile(type,source){
-        const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
-        if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw new Error(log||"Shader compilation failed")}
-        return shader;
-      }
-      try{
-        const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
-        if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||"Program link failed");
-        gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-        gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-        const position=gl.getAttribLocation(program,"a_position");gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
-        const u={resolution:gl.getUniformLocation(program,"u_resolution"),pointer:gl.getUniformLocation(program,"u_pointer"),time:gl.getUniformLocation(program,"u_time"),dark:gl.getUniformLocation(program,"u_dark"),motion:gl.getUniformLocation(program,"u_motion")};
-        renderer.draw=seconds=>{
-          gl.viewport(0,0,canvas.width,canvas.height);gl.useProgram(program);
-          gl.uniform2f(u.resolution,canvas.width,canvas.height);gl.uniform2f(u.pointer,pointerX.value,1-pointerY.value);
-          gl.uniform1f(u.time,seconds);gl.uniform1f(u.dark,themeValue.value);gl.uniform1f(u.motion,ambientMotion?1:0);
-          gl.drawArrays(gl.TRIANGLES,0,3);
-        };
-      }catch(error){console.warn("[Liquid Glass] WebGL2 fallback:",error);renderer.gl=null;const fallback=document.createElement("canvas");fallback.id="kg-liquid-lightfield";fallback.setAttribute("aria-hidden","true");fallback.setAttribute("role","presentation");canvas.replaceWith(fallback);canvas=fallback}
-    }
-    if(!renderer.gl){
-      const context=canvas.getContext("2d",{alpha:true});
-      renderer.draw=seconds=>{
-        if(!context)return;
-        context.setTransform(dpr,0,0,dpr,0,0);context.clearRect(0,0,width,height);
-        const t=seconds*(ambientMotion ? 0.022 : 0),dark=themeValue.value;
-        const base=context.createLinearGradient(0,0,width,height);
-        base.addColorStop(0,dark>.5?"#07172b":"#dfe8f1");base.addColorStop(.52,dark>.5?"#111a32":"#eef0f2");base.addColorStop(1,dark>.5?"#071d22":"#e9e2ec");
-        context.fillStyle=base;context.fillRect(0,0,width,height);
-        const lights=[
-          {x:width*(.17+.06*Math.sin(t)),y:height*(.18+.04*Math.cos(t*.8)),r:width*.64,c:dark>.5?"rgba(46,104,177,.32)":"rgba(130,171,211,.55)"},
-          {x:width*(.81+.04*Math.cos(t*.7)),y:height*(.32+.07*Math.sin(t*.8)),r:width*.58,c:dark>.5?"rgba(42,133,111,.25)":"rgba(209,173,200,.40)"},
-          {x:width*(.56+.05*Math.sin(t*.5)),y:height*(.86+.03*Math.cos(t)),r:width*.66,c:dark>.5?"rgba(100,76,175,.28)":"rgba(158,191,221,.45)"}
-        ];
-        lights.forEach(light=>{const g=context.createRadialGradient(light.x,light.y,0,light.x,light.y,light.r);g.addColorStop(0,light.c);g.addColorStop(1,"rgba(0,0,0,0)");context.fillStyle=g;context.fillRect(0,0,width,height)});
-      };
-    }
-    resize();
-    return {draw:renderer.draw,themeSpring:themeValue,pointerX,pointerY,resize,get webgl(){return Boolean(renderer.gl)}};
-  }
 
   function createDisplacementFilter(){
     if(document.getElementById("kg-liquid-svg-defs"))return;
@@ -317,12 +228,14 @@
   function installThemeTransition(){
     const toggle=document.getElementById("themeToggle");if(!toggle)return;
     function updateTheme(theme){
-      currentTheme=theme;root.dataset.theme=theme;
+      root.dataset.theme=theme;
       try{localStorage.setItem("kg-theme",theme)}catch(_){}
       const dark=theme==="dark";
       toggle.innerHTML=dark?'<span aria-hidden="true">☼</span> <span class="theme-toggle-label">LIGHT</span>':'<span aria-hidden="true">◐</span> <span class="theme-toggle-label">DARK</span>';
       toggle.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");toggle.setAttribute("aria-pressed",String(dark));
       const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",dark?"#081521":"#e7edf3");
+      const animate=window.KGMotionRuntime?.animate,icon=toggle.firstElementChild;
+      if(typeof animate==="function"&&icon&&!reducedMotion.matches)animate(icon,{rotate:[-75,0],scale:[.84,1]},{duration:.34,ease:"easeOut"});
     }
     toggle.addEventListener("click",event=>{
       event.preventDefault();event.stopImmediatePropagation();
@@ -451,12 +364,10 @@
 
   function installInitialTheme(){
     try{const t=localStorage.getItem("kg-theme");if(t==="dark"||t==="light")root.dataset.theme=t}catch(_){}
-    currentTheme=root.dataset.theme==="dark"?"dark":"light";
   }
 
   installInitialTheme();
   createDisplacementFilter();
-  fieldRenderer=createLightfield();
   installNavigation();
   installGlassTiers();
   installThemeTransition();
@@ -465,10 +376,10 @@
   installPressAndMagnetics();
   installRevealChoreography();
   installMarquee();
-  if(fieldRenderer){fieldRenderer.draw(0);if(ambientMotion)requestFrame()}
   window.KGLiquidGlass=Object.freeze({
     springCount:()=>activeSprings.size,
-    webgl:()=>Boolean(fieldRenderer?.webgl),
+    webgl:()=>false,
+    aurora:()=>"css",
     reducedMotion:()=>reducedMotion.matches,
     tiers:Object.freeze(["regular","clear","elevated"])
   });

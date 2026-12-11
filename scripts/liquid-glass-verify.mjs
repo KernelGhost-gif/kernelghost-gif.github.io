@@ -36,8 +36,18 @@ async function openRoute(context,route,viewport,theme){
  const actualTheme=await page.locator("html").getAttribute("data-theme");check(route.key+" "+theme+" theme",actualTheme===theme,"data-theme="+actualTheme);
  const missing=await page.evaluate(ids=>ids.filter(x=>!document.getElementById(x)),route.ids);
  check(route.key+" original DOM IDs",missing.length===0,missing.length?"missing "+missing.join(", "):route.ids.length+" present");
- const engine=await page.evaluate(()=>({api:!!window.KGLiquidGlass,canvas:!!document.querySelector("#kg-liquid-lightfield"),filter:!!document.querySelector("#kg-liquid-svg-defs feDisplacementMap"),surfaces:document.querySelectorAll(".lg-surface").length}));
- check(route.key+" material engine",engine.api&&engine.canvas&&engine.filter&&engine.surfaces>0,JSON.stringify(engine));
+ await page.waitForFunction(()=>window.KGMotionRuntime&&window.KGMotionRuntime.status!=="loading",{timeout:20000}).catch(()=>{});
+ const engine=await page.evaluate(()=>({api:!!window.KGLiquidGlass,canvas:!!document.querySelector("#kg-liquid-lightfield"),filter:!!document.querySelector("#kg-liquid-svg-defs feDisplacementMap"),surfaces:document.querySelectorAll(".lg-surface").length,aurora:window.KGLiquidGlass?.aurora?.()}));
+ check(route.key+" CSS aurora without full-page canvas",engine.api&&!engine.canvas&&engine.filter&&engine.surfaces>0&&engine.aurora==="css",JSON.stringify(engine));
+ const motionRuntime=await page.evaluate(()=>({status:window.KGMotionRuntime?.status,motionVersion:window.KGMotionRuntime?.motionVersion,lenisVersion:window.KGMotionRuntime?.lenisVersion}));
+ check(route.key+" pinned Motion and Lenis imports",motionRuntime.status==="ready"&&motionRuntime.motionVersion==="15.0.2"&&motionRuntime.lenisVersion==="1.3.30",JSON.stringify(motionRuntime));
+ const assets=await page.evaluate(()=>({css:[...document.querySelectorAll('link[rel="stylesheet"]')].find(e=>e.href.includes("glass.css"))?.href||"",glass:[...document.scripts].find(e=>e.src.includes("liquid-glass.js"))?.src||"",motion:[...document.scripts].find(e=>e.src.includes("liquid-motion.js"))?.src||"",icon:document.querySelector('link[rel="icon"]')?.href||""}));
+ check(route.key+" cache-busted visual assets",assets.css.includes("lg-2026-12-11-01")&&assets.glass.includes("lg-2026-12-11-01")&&assets.motion.includes("motion-2026-12-11-01")&&assets.icon.includes("lg-2026-12-11-01"),JSON.stringify(assets));
+ if(route.key==="home"&&viewport.name==="desktop"&&theme==="dark"){
+  const perf=await frameBudgetTest(page);
+  check("Home idle animation scheduler sleeps",perf.idleFrameRequests<=4,JSON.stringify(perf));
+  check("Home scroll/hover p95 frame budget",perf.frameSamples>=80&&perf.p95FrameMs<=50,JSON.stringify(perf));
+ }
  const box=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,header:document.querySelector("header.nav,header.topbar")?.getBoundingClientRect().height||0,brand:document.querySelector(".brand-mark")?.getBoundingClientRect().toJSON()||null,avatar:!!(document.querySelector(".brand-mark img")?.complete&&document.querySelector(".brand-mark img")?.naturalWidth>0),links:document.querySelectorAll("nav a").length}));
  check(route.key+" no horizontal overflow",box.scroll<=box.width+1,"viewport="+box.width+", scroll="+box.scroll);
  check(route.key+" logo remains bounded",!!box.brand&&box.brand.width>=32&&box.brand.width<=44&&box.brand.height>=32&&box.brand.height<=44,box.brand?Math.round(box.brand.width)+"x"+Math.round(box.brand.height):"missing");
@@ -85,6 +95,50 @@ async function openRoute(context,route,viewport,theme){
  await page.screenshot({path:path.join(OUT,shot),fullPage:true,animations:"disabled",timeout:60000});screenshots.push(shot);
  return {page,consoleErrors,pageErrors,badAssets,failed};
 }
+async function frameBudgetTest(page){
+ return page.evaluate(async()=>{
+  const previousRaf=window.requestAnimationFrame,nativeRaf=previousRaf.bind(window);
+  let appFrameRequests=0;
+  window.requestAnimationFrame=callback=>{appFrameRequests++;return nativeRaf(callback)};
+  const oldScrollBehavior=document.documentElement.style.scrollBehavior;
+  document.documentElement.style.scrollBehavior="auto";
+  await new Promise(resolve=>setTimeout(resolve,900));
+  const idleFrameRequests=appFrameRequests;
+  const maxScroll=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+  const targets=[...document.querySelectorAll(".project,.gallery-tile,.cap,.stack-card,.arch-card,.component,.build-step")].slice(0,4);
+  const intervals=[];
+  for(let pass=0;pass<3;pass++){
+   await new Promise(resolve=>{
+    let start=0,last=0;
+    const duration=800;
+    const frame=now=>{
+     if(!start)start=now;
+     if(last)intervals.push(now-last);
+     last=now;
+     const progress=Math.min(1,(now-start)/duration);
+     const y=maxScroll*(pass%2===0?progress:1-progress);
+     window.scrollTo(0,y);
+     if(targets.length){
+      const target=targets[Math.floor((now-start)/180)%targets.length];
+      const rect=target.getBoundingClientRect();
+      const x=rect.left+rect.width*(.25+.5*progress),py=rect.top+rect.height*.5;
+      target.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,cancelable:true,clientX:x,clientY:py,pointerType:"mouse",isPrimary:true}));
+     }
+     if(progress<1)nativeRaf(frame);else resolve();
+    };
+    nativeRaf(frame);
+   });
+  }
+  targets.forEach(target=>target.dispatchEvent(new PointerEvent("pointerleave",{bubbles:false,pointerType:"mouse"})));
+  window.scrollTo(0,0);
+  document.documentElement.style.scrollBehavior=oldScrollBehavior;
+  await new Promise(resolve=>setTimeout(resolve,350));
+  window.requestAnimationFrame=previousRaf;
+  const sorted=intervals.slice().sort((a,b)=>a-b);
+  const p95=sorted.length?sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*.95))]:Infinity;
+  return {idleFrameRequests,frameSamples:intervals.length,p95FrameMs:Number(p95.toFixed(2)),maxFrameMs:Number((sorted.at(-1)||0).toFixed(2)),framesOver50ms:intervals.filter(x=>x>50).length};
+ });
+}
 async function homeTests(page,viewport){
  const bug=await page.locator("#bugType").innerText();await page.locator("#bugButton").click();
  check("Bug Lab updates",await page.locator("#bugType").innerText().then(v=>v!==bug),"incident refreshed");
@@ -92,6 +146,8 @@ async function homeTests(page,viewport){
  check("Chief Debugging Officer responds",await page.locator("#catQuote").innerText().then(v=>v!==quote),"cat quote updated");
  await page.locator("#gameOptions button").first().click();
  check("Debugging Dojo diagnosis",!(await page.locator("#gameNext").isDisabled()),"next enabled");
+ const roundBefore=await page.locator("#gameRound").innerText();await page.locator("#gameNext").click();
+ check("Debugging Dojo advances",await page.locator("#gameRound").innerText().then(v=>v!==roundBefore),"next round rendered");
  await page.locator("#shellInput").fill("help");await page.locator("#shellForm").evaluate(f=>f.requestSubmit());
  check("Interactive Terminal help",await page.locator("#shellOutput").innerText().then(v=>v.toLowerCase().includes("available commands")),"help result shown");
  const before=await page.locator("html").getAttribute("data-theme");await page.locator("#themeToggle").click();await page.waitForTimeout(850);
@@ -105,6 +161,12 @@ async function homeTests(page,viewport){
  check("More popover spring settled",await page.locator("#navLinks .lg-nav-more-panel").evaluate(e=>Number.parseFloat(getComputedStyle(e).getPropertyValue("--lg-panel-scale"))>=.995),"spring scale="+await page.locator("#navLinks .lg-nav-more-panel").evaluate(e=>getComputedStyle(e).getPropertyValue("--lg-panel-scale")));
  check("More preserves secondary links",await page.locator("#navLinks [data-lg-secondary]").count()>=4,"secondary anchor count");
  if(await more.getAttribute("aria-expanded")==="true")await more.click();if(viewport.isMobile)await page.locator("#menuBtn").click();
+ await page.emulateMedia({reducedMotion:"reduce"});await page.waitForTimeout(350);
+ const reduced=await page.evaluate(()=>({enabled:window.KGLiquidGlass?.reducedMotion?.(),lenisActive:!!window.KGMotionRuntime?.lenis,scrollBehavior:getComputedStyle(document.documentElement).scrollBehavior}));
+ check("Reduced motion disables Lenis and smooth scrolling",reduced.enabled&&!reduced.lenisActive&&reduced.scrollBehavior!=="smooth",JSON.stringify(reduced));
+ const beforeReducedTheme=await page.locator("html").getAttribute("data-theme");await page.locator("#themeToggle").click();await page.waitForTimeout(180);
+ const afterReducedTheme=await page.locator("html").getAttribute("data-theme");
+ check("Theme toggle remains functional with reduced motion",beforeReducedTheme!==afterReducedTheme&&!await page.locator("html").evaluate(e=>e.classList.contains("kg-view-transition")),"theme changed without view-transition animation");
 }
 async function szhTests(page){
  const second=page.locator("#archGrid .arch-card").nth(1);await second.click();
