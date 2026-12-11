@@ -294,7 +294,7 @@ for (const viewport of viewportSets) {
         const footerLink = document.querySelector(".blog-footer a");
         const panel = document.querySelector("#signInPanel, #memberPanel");
         return {
-          tracks: grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length : 0,
+          tracks: grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length : 0,
           panelWidth: panel ? Math.round(panel.getBoundingClientRect().width) : 0,
           footerLinkWhiteSpace: footerLink ? getComputedStyle(footerLink).whiteSpace : null,
           footerDisplay: document.querySelector(".blog-footer .wrap") ?
