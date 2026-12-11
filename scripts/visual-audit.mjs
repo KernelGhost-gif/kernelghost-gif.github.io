@@ -16,6 +16,7 @@ const routes = [
 const viewportSets = [
   { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true },
   { name: "desktop", width: 1440, height: 1000, isMobile: false, hasTouch: false },
+  { name: "wide", width: 1920, height: 1080, isMobile: false, hasTouch: false },
 ];
 const report = {
   generatedAt: new Date().toISOString(),

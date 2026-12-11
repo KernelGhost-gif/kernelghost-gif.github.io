@@ -19,7 +19,7 @@ const routes=[
 {key:"account",path:"/account.html",title:"Account",ids:["githubSignIn","googleSignIn","authStatus","accountNav"]},
 {key:"author",path:"/write.html",title:"Author Studio",ids:["title","excerpt","category","tags","body","preview","copyBody","openPublisher"]}
 ];
-const viewports=[{name:"mobile",width:390,height:844,isMobile:true,hasTouch:true},{name:"desktop",width:1440,height:900,isMobile:false,hasTouch:false}];
+const viewports=[{name:"mobile",width:390,height:844,isMobile:true,hasTouch:true},{name:"desktop",width:1440,height:900,isMobile:false,hasTouch:false},{name:"wide",width:1920,height:1080,isMobile:false,hasTouch:false}];
 const themes=["light","dark"],browser=await chromium.launch({headless:true});
 async function openRoute(context,route,viewport,theme){
  const page=await context.newPage(),consoleErrors=[],pageErrors=[],badAssets=[],failed=[];
@@ -67,6 +67,9 @@ async function openRoute(context,route,viewport,theme){
   check(route.key+" hero labels do not overlap",Boolean(art&&!art.photoCaption&&!art.photoChip&&!art.captionChip),JSON.stringify(art));
  }
  if(route.key==="szh"){
+  const atmosphere=await page.evaluate(()=>getComputedStyle(document.body,"::before").backgroundImage);
+  check("SZH ambient backdrop has layered gradients",atmosphere.includes("radial-gradient")&&atmosphere.includes("linear-gradient"),atmosphere.slice(0,260));
+
   const toolbar=await page.evaluate(()=>{
    const header=document.querySelector("header.topbar"),inner=document.querySelector(".topbar-inner"),nav=document.querySelector(".top-links");
    const box=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)}};
