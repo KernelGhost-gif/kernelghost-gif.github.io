@@ -75,6 +75,7 @@ async function checkLayout(page, label, mobile) {
       headerHeight: header?.getBoundingClientRect().height || 0,
       brandWidth: mark?.getBoundingClientRect().width || 0,
       brandHeight: mark?.getBoundingClientRect().height || 0,
+      brandSubtitleDisplay: document.querySelector(".brand small") ? getComputedStyle(document.querySelector(".brand small")).display : null,
       brandImageReady: img ? img.complete && img.naturalWidth > 0 : false,
       ctaExists: Boolean(cta),
       ctaInMorePanel: Boolean(cta?.closest(".lg-nav-more-panel")),
@@ -95,6 +96,10 @@ async function checkLayout(page, label, mobile) {
   record(label + " fixed-size profile mark", layout.brandWidth >= 36 && layout.brandWidth <= 44 &&
     layout.brandHeight >= 36 && layout.brandHeight <= 44,
     "brand=" + layout.brandWidth + "x" + layout.brandHeight);
+  if (!mobile && layout.brandSubtitleDisplay !== null) {
+    record(label + " brand subtitle stacks below name", layout.brandSubtitleDisplay === "block",
+      "subtitle display=" + layout.brandSubtitleDisplay);
+  }
   record(label + " profile image loaded", layout.brandImageReady, "Natural image dimensions checked");
   if (label.startsWith("blog")) {
     record(label + " blog hero contrast styles", layout.blogHeadingColor === "rgb(32, 51, 78)" && layout.blogIntroColor === "rgb(82, 104, 131)",
@@ -145,6 +150,46 @@ for (const viewport of viewportSets) {
     const actualTitle = await page.title();
     record(route.key + " expected title", route.title.test(actualTitle), actualTitle);
     const layout = await checkLayout(page, route.key + " / " + viewport.name, viewport.isMobile);
+    if (route.key === "home") {
+      const heading = await page.evaluate(() => {
+        const el = document.querySelector(".hero h1 .line2");
+        if (!el) return null;
+        const style = getComputedStyle(el), rect = el.getBoundingClientRect();
+        return {
+          text: el.textContent.trim(),
+          display: style.display,
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+          backgroundImage: style.backgroundImage,
+          backgroundClip: style.backgroundClip,
+          webkitBackgroundClip: style.webkitBackgroundClip,
+          textFill: style.webkitTextFillColor,
+          filter: style.filter
+        };
+      });
+      record(route.key + " hero gradient headline paints as text",
+        Boolean(heading && heading.text === "the surface." && heading.width > 100 &&
+          heading.height > 30 && heading.display === "inline-block" &&
+          heading.backgroundImage.includes("gradient") &&
+          (heading.webkitBackgroundClip === "text" || heading.backgroundClip === "text") &&
+          heading.filter === "none"),
+        JSON.stringify(heading));
+      const art = await page.evaluate(() => {
+        const photo = document.querySelector(".hero-photo.profile-photo");
+        const caption = document.querySelector(".hero-caption");
+        const chip = document.querySelector(".orbit-chip");
+        if (!photo || !caption || !chip) return null;
+        const box = el => {
+          const r = el.getBoundingClientRect();
+          return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+        };
+        const p=box(photo),c=box(caption),o=box(chip);
+        const overlaps=(a,b)=>a.right>b.left+3&&b.right>a.left+3&&a.bottom>b.top+3&&b.bottom>a.top+3;
+        return {photoCaption:overlaps(p,c),photoChip:overlaps(p,o),captionChip:overlaps(c,o)};
+      });
+      record(route.key + " hero image labels do not overlap", Boolean(art &&
+        !art.photoCaption && !art.photoChip && !art.captionChip), JSON.stringify(art));
+    }
     await screenshotPage(page, route.key + "-full-" + viewport.name + ".png");
 
     if (viewport.isMobile) {
@@ -244,6 +289,22 @@ for (const viewport of viewportSets) {
     }
 
     if (route.key === "account") {
+      const geometry = await page.evaluate(() => {
+        const grid = document.querySelector(".account-grid");
+        const footerLink = document.querySelector(".blog-footer a");
+        const panel = document.querySelector("#signInPanel, #memberPanel");
+        return {
+          tracks: grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length : 0,
+          panelWidth: panel ? Math.round(panel.getBoundingClientRect().width) : 0,
+          footerLinkWhiteSpace: footerLink ? getComputedStyle(footerLink).whiteSpace : null,
+          footerDisplay: document.querySelector(".blog-footer .wrap") ?
+            getComputedStyle(document.querySelector(".blog-footer .wrap")).display : null
+        };
+      });
+      record("account content uses one balanced column", geometry.tracks === 1 && geometry.panelWidth > 0,
+        JSON.stringify(geometry));
+      record("account footer link never breaks its arrow", geometry.footerLinkWhiteSpace === "nowrap" &&
+        geometry.footerDisplay === "flex", JSON.stringify(geometry));
       const github = page.locator("#githubSignIn");
       const google = page.locator("#googleSignIn");
       record("account GitHub control exists", await github.count() === 1, "OAuth button rendered");
