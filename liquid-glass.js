@@ -132,54 +132,88 @@
     nav.addEventListener("mouseleave",()=>moveTo(current()));
   }
 
+  /* single-layer SZH navigation and compact shared menu */
   function enhanceNavigation(nav){
     if(nav.dataset.liquidNav==="true")return;
     const anchors=[...nav.querySelectorAll(":scope > a")];if(!anchors.length)return;
-    nav.dataset.liquidNav="true";const path=location.pathname.split("/").filter(Boolean).pop()||"index.html";
+    nav.dataset.liquidNav="true";
+    const path=location.pathname.split("/").filter(Boolean).pop()||"index.html";
+    const cta=nav.parentElement?.querySelector(":scope > .nav-cta, :scope > .top-cta");
+    const wideSzh=path==="szh.html"&&window.matchMedia("(min-width: 1120px)").matches;
     let primary=[];
     if(nav.classList.contains("top-links")){
-      primary=anchors.filter(a=>["#architecture","#boot","#console","#components","#desktop","#build"].includes(a.getAttribute("href")));
+      primary=wideSzh?anchors:anchors.filter(a=>["#architecture","#boot","#console","#components","#build"].includes(a.getAttribute("href")));
     }else if(path==="index.html"){
       primary=["#work","szh.html","#buglab","#arcade","#terminal","blog.html"].map(h=>anchors.find(a=>a.getAttribute("href")===h)).filter(Boolean);
     }else if(path==="blog.html"){
       primary=anchors.filter(a=>["index.html","szh.html","#journal"].includes(a.getAttribute("href")));
     }else if(path==="post.html"||path==="write.html"){
       primary=anchors.filter(a=>["blog.html","index.html","szh.html"].includes(a.getAttribute("href")));
-    }else primary=anchors.filter(a=>["index.html","blog.html","szh.html"].includes(a.getAttribute("href")));
+    }else{
+      primary=anchors.filter(a=>["index.html","blog.html","szh.html"].includes(a.getAttribute("href")));
+    }
     if(!primary.length)primary=anchors.slice(0,Math.min(4,anchors.length));
     const primarySet=new Set(primary),secondary=anchors.filter(a=>!primarySet.has(a));
-    const cta=nav.parentElement?.querySelector(":scope > .nav-cta, :scope > .top-cta");
     nav.replaceChildren();nav.classList.add("lg-navigation");
-    const indicator=document.createElement("span");indicator.className="lg-nav-indicator";indicator.setAttribute("aria-hidden","true");nav.append(indicator);
-    primary.forEach(anchor=>{anchor.classList.add("lg-nav-link");anchor.dataset.lgPrimary="true";nav.append(anchor)});
-    if(!secondary.length&&!cta){addOpticalSurface(nav,"elevated");setupNavIndicator(nav,indicator);return;}
+    primary.forEach(anchor=>{
+      anchor.classList.add("lg-nav-link");anchor.dataset.lgPrimary="true";nav.append(anchor);
+    });
+    const inlineCta=Boolean(wideSzh&&cta);
+    if(inlineCta){cta.classList.add("lg-nav-inline-cta");nav.append(cta);}
+
+    const activate=link=>{
+      primary.forEach(anchor=>{
+        const active=anchor===link;
+        anchor.classList.toggle("is-current",active);
+        if(active)anchor.setAttribute("aria-current","location");
+        else anchor.removeAttribute("aria-current");
+      });
+    };
+    const pageLink=anchors.find(a=>{
+      const href=a.getAttribute("href")||"";
+      return href===path||href==="/"+path||href===location.hash;
+    });
+    activate(pageLink&&primary.includes(pageLink)?pageLink:primary[0]);
+    const sectionLinks=primary.map(a=>({a,id:(a.getAttribute("href")||"").replace(/^#/,"")}))
+      .filter(x=>x.id&&document.getElementById(x.id));
+    if(sectionLinks.length){
+      const observer=new IntersectionObserver(entries=>{
+        const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+        const link=visible&&sectionLinks.find(s=>s.id===visible.target.id)?.a;
+        if(link)activate(link);
+      },{rootMargin:"-18% 0px -62% 0px",threshold:[0,.12,.28,.48]});
+      sectionLinks.forEach(s=>observer.observe(document.getElementById(s.id)));
+    }
+    // On a wide SZH toolbar all seven links and the source action fit in one row.
+    if(!secondary.length&&(inlineCta||!cta))return;
+
     const more=document.createElement("div");more.className="lg-nav-more";
-    const button=document.createElement("button");button.type="button";button.className="lg-nav-more-button";button.textContent="More";
-    button.setAttribute("aria-haspopup","true");button.setAttribute("aria-expanded","false");button.setAttribute("aria-label","More navigation links");
-    const panel=document.createElement("div");panel.className="lg-nav-more-panel";panel.hidden=true;panel.setAttribute("aria-label","More links");
+    const button=document.createElement("button");button.type="button";button.className="lg-nav-more-button";
+    button.textContent="More";button.setAttribute("aria-haspopup","true");
+    button.setAttribute("aria-expanded","false");button.setAttribute("aria-label","More navigation links");
+    const panel=document.createElement("div");panel.className="lg-nav-more-panel";
+    panel.hidden=true;panel.setAttribute("aria-label","More links");
     secondary.forEach(a=>{a.classList.add("lg-nav-more-link");a.dataset.lgSecondary="true";panel.append(a)});
-    if(cta){cta.classList.add("lg-nav-more-link","lg-nav-more-cta");panel.append(cta)}
+    if(cta){cta.classList.add("lg-nav-more-link","lg-nav-more-cta");panel.append(cta);}
     more.append(button,panel);nav.append(more);
     const isMobile=()=>matchMedia("(max-width:800px)").matches;
     let moreOpen=false;
     const renderMoreProgress=value=>{
       const p=clamp(value,0,1);
       panel.style.setProperty("--lg-panel-opacity",p.toFixed(3));
-      panel.style.setProperty("--lg-panel-y",((1-p)*-10).toFixed(2)+"px");
-      panel.style.setProperty("--lg-panel-scale",(.965+.035*p).toFixed(3));
+      panel.style.setProperty("--lg-panel-y",((1-p)*-8).toFixed(2)+"px");
+      panel.style.setProperty("--lg-panel-scale",(.98+.02*p).toFixed(3));
       if(!moreOpen&&p<=.001)panel.hidden=true;
     };
-    const moreSpring=new Spring(0,{stiffness:270,damping:25,mass:.72,onUpdate:renderMoreProgress});
+    const moreSpring=new Spring(0,{stiffness:290,damping:28,mass:.76,onUpdate:renderMoreProgress});
     renderMoreProgress(0);
     const setOpen=open=>{
-      moreOpen=open;
-      button.setAttribute("aria-expanded",String(open));
+      moreOpen=open;button.setAttribute("aria-expanded",String(open));
       panel.classList.toggle("is-drawer",isMobile()&&nav.classList.contains("open"));
-      more.classList.toggle("is-open",open);
-      if(open)panel.hidden=false;
+      more.classList.toggle("is-open",open);if(open)panel.hidden=false;
       if(reducedMotion.matches){
-        moreSpring.value=open?1:0;moreSpring.target=open?1:0;moreSpring.velocity=0;activeSprings.delete(moreSpring);
-        renderMoreProgress(open?1:0);
+        moreSpring.value=open?1:0;moreSpring.target=open?1:0;moreSpring.velocity=0;
+        activeSprings.delete(moreSpring);renderMoreProgress(open?1:0);
       }else moreSpring.set(open?1:0);
     };
     button.addEventListener("click",e=>{e.preventDefault();setOpen(button.getAttribute("aria-expanded")!=="true")});
@@ -190,34 +224,30 @@
     const renderDrawerProgress=value=>{
       const p=clamp(value,0,1);
       nav.style.setProperty("--lg-drawer-opacity",p.toFixed(3));
-      nav.style.setProperty("--lg-drawer-y",((1-p)*-13).toFixed(2)+"px");
-      nav.style.setProperty("--lg-drawer-scale",(.98+.02*p).toFixed(3));
+      nav.style.setProperty("--lg-drawer-y",((1-p)*-10).toFixed(2)+"px");
+      nav.style.setProperty("--lg-drawer-scale",(.985+.015*p).toFixed(3));
       if(!drawerOpen&&p<=.001)nav.classList.remove("open");
     };
-    const drawerSpring=new Spring(drawerOpen?1:0,{stiffness:255,damping:24,mass:.78,onUpdate:renderDrawerProgress});
+    const drawerSpring=new Spring(drawerOpen?1:0,{stiffness:270,damping:27,mass:.8,onUpdate:renderDrawerProgress});
     renderDrawerProgress(drawerOpen?1:0);
     const animateDrawer=open=>{
-      drawerOpen=open;
-      if(open)nav.classList.add("open");
-      else nav.classList.add("open");
+      drawerOpen=open;nav.classList.add("open");
       if(reducedMotion.matches){
-        drawerSpring.value=open?1:0;drawerSpring.target=open?1:0;drawerSpring.velocity=0;activeSprings.delete(drawerSpring);
-        renderDrawerProgress(open?1:0);
+        drawerSpring.value=open?1:0;drawerSpring.target=open?1:0;drawerSpring.velocity=0;
+        activeSprings.delete(drawerSpring);renderDrawerProgress(open?1:0);
         if(!open)nav.classList.remove("open");
       }else drawerSpring.set(open?1:0);
     };
     if(menu)menu.addEventListener("click",()=>{
-      const opened=nav.classList.contains("open");
-      animateDrawer(opened);
+      const opened=nav.classList.contains("open");animateDrawer(opened);
       more.classList.toggle("mobile-drawer-more",opened);
       if(opened)setOpen(secondary.length>0);else setOpen(false);
     });
     document.addEventListener("pointerdown",e=>{if(!more.contains(e.target))setOpen(false)});
     nav.addEventListener("keydown",e=>{if(e.key==="Escape"){setOpen(false);button.focus()}});
-    addOpticalSurface(button,"clear");addOpticalSurface(panel,"elevated");
-    nav.querySelectorAll("[data-lg-primary]").forEach(a=>addOpticalSurface(a,"clear"));
-    addOpticalSurface(nav,"elevated");setupNavIndicator(nav,indicator);
   }
+
+
   function installNavigation(){
     document.querySelectorAll("nav.nav-links,nav.top-links").forEach(enhanceNavigation);
     const headers=document.querySelectorAll("header.nav,header.topbar");
