@@ -65,31 +65,28 @@ async function openRoute(context,route,viewport,theme){
   const doc=document.documentElement,oldBehavior=doc.style.scrollBehavior;
   doc.style.setProperty("scroll-behavior","auto","important");
   const step=Math.max(320,Math.floor(innerHeight*.65));
-  let y=0,visited=0,maxScrollObserved=0,maxHeight=0;
-  while(y<Math.max(scroller.scrollHeight,document.body.scrollHeight)){
-    scroller.scrollTop=y;document.body.scrollTop=y;
+  let y=0,visited=0,maxScrollObserved=0;
+  // Use the actual root scrolling element. body.scrollHeight may include the
+  // fixed pseudo-element paint area and exceed the scrollable range by pixels.
+  const maxRootScroll=()=>Math.max(0,scroller.scrollHeight-innerHeight);
+  while(y<maxRootScroll()){
+    scroller.scrollTop=y;
     window.scrollTo({top:y,left:0,behavior:"instant"});
     await new Promise(resolve=>setTimeout(resolve,70));
-    maxScrollObserved=Math.max(maxScrollObserved,window.scrollY,scroller.scrollTop,document.documentElement.scrollTop);
-    maxHeight=Math.max(maxHeight,scroller.scrollHeight,document.body.scrollHeight);
+    maxScrollObserved=Math.max(maxScrollObserved,window.scrollY,scroller.scrollTop);
     y+=step;visited++;
   }
-  let maxExpected=Math.max(0,maxHeight-innerHeight);
-  // The last fixed-size step can stop short of the real bottom. Explicitly
-  // settle at the measured maximum so the 3px assertion tests the document,
-  // not the sampling increment.
-  for(let settle=0;settle<3;settle++){
-    maxHeight=Math.max(maxHeight,scroller.scrollHeight,document.body.scrollHeight);
-    maxExpected=Math.max(0,maxHeight-innerHeight);
+  let maxExpected=maxRootScroll();
+  // Settle exactly at the root scroll maximum and re-read it after layout.
+  for(let settle=0;settle<5;settle++){
+    maxExpected=maxRootScroll();
     scroller.scrollTop=maxExpected;
-    document.body.scrollTop=maxExpected;
-    doc.scrollTop=maxExpected;
     window.scrollTo({top:maxExpected,left:0,behavior:"instant"});
-    await new Promise(resolve=>setTimeout(resolve,90));
+    await new Promise(resolve=>setTimeout(resolve,70));
+    maxScrollObserved=Math.max(maxScrollObserved,window.scrollY,scroller.scrollTop);
   }
-  maxScrollObserved=Math.max(maxScrollObserved,window.scrollY,scroller.scrollTop,document.documentElement.scrollTop);
-  maxHeight=Math.max(maxHeight,scroller.scrollHeight,document.body.scrollHeight);
-  maxExpected=Math.max(0,maxHeight-innerHeight);
+  maxExpected=maxRootScroll();
+  maxScrollObserved=Math.max(maxScrollObserved,window.scrollY,scroller.scrollTop);
   const reachedBottom=maxScrollObserved>=maxExpected-3;
   scroller.scrollTop=0;document.body.scrollTop=0;window.scrollTo({top:0,left:0,behavior:"instant"});
   doc.style.scrollBehavior=oldBehavior;
@@ -116,43 +113,55 @@ async function frameBudgetTest(page){
   const previousRaf=window.requestAnimationFrame,nativeRaf=previousRaf.bind(window);
   let appFrameRequests=0;
   window.requestAnimationFrame=callback=>{appFrameRequests++;return nativeRaf(callback)};
-  const oldScrollBehavior=document.documentElement.style.scrollBehavior;
-  document.documentElement.style.scrollBehavior="auto";
-  await new Promise(resolve=>setTimeout(resolve,900));
+  const doc=document.documentElement,scroller=document.scrollingElement||doc;
+  const oldScrollBehavior=doc.style.scrollBehavior;
+  doc.style.setProperty("scroll-behavior","auto","important");
+  await new Promise(resolve=>setTimeout(resolve,650));
   const idleFrameRequests=appFrameRequests;
-  const maxScroll=Math.max(0,document.documentElement.scrollHeight-innerHeight);
-  const targets=[...document.querySelectorAll(".project,.gallery-tile,.cap,.stack-card,.arch-card,.component,.build-step")].slice(0,4);
   const intervals=[];
-  for(let pass=0;pass<3;pass++){
-   await new Promise(resolve=>{
-    let start=0,last=0;
-    const duration=800;
-    const frame=now=>{
-     if(!start)start=now;
-     if(last)intervals.push(now-last);
-     last=now;
-     const progress=Math.min(1,(now-start)/duration);
-     const y=maxScroll*(pass%2===0?progress:1-progress);
-     window.scrollTo(0,y);
-     if(targets.length){
-      const target=targets[Math.floor((now-start)/180)%targets.length];
-      const rect=target.getBoundingClientRect();
-      const x=rect.left+rect.width*(.25+.5*progress),py=rect.top+rect.height*.5;
-      target.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,cancelable:true,clientX:x,clientY:py,pointerType:"mouse",isPrimary:true}));
-     }
-     if(progress<1)nativeRaf(frame);else resolve();
-    };
-    nativeRaf(frame);
-   });
+  let sampling=true,last=0;
+  const sample=now=>{
+    if(!sampling)return;
+    if(last)intervals.push(now-last);
+    last=now;
+    nativeRaf(sample);
+  };
+  nativeRaf(sample);
+  const maxScroll=Math.max(0,scroller.scrollHeight-innerHeight);
+  // Scroll phase: update at a fixed input cadence while measuring actual
+  // display-frame intervals independently.
+  const scrollStart=performance.now();
+  while(performance.now()-scrollStart<1800){
+    const progress=Math.min(1,(performance.now()-scrollStart)/1800);
+    window.scrollTo(0,maxScroll*(progress<.5?progress*2:2-progress*2));
+    await new Promise(resolve=>setTimeout(resolve,35));
+  }
+  // Hover phase: move over real glass cards without changing scroll position.
+  const targets=[...document.querySelectorAll(".project,.gallery-tile,.cap,.stack-card,.arch-card,.component,.build-step")].slice(0,4);
+  const hoverStart=performance.now();
+  let hoverIndex=0;
+  while(performance.now()-hoverStart<1800&&targets.length){
+    const target=targets[hoverIndex++%targets.length],rect=target.getBoundingClientRect();
+    target.dispatchEvent(new PointerEvent("pointermove",{
+      bubbles:true,cancelable:true,clientX:rect.left+rect.width*.55,
+      clientY:rect.top+rect.height*.48,pointerType:"mouse",isPrimary:true
+    }));
+    await new Promise(resolve=>setTimeout(resolve,35));
   }
   targets.forEach(target=>target.dispatchEvent(new PointerEvent("pointerleave",{bubbles:false,pointerType:"mouse"})));
   window.scrollTo(0,0);
-  document.documentElement.style.scrollBehavior=oldScrollBehavior;
-  await new Promise(resolve=>setTimeout(resolve,350));
+  doc.style.scrollBehavior=oldScrollBehavior;
+  await new Promise(resolve=>setTimeout(resolve,250));
+  sampling=false;
   window.requestAnimationFrame=previousRaf;
   const sorted=intervals.slice().sort((a,b)=>a-b);
   const p95=sorted.length?sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*.95))]:Infinity;
-  return {idleFrameRequests,frameSamples:intervals.length,p95FrameMs:Number(p95.toFixed(2)),maxFrameMs:Number((sorted.at(-1)||0).toFixed(2)),framesOver50ms:intervals.filter(x=>x>50).length};
+  return {
+    idleFrameRequests,frameSamples:intervals.length,
+    p95FrameMs:Number(p95.toFixed(2)),
+    maxFrameMs:Number((sorted.at(-1)||0).toFixed(2)),
+    framesOver50ms:intervals.filter(x=>x>50).length
+  };
  });
 }
 async function homeTests(page,viewport){

@@ -595,3 +595,37 @@ html[data-theme="dark"] .truth-intro p{color:#d1dcc8!important}
 .cta-box{
   background:linear-gradient(135deg,#4f6f9f,#685b85 58%,#805565)!important;
 }
+
+
+/* Performance pass: keep the optical treatment, but reserve live blur/refraction
+   for the navigation capsule instead of repainting dozens of content cards. */
+body:after{
+  opacity:.022!important;
+  background-image:radial-gradient(rgba(80,103,137,.24) .55px,transparent .65px)!important;
+  background-size:7px 7px!important;
+}
+html[data-theme="dark"] body:after{
+  opacity:.035!important;
+  background-image:radial-gradient(rgba(174,195,223,.19) .55px,transparent .65px)!important;
+}
+.lg-optics-wash{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+header.nav>.lg-optics>.lg-optics-wash,
+header.topbar>.lg-optics>.lg-optics-wash,
+header.nav .lg-nav-more-panel>.lg-optics>.lg-optics-wash{
+  -webkit-backdrop-filter:blur(22px) saturate(175%) contrast(106%)!important;
+  backdrop-filter:blur(22px) saturate(175%) contrast(106%)!important;
+  filter:url(#kg-liquid-refraction)!important;
+}
+.lg-optics:after{display:none!important}
+.hero-caption,.project-image-label,.project-go,.cat-stamp,.nav-cta,.top-cta,
+.theme-toggle,.orbit-chip,.image-sticker,.art-sticker,.marquee-item,
+.system-art-card.lg-surface--regular>.lg-optics>.lg-optics-wash{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+.lg-living-art{animation:none!important;filter:saturate(1.05)!important}
