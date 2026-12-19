@@ -18,14 +18,9 @@ window.KG_SUPABASE_CONFIG = {
 
 The publishable key is designed for browser use when Row Level Security (RLS) is enabled. It is not a service-role key. Never commit a `service_role` key, a secret API key, or an OAuth client secret.
 
-## 2. Run the database migration
+## 2. Optional database tables
 
-Open the Supabase SQL Editor and run `supabase/migrations/20261206130000_accounts.sql`. It creates:
-
-- `profiles`: member display name and provider avatar.
-- `member_drafts`: private notes belonging to one authenticated user.
-
-Both tables have RLS enabled. Members can only access rows tied to their own `auth.uid()`. A database trigger creates a profile for each new auth user.
+OAuth authentication itself does not require a database migration. The repository includes `supabase/migrations/20261206130000_accounts.sql` for a future Supabase-backed member profile and private-draft feature. The current `account.html` page does not read or write those tables, so applying this migration is optional for GitHub/Google login. If you later connect that database-backed feature, run the SQL in the Supabase SQL Editor and retain the included RLS policies.
 
 ## 3. Configure GitHub sign-in
 
@@ -61,10 +56,10 @@ For local testing, add the exact local callback page too, for example `http://lo
 1. Open `https://kernelghost-gif.github.io/account.html`.
 2. Choose **Sign in with GitHub**, complete consent, and confirm that the page reports a connected website account.
 3. Use **Sign out of website**, then repeat with Google.
-4. Save a private note, sign out, and sign in with a different provider/account. The second account must not see the first account's notes.
-5. Confirm the profile and notes tables have RLS enabled in Supabase.
+4. Reload the page after sign-in and confirm that the session is restored.
+5. Confirm that sign-out clears the website OAuth session.
 
-The page restores the PKCE session after the provider redirects back to `account.html`. A successful social sign-in authenticates the website account; it does **not** unlock the separate encrypted local vault. The vault still needs its own local username and passphrase.
+The page restores the PKCE session after the provider redirects back to `account.html`. Social sign-in authenticates the website account; it does **not** unlock, sync, or encrypt the separate local vault.
 
 ## Troubleshooting
 
@@ -79,6 +74,10 @@ The page restores the PKCE session after the provider redirects back to `account
 
 The application does not store provider passwords. Supabase Auth manages OAuth sessions. The public profile metadata returned by an OAuth provider is display information, not proof of site-owner privileges. Any owner-only publishing operation must enforce authorization on a trusted server or GitHub Actions workflow, never by trusting browser metadata.
 
+## Local encrypted vault
+
+The existing encrypted vault on `account.html` is a separate browser-local feature. It uses its own local username and passphrase and stores encrypted vault data in the browser; Supabase OAuth sign-in does not provision or authorize a vault. Clearing browser storage can remove local vault data, so keep encrypted backups.
+
 ## Scope
 
-This account system supports GitHub/Google sign-in, member profiles, and private notes. It does not grant visitors permission to publish public blog posts. Public posts remain owner-published through the separate GitHub Actions workflow.
+This account page supports GitHub/Google website sign-in and a separate browser-local encrypted vault. The optional SQL migration is for a future Supabase-backed profile/draft feature. Social login does not grant visitors permission to publish public blog posts. Public posts remain owner-published through the separate GitHub Actions workflow.
