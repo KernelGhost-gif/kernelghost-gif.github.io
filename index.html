@@ -272,7 +272,7 @@ try {
 }
 </script>
 
-<link rel="stylesheet" href="glass.css?v=lg-2026-12-11-05">
+<link rel="stylesheet" href="glass.css?v=lg-2026-12-19-01">
 <script src="liquid-glass.js?v=lg-2026-12-11-03" defer></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=lg-2026-12-11-02">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -281,7 +281,7 @@ try {
 </head>
 <body>
 <header class="nav"><div class="wrap nav-inner">
-<a class="brand" href="#top"><span class="brand-mark"><img class="brand-avatar" <img src="assets/qa-cat.webp" alt="KernelGhost-gif’s QA cat wearing sunglasses at a workstation" decoding="async">></div>
+<a class="brand" href="#top"><span class="brand-mark"><img class="brand-avatar" <img src="/assets/qa-cat.webp?v=20261219-01" alt="KernelGhost-gif’s QA cat wearing sunglasses at a workstation" width="640" height="640" loading="eager" decoding="async">></div>
     <div class="cat-copy"><div class="eyebrow">Meet the quality assurance team</div><h3>The Chief Debugging Officer.</h3><p>Specialities include sitting on the keyboard, inspecting the cursor, and sleeping through every incident review.</p><div class="cat-quote" id="catQuote">“Have you tried turning it off and taking a nap?”</div><button class="cat-button" id="catButton" type="button">Request expert advice <span>↗</span></button></div>
     <span class="cat-stamp">100% CAT-IFIED QA</span>
    </div>
@@ -300,7 +300,7 @@ try {
  <div class="wrap">
   <div class="section-head reveal"><div><div class="eyebrow pink">Interactive debugging assessment</div><h2>Can you out-debug<br><em>the bug?</em></h2></div><p>Three incidents. Four possible explanations each. No Stack Overflow tab allowed. (We can tell if you open one.)</p></div>
   <div class="arcade-board reveal">
-   <div class="arcade-side"><img class="arcade-side-image" src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1200&q=85" alt="Developer workstation displaying source code" loading="lazy" decoding="async"><span class="arcade-label">THE DEBUGGING DOJO / TRAINING SIMULATOR</span><div class="arcade-number" id="gameRound">01<span> / 03</span></div><h3 id="gameTitle">The CI betrayal</h3><p id="gameDesc">Everything passes on your laptop. The continuous integration runner disagrees, loudly.</p><div class="game-meter"><i id="gameMeter"></i></div><div class="game-score">CORRECT DIAGNOSES <b id="gameScore">0</b></div><div class="dojo-stamp">NO HINTS.<br>ONLY VIBES.</div></div>
+   <div class="arcade-side"><div class="arcade-side-content" style="position:relative;z-index:2;"><img class="arcade-side-image" src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1200&q=85" alt="Developer workstation displaying source code" loading="lazy" decoding="async"><span class="arcade-label">THE DEBUGGING DOJO / TRAINING SIMULATOR</span><div class="arcade-number" id="gameRound">01<span> / 03</span></div><h3 id="gameTitle">The CI betrayal</h3><p id="gameDesc">Everything passes on your laptop. The continuous integration runner disagrees, loudly.</p><div class="game-meter"><i id="gameMeter"></i></div><div class="game-score">CORRECT DIAGNOSES <b id="gameScore">0</b></div><div class="dojo-stamp">NO HINTS.<br>ONLY VIBES.</div></div></div>
    <div class="arcade-main"><div class="game-terminal-head"><span>incident.log</span><span id="gameStatus">AWAITING DIAGNOSIS</span></div><div class="game-log mono" id="gameLog"><span class="log-green">[INFO]</span> Build started<br><span class="log-green">[INFO]</span> Local environment: SUCCESS<br><span class="log-red">[FAIL]</span> CI environment: FAILURE<br><span class="log-muted">[?]</span> Root cause: not yet identified</div><h4>What would you investigate first?</h4><div class="game-options" id="gameOptions"><button type="button" data-choice="0">Delete the repository and start fresh</button><button type="button" data-choice="1">Check whether CI is using an older runtime</button><button type="button" data-choice="2">Blame the nearest available cable</button><button type="button" data-choice="3">Rename the branch to something intimidating</button></div><div class="game-feedback" id="gameFeedback" aria-live="polite">Choose a diagnosis to continue.</div><button type="button" class="game-next" id="gameNext" disabled>Next incident →</button></div>
   </div>
   <p class="arcade-footnote">This is a fictional training game. The bugs are imaginary. The emotional damage from debugging is, regrettably, realistic.</p>
