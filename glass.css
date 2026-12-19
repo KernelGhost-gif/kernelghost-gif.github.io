@@ -917,3 +917,29 @@ html[data-theme="dark"] .nav-links,html[data-theme="dark"] .top-links{
 }
 .nav-links a,.top-links a{font-size:clamp(9px,.7vw,10px)!important}
 .lg-nav-inline-cta{font-size:9px!important}
+
+
+/* Photo-led surfaces: use real image elements, not decorative CSS-only artwork. */
+.cat-photo img{
+ display:block;width:100%;height:100%;object-fit:cover;object-position:48% center;
+ filter:saturate(1.04) contrast(1.04);
+}
+.arcade-side{position:relative;isolation:isolate;overflow:hidden}
+.arcade-side-image{
+ position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;
+ opacity:.34;filter:saturate(1.15) contrast(1.05);pointer-events:none;z-index:0;
+}
+.arcade-side:after{
+ content:"";position:absolute;inset:0;width:auto;height:auto;right:auto;bottom:auto;
+ border:0;border-radius:0;box-shadow:none;
+ background:linear-gradient(90deg,rgba(7,15,27,.90),rgba(7,15,27,.58));
+ pointer-events:none;z-index:1;
+}
+.arcade-side>*:not(.arcade-side-image){position:relative;z-index:2}
+.gallery-tile img{
+ display:block;filter:saturate(1.12) brightness(1.08) contrast(1.03);
+}
+.gallery-tile:after{
+ background:linear-gradient(0deg,rgba(7,10,23,.48),transparent 66%);
+}
+.gallery-tile span{text-shadow:0 2px 12px rgba(0,0,0,.68)}
