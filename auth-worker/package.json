@@ -1,0 +1,11 @@
+{
+  "name": "kernelghost-oauth-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/index.js && node --check test/worker.test.js",
+    "test": "node --test",
+    "dev": "npx --yes wrangler@latest dev --config wrangler.toml",
+    "deploy": "npx --yes wrangler@latest deploy --config wrangler.toml"
+  }
+}
