@@ -68,7 +68,7 @@
       <div class="container" style="display:flex;flex-direction:column;align-items:center">
         <span class="crypto-badge"><span class="status-dot" aria-hidden="true"></span>PBKDF2-SHA256 (310k) · HKDF · AES-256-GCM</span>
         <h1>Encrypted <span class="gradient-text">Accounts.</span></h1>
-        <p>Zero-knowledge client-side vaults powered by the native Web Crypto API. Your profile and private dev notes are encrypted before touching storage — the passphrase never leaves memory.</p>
+        <p>Sign in to the website with GitHub or Google. Your separate private dev-notes vault is encrypted with the native Web Crypto API and stays in this browser — OAuth does not sync or unlock it.</p>
       </div>
     </section>
 
@@ -219,7 +219,7 @@
     </div>
   </footer>
 
-  <script src="supabase-config.js"></script>
+  <script src="auth-config.js"></script>
   <script src="crypto-vault.js"></script>
   <script src="liquid-engine.js"></script>
   <script>
@@ -227,7 +227,7 @@
       'use strict';
       const OWNER_LOGIN = 'KernelGhost-gif';
 
-      // Supabase OAuth: one persistent client handles sign-in, callback recovery and sign-out.
+      // Direct GitHub and Google OAuth through the Cloudflare Worker.
       const oauthMsg = document.getElementById('oauthMsg');
       const oauthSessionPanel = document.getElementById('oauthSessionPanel');
       const oauthSessionInfo = document.getElementById('oauthSessionInfo');
@@ -236,8 +236,20 @@
         document.getElementById('githubOAuthBtn'),
         document.getElementById('googleOAuthBtn')
       ];
-      const oauthConfig = window.KG_SUPABASE_CONFIG || {};
-      let supabaseClient = null;
+      const authConfig = window.KG_AUTH_CONFIG || {};
+      const authApiBase = String(authConfig.apiBase || '').trim().replace(/\/+$/, '');
+      const AUTH_TOKEN_KEY = 'kg-oauth-session';
+      const callbackParams = new URLSearchParams(window.location.hash.slice(1));
+      const callbackToken = callbackParams.get('kg_auth_token');
+      const callbackError = callbackParams.get('kg_auth_error');
+
+      if (callbackToken || callbackError) {
+        try {
+          if (callbackToken) sessionStorage.setItem(AUTH_TOKEN_KEY, callbackToken);
+          if (callbackError) sessionStorage.removeItem(AUTH_TOKEN_KEY);
+        } catch (_) {}
+        history.replaceState(null, document.title, window.location.pathname + window.location.search);
+      }
 
       function setOAuthStatus(message, state) {
         oauthMsg.textContent = message;
@@ -245,105 +257,102 @@
         oauthMsg.dataset.kind = state || 'info';
       }
 
-      function renderOAuthSession(session, eventName) {
-        const user = session && session.user;
+      function renderOAuthSession(user, eventName) {
         if (!user) {
           oauthSessionPanel.hidden = true;
           oauthSignOutBtn.hidden = true;
           if (eventName === 'SIGNED_OUT') {
-            setOAuthStatus('Signed out of the website account. Your local encrypted vault is unchanged.');
-          } else if (oauthMsg.dataset.kind !== 'error' && (!oauthConfig.url || !oauthConfig.publishableKey)) {
-            setOAuthStatus('Setup required: add the Supabase project URL and publishable key in supabase-config.js. See supabase/SETUP.md.', 'err');
+            setOAuthStatus('Signed out of this browser tab. Your local encrypted vault is unchanged.');
           } else if (oauthMsg.dataset.kind !== 'error') {
             setOAuthStatus('Not signed in. Choose GitHub or Google to connect a website account.');
           }
           return;
         }
 
-        const metadata = user.user_metadata || {};
-        const displayName = metadata.full_name || metadata.name || metadata.user_name ||
-          (user.email ? user.email.split('@')[0] : 'Member');
-        const provider = (user.app_metadata && user.app_metadata.provider) || 'OAuth';
         const detail = user.email ? ' · ' + user.email : '';
-        oauthSessionInfo.textContent = 'Connected account: ' + displayName + detail +
-          '. Provider: ' + provider + '. This authenticates your website account; unlock the separate local vault below when needed.';
+        const username = user.username ? ' (@' + user.username + ')' : '';
+        oauthSessionInfo.textContent = 'Connected account: ' + (user.name || 'Member') +
+          username + detail + '. Provider: ' + (user.provider || 'OAuth') +
+          '. Your separate local encrypted vault remains locked until you unlock it below.';
         oauthSessionPanel.hidden = false;
         oauthSignOutBtn.hidden = false;
         setOAuthStatus('Website account connected.', 'ok');
       }
 
-      async function getSupabaseClient() {
-        if (supabaseClient) return supabaseClient;
-        const projectUrl = String(oauthConfig.url || '').trim();
-        const publishableKey = String(oauthConfig.publishableKey || '').trim();
-        if (!projectUrl || !publishableKey || /YOUR_PROJECT|YOUR_SUPABASE/i.test(projectUrl + publishableKey)) {
-          throw new Error('Supabase is not configured. Add your project URL and publishable key to supabase-config.js.');
-        }
-        const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-        supabaseClient = createClient(projectUrl, publishableKey, {
-          auth: {
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: true,
-            flowType: 'pkce'
-          }
-        });
-        supabaseClient.auth.onAuthStateChange((event, session) => {
-          renderOAuthSession(session, event);
-        });
-        return supabaseClient;
+      function authErrorMessage(code) {
+        const messages = {
+          access_denied: 'Sign-in was cancelled.',
+          invalid_state: 'OAuth state validation failed. Start sign-in again.',
+          github_not_configured: 'GitHub OAuth credentials have not been added to the Cloudflare Worker.',
+          google_not_configured: 'Google OAuth credentials have not been added to the Cloudflare Worker.',
+          provider_error: 'The identity provider could not complete sign-in. Check the OAuth app callback URL and credentials.',
+          oauth_failed: 'Sign-in could not be completed. Try again.'
+        };
+        return messages[code] || 'Sign-in could not be completed. Try again.';
       }
 
-      async function startOAuth(provider) {
+      async function initializeOAuth() {
+        if (!authApiBase) {
+          oauthButtons.forEach(button => { button.disabled = true; });
+          setOAuthStatus('OAuth backend not configured yet. Deploy the Cloudflare Worker and set apiBase in auth-config.js. See auth/SETUP.md.', 'err');
+          return;
+        }
+
+        oauthButtons.forEach(button => { button.disabled = false; });
+        if (callbackError) {
+          setOAuthStatus(authErrorMessage(callbackError), 'err');
+          return;
+        }
+
+        let token = '';
+        try { token = sessionStorage.getItem(AUTH_TOKEN_KEY) || ''; } catch (_) {}
+        if (!token) {
+          renderOAuthSession(null);
+          return;
+        }
+
+        try {
+          const response = await fetch(authApiBase + '/api/me', {
+            method: 'GET',
+            headers: { Authorization: 'Bearer ' + token },
+            mode: 'cors',
+            credentials: 'omit',
+            cache: 'no-store'
+          });
+          if (response.status === 401) {
+            sessionStorage.removeItem(AUTH_TOKEN_KEY);
+            renderOAuthSession(null);
+            setOAuthStatus('Your website session expired. Sign in again.', 'err');
+            return;
+          }
+          if (!response.ok) throw new Error('The authentication service returned HTTP ' + response.status + '.');
+          const result = await response.json();
+          if (!result.authenticated || !result.user) throw new Error('The authentication service returned an invalid session.');
+          renderOAuthSession(result.user);
+        } catch (error) {
+          setOAuthStatus(error && error.message ? error.message : 'Unable to restore the website account session.', 'err');
+        }
+      }
+
+      function startOAuth(provider) {
+        if (!authApiBase) {
+          setOAuthStatus('OAuth backend not configured yet. See auth/SETUP.md.', 'err');
+          return;
+        }
         const providerName = provider === 'github' ? 'GitHub' : 'Google';
         oauthButtons.forEach(button => { button.disabled = true; });
-        setOAuthStatus('Connecting to ' + providerName + '…');
-        try {
-          const client = await getSupabaseClient();
-          const { error } = await client.auth.signInWithOAuth({
-            provider,
-            options: {
-              redirectTo: new URL('account.html', window.location.href).toString()
-            }
-          });
-          if (error) throw error;
-        } catch (error) {
-          setOAuthStatus(error && error.message ? error.message : 'Unable to start ' + providerName + ' sign-in.', 'err');
-          oauthButtons.forEach(button => { button.disabled = false; });
-        }
+        setOAuthStatus('Redirecting to ' + providerName + '…');
+        window.location.assign(authApiBase + '/auth/' + provider);
       }
 
       document.getElementById('githubOAuthBtn')?.addEventListener('click', () => startOAuth('github'));
       document.getElementById('googleOAuthBtn')?.addEventListener('click', () => startOAuth('google'));
-      oauthSignOutBtn?.addEventListener('click', async () => {
-        oauthSignOutBtn.disabled = true;
-        try {
-          const client = await getSupabaseClient();
-          const { error } = await client.auth.signOut({ scope: 'local' });
-          if (error) throw error;
-          renderOAuthSession(null, 'SIGNED_OUT');
-        } catch (error) {
-          setOAuthStatus(error && error.message ? error.message : 'Unable to sign out.', 'err');
-        } finally {
-          oauthSignOutBtn.disabled = false;
-        }
+      oauthSignOutBtn?.addEventListener('click', () => {
+        try { sessionStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
+        renderOAuthSession(null, 'SIGNED_OUT');
       });
 
-      // The Supabase client exchanges the PKCE callback and restores its persisted session.
-      (async function initializeOAuth() {
-        if (!oauthConfig.url || !oauthConfig.publishableKey) {
-          renderOAuthSession(null);
-          return;
-        }
-        try {
-          const client = await getSupabaseClient();
-          const { data, error } = await client.auth.getSession();
-          if (error) throw error;
-          renderOAuthSession(data.session);
-        } catch (error) {
-          setOAuthStatus(error && error.message ? error.message : 'Unable to restore the website account session.', 'err');
-        }
-      })();
+      initializeOAuth();
       let mode = 'signin';
       let session = null;
       let idleTimer = 0;
