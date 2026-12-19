@@ -44,7 +44,7 @@ jobs:
         run: python3 .github/scripts/test_publish_post.py
       - name: Validate and add post
         env:
-          GITHUB_ACTOR: ${{ github.actor }}
+          PUBLISH_ACTOR: ${{ github.actor }}
           POST_TITLE: ${{ inputs.title }}
           POST_EXCERPT: ${{ inputs.excerpt }}
           POST_CATEGORY: ${{ inputs.category }}
