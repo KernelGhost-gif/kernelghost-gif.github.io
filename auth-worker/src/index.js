@@ -132,7 +132,7 @@ async function startOAuth(request, env, provider) {
 
   const state = randomToken(32);
   const verifier = randomToken(32);
-  const challenge = base64UrlEncode(await crypto.subtle.digest("SHA-256", encoder.encode(verifier)));
+  const challenge = base64UrlEncode(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(verifier))));
   const now = Math.floor(Date.now() / 1000);
   const stateToken = await signToken({
     kind: "oauth_state",
