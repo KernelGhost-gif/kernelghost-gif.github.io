@@ -157,13 +157,13 @@
 
       <div class="inline-actions">
         <button type="button" class="btn btn-glass" id="saveDraftBtn">Save Draft Locally</button>
-        <button type="button" class="btn btn-glass" id="copyJsonBtn">Copy JSON</button>
+        
         <a href="https://github.com/KernelGhost-gif/kernelghost-gif.github.io/actions/workflows/publish-blog.yml" target="_blank" rel="noreferrer" class="btn btn-primary" id="publishOwnerBtn">
-          Publish Publicly (@KernelGhost-gif only) ↗
+          Submit for owner-only publishing ↗
         </a>
       </div>
       <p class="mono" style="font-size:10.5px;color:var(--muted);margin:10px 0 0">
-        Security: public publishing is enforced server-side by GitHub Actions verifying <code>github.actor == 'KernelGhost-gif'</code>. No publishing token is stored in the browser.
+        Public publishing is accepted only when GitHub confirms the actor is <code>KernelGhost-gif</code>. This is enforced in the workflow and again by the server-side publishing script. Drafts remain local until the owner submits them.
       </p>
       <p class="form-msg" id="composerMsg" aria-live="polite"></p>
     </div>
@@ -365,18 +365,6 @@
           postTitle.value = ''; postExcerpt.value = ''; postTags.value = ''; postContent.value = '';
           updatePreview();
           loadAllPosts();
-        } catch (err) {
-          composerMsg.className = 'form-msg err';
-          composerMsg.textContent = err.message;
-        }
-      });
-
-      document.getElementById('copyJsonBtn').addEventListener('click', async () => {
-        try {
-          const obj = buildPostObject();
-          await navigator.clipboard.writeText(JSON.stringify(obj, null, 2));
-          composerMsg.className = 'form-msg ok';
-          composerMsg.textContent = 'Copied post JSON to clipboard — paste into posts/index.json and push!';
         } catch (err) {
           composerMsg.className = 'form-msg err';
           composerMsg.textContent = err.message;
