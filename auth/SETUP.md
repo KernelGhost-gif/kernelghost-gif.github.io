@@ -4,48 +4,20 @@ The static site is hosted on GitHub Pages. OAuth is handled by the Cloudflare Wo
 
 This provides website identity (provider, name, username and email when available). It does not provide cloud profile storage or cross-device note sync. The encrypted vault on `account.html` remains a separate browser-local feature.
 
-## 1. Create OAuth provider applications
+## 1. Create a Cloudflare API token
 
-### GitHub
+In Cloudflare Dashboard → Manage Account → Account API Tokens, create a token using the **Edit Cloudflare Workers** template and scope it to the account that will host the Worker. Copy the account ID from the Cloudflare account overview.
 
-Create an OAuth App at [GitHub Developer Settings](https://github.com/settings/developers).
+The token is used by GitHub Actions to deploy the Worker and provision its encrypted secrets. See [Cloudflare's GitHub Actions guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/).
 
-- Application name: `KernelGhost Website`
-- Homepage URL: `https://kernelghost-gif.github.io/`
-- Authorization callback URL: `https://kernelghost-oauth.<your-workers-subdomain>.workers.dev/auth/github/callback`
+## 2. Add the first three GitHub Actions secrets
 
-The exact Worker hostname is shown in the GitHub Actions deployment summary after the first successful deploy. For the first deployment, the callback host follows the Worker name (`kernelghost-oauth`) and your account's `workers.dev` subdomain. Create the app with that callback.
-
-### Google
-
-In [Google Cloud Credentials](https://console.cloud.google.com/apis/credentials), create an OAuth Client ID with application type **Web application**.
-
-- Authorized redirect URI: `https://kernelghost-oauth.<your-workers-subdomain>.workers.dev/auth/google/callback`
-
-Use the same Worker hostname. Configure the Google OAuth consent screen and add your own Google account as a test user while the app is in Testing mode.
-
-The first Worker deployment must exist before you can confirm its exact callback hostname. You can create the OAuth apps now with the expected URL, then verify it against the Action's deployment summary.
-
-## 2. Create a Cloudflare API token
-
-In Cloudflare Dashboard → Manage Account → Account API Tokens, create a token using the **Edit Cloudflare Workers** template and scope it to the account containing the Worker. The token needs permission to deploy a Worker and manage its secrets. Copy the account ID from the Cloudflare account overview.
-
-Cloudflare documents Wrangler CI authentication with an API token and account ID, and the Wrangler Action supports provisioning Worker secrets during deployment:
-- [Cloudflare GitHub Actions deployment](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
-- [Cloudflare Wrangler Action](https://github.com/cloudflare/wrangler-action)
-
-## 3. Add GitHub Actions repository secrets
-
-Open [Repository Actions secrets](https://github.com/KernelGhost-gif/kernelghost-gif.github.io/settings/secrets/actions) and add these seven repository secrets:
+Open [Repository Actions secrets](https://github.com/KernelGhost-gif/kernelghost-gif.github.io/settings/secrets/actions) and add:
 
 | Secret name | Value |
 |---|---|
 | `CLOUDFLARE_API_TOKEN` | Cloudflare API token |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
-| `GITHUB_CLIENT_ID` | GitHub OAuth App Client ID |
-| `GITHUB_CLIENT_SECRET` | GitHub OAuth App Client Secret |
-| `GOOGLE_CLIENT_ID` | Google OAuth Client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
 | `SESSION_SECRET` | At least 32 random bytes, Base64URL encoded |
 
 Generate `SESSION_SECRET` locally with:
@@ -54,23 +26,67 @@ Generate `SESSION_SECRET` locally with:
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
-Do not commit or send these values in chat. GitHub Actions injects the provider credentials and signing key into the Wrangler Action, which stores them as encrypted Cloudflare Worker secrets. The Cloudflare API token and account ID are used only by the deployment workflow.
+Do not commit or send these values in chat.
 
-## 4. Deploy from GitHub Actions
+## 3. Run the first deployment
 
-Open [Actions](https://github.com/KernelGhost-gif/kernelghost-gif.github.io/actions/workflows/deploy-oauth-worker.yml), select **Deploy OAuth Worker**, and choose **Run workflow** on `main`.
+Open [Deploy OAuth Worker](https://github.com/KernelGhost-gif/kernelghost-gif.github.io/actions/workflows/deploy-oauth-worker.yml), select **Run workflow** on `main`.
 
 The workflow will:
-1. Check that all seven repository secrets are present.
-2. Deploy `auth-worker/` to Cloudflare.
-3. Store the five OAuth/session values as Cloudflare Worker secrets.
-4. Read the deployed Worker URL from Wrangler's deployment output.
-5. Update `auth-config.js` automatically.
-6. Trigger the GitHub Pages deployment so the live site uses the deployed Worker URL.
+1. Deploy `auth-worker/` to Cloudflare.
+2. Store the session signing key as an encrypted Cloudflare Worker secret.
+3. Read the deployed Worker URL from Wrangler.
+4. Update `auth-config.js` automatically.
+5. Trigger GitHub Pages deployment.
+
+The first run intentionally does not require provider credentials. Its summary shows the exact Worker URL. It will look like:
+
+```
+https://kernelghost-oauth.<your-workers-subdomain>.workers.dev
+```
+
+Keep that URL. It is also the base URL for the provider callback URLs below.
+
+## 4. Create the GitHub OAuth App
+
+Open [GitHub Developer Settings](https://github.com/settings/developers) and create an OAuth App.
+
+- Application name: `KernelGhost Website`
+- Homepage URL: `https://kernelghost-gif.github.io/`
+- Authorization callback URL: `https://kernelghost-oauth.<your-workers-subdomain>.workers.dev/auth/github/callback`
+
+Replace the example hostname with the exact Worker URL shown in the first Actions run.
+
+Copy the Client ID and generate a Client Secret.
+
+## 5. Create the Google OAuth client
+
+In [Google Cloud Credentials](https://console.cloud.google.com/apis/credentials), create an OAuth Client ID with application type **Web application**.
+
+- Authorized redirect URI: `https://kernelghost-oauth.<your-workers-subdomain>.workers.dev/auth/google/callback`
+
+Use the exact Worker hostname from the first Actions run. Configure the Google OAuth consent screen and add your own Google account as a test user while the app is in Testing mode.
+
+Copy the Google Client ID and Client Secret.
+
+## 6. Add the four provider secrets and rerun
+
+Return to [Repository Actions secrets](https://github.com/KernelGhost-gif/kernelghost-gif.github.io/settings/secrets/actions) and add:
+
+| Secret name | Value |
+|---|---|
+| `GITHUB_CLIENT_ID` | GitHub OAuth App Client ID |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth App Client Secret |
+| `GOOGLE_CLIENT_ID` | Google OAuth Client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
+
+Do not commit or send these values in chat.
+
+Run [Deploy OAuth Worker](https://github.com/KernelGhost-gif/kernelghost-gif.github.io/actions/workflows/deploy-oauth-worker.yml) again. The workflow detects that all four provider secrets are present, provisions them as encrypted Cloudflare Worker secrets, redeploys the Worker and triggers GitHub Pages deployment.
 
 Future changes to `auth-worker/` deploy automatically on pushes to `main`.
 
-## 5. Test sign-in
+## 7. Test sign-in
 
 After the Worker and Pages deployments succeed, open [the account page](https://kernelghost-gif.github.io/account.html), test GitHub sign-in, sign out, and then test Google sign-in.
 
