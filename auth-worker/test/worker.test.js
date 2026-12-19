@@ -51,3 +51,11 @@ test("preflight is limited to the approved site", async () => {
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), env.APP_ORIGIN);
 });
+
+test("OAuth start refuses a short session-signing secret", async () => {
+  const unsafeEnv = { ...env, SESSION_SECRET: "too-short" };
+  const response = await worker.fetch(new Request("https://worker.example/auth/github"), unsafeEnv);
+  assert.equal(response.status, 503);
+  const body = await response.json();
+  assert.equal(body.error, "session_secret_not_configured_or_too_short");
+});
