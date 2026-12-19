@@ -98,6 +98,10 @@
             Owner publishing restricted server-side to <strong>@KernelGhost-gif</strong>
           </p>
           <p class="form-msg" id="oauthMsg" aria-live="polite" style="text-align:center;margin-top:2px"></p>
+          <div id="oauthSessionPanel" hidden style="padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:flex;flex-direction:column;gap:10px">
+            <p class="mono" id="oauthSessionInfo" style="font-size:11px;line-height:1.6;margin:0;color:var(--muted)"></p>
+            <button type="button" class="btn btn-glass" id="oauthSignOutBtn" style="width:100%" hidden>Sign out of website</button>
+          </div>
         </div>
 
         <div style="display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted)">
@@ -223,48 +227,122 @@
       'use strict';
       const OWNER_LOGIN = 'KernelGhost-gif';
 
-      // Wire real GitHub & Google OAuth via Supabase when supabase-config.js is filled
+      // Supabase OAuth: one persistent client handles sign-in, callback recovery and sign-out.
       const oauthMsg = document.getElementById('oauthMsg');
-      async function startOAuth(provider) {
-        const cfg = window.KG_SUPABASE_CONFIG || {};
-        if (!cfg.url || !cfg.publishableKey) {
-          oauthMsg.className = 'form-msg err';
-          oauthMsg.innerHTML = `${provider === 'github' ? 'GitHub' : 'Google'} sign-in needs your Supabase URL &amp; publishable key in <code>supabase-config.js</code> (see <code>supabase/SETUP.md</code>).`;
+      const oauthSessionPanel = document.getElementById('oauthSessionPanel');
+      const oauthSessionInfo = document.getElementById('oauthSessionInfo');
+      const oauthSignOutBtn = document.getElementById('oauthSignOutBtn');
+      const oauthButtons = [
+        document.getElementById('githubOAuthBtn'),
+        document.getElementById('googleOAuthBtn')
+      ];
+      const oauthConfig = window.KG_SUPABASE_CONFIG || {};
+      let supabaseClient = null;
+
+      function setOAuthStatus(message, state) {
+        oauthMsg.textContent = message;
+        oauthMsg.className = 'form-msg' + (state ? ' ' + state : '');
+        oauthMsg.dataset.kind = state || 'info';
+      }
+
+      function renderOAuthSession(session, eventName) {
+        const user = session && session.user;
+        if (!user) {
+          oauthSessionPanel.hidden = true;
+          oauthSignOutBtn.hidden = true;
+          if (eventName === 'SIGNED_OUT') {
+            setOAuthStatus('Signed out of the website account. Your local encrypted vault is unchanged.');
+          } else if (oauthMsg.dataset.kind !== 'error' && (!oauthConfig.url || !oauthConfig.publishableKey)) {
+            setOAuthStatus('Setup required: add the Supabase project URL and publishable key in supabase-config.js. See supabase/SETUP.md.', 'err');
+          } else if (oauthMsg.dataset.kind !== 'error') {
+            setOAuthStatus('Not signed in. Choose GitHub or Google to connect a website account.');
+          }
           return;
         }
-        oauthMsg.className = 'form-msg';
-        oauthMsg.textContent = `Redirecting to ${provider === 'github' ? 'GitHub' : 'Google'}...`;
+
+        const metadata = user.user_metadata || {};
+        const displayName = metadata.full_name || metadata.name || metadata.user_name ||
+          (user.email ? user.email.split('@')[0] : 'Member');
+        const provider = (user.app_metadata && user.app_metadata.provider) || 'OAuth';
+        const detail = user.email ? ' · ' + user.email : '';
+        oauthSessionInfo.textContent = 'Connected account: ' + displayName + detail +
+          '. Provider: ' + provider + '. This authenticates your website account; unlock the separate local vault below when needed.';
+        oauthSessionPanel.hidden = false;
+        oauthSignOutBtn.hidden = false;
+        setOAuthStatus('Website account connected.', 'ok');
+      }
+
+      async function getSupabaseClient() {
+        if (supabaseClient) return supabaseClient;
+        const projectUrl = String(oauthConfig.url || '').trim();
+        const publishableKey = String(oauthConfig.publishableKey || '').trim();
+        if (!projectUrl || !publishableKey || /YOUR_PROJECT|YOUR_SUPABASE/i.test(projectUrl + publishableKey)) {
+          throw new Error('Supabase is not configured. Add your project URL and publishable key to supabase-config.js.');
+        }
+        const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+        supabaseClient = createClient(projectUrl, publishableKey, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            flowType: 'pkce'
+          }
+        });
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+          renderOAuthSession(session, event);
+        });
+        return supabaseClient;
+      }
+
+      async function startOAuth(provider) {
+        const providerName = provider === 'github' ? 'GitHub' : 'Google';
+        oauthButtons.forEach(button => { button.disabled = true; });
+        setOAuthStatus('Connecting to ' + providerName + '…');
         try {
-          const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-          const sb = createClient(cfg.url, cfg.publishableKey);
-          const { error } = await sb.auth.signInWithOAuth({
+          const client = await getSupabaseClient();
+          const { error } = await client.auth.signInWithOAuth({
             provider,
-            options: { redirectTo: window.location.origin + window.location.pathname }
+            options: {
+              redirectTo: new URL('account.html', window.location.href).toString()
+            }
           });
           if (error) throw error;
-        } catch (err) {
-          oauthMsg.className = 'form-msg err';
-          oauthMsg.textContent = err.message || `Unable to start ${provider} sign-in.`;
+        } catch (error) {
+          setOAuthStatus(error && error.message ? error.message : 'Unable to start ' + providerName + ' sign-in.', 'err');
+          oauthButtons.forEach(button => { button.disabled = false; });
         }
       }
+
       document.getElementById('githubOAuthBtn')?.addEventListener('click', () => startOAuth('github'));
       document.getElementById('googleOAuthBtn')?.addEventListener('click', () => startOAuth('google'));
-
-      // Detect returning OAuth session when Supabase is configured
-      (async () => {
-        const cfg = window.KG_SUPABASE_CONFIG || {};
-        if (!cfg.url || !cfg.publishableKey) return;
+      oauthSignOutBtn?.addEventListener('click', async () => {
+        oauthSignOutBtn.disabled = true;
         try {
-          const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-          const sb = createClient(cfg.url, cfg.publishableKey);
-          const { data } = await sb.auth.getUser();
-          const user = data?.user;
-          if (!user) return;
-          const handle = user.user_metadata?.user_name || user.email || user.id.slice(0, 8);
-          const isOwner = String(user.user_metadata?.user_name || '').toLowerCase() === OWNER_LOGIN.toLowerCase();
-          oauthMsg.className = 'form-msg ok';
-          oauthMsg.innerHTML = `Signed in as <strong>${handle}</strong>${isOwner ? ' · Owner publishing enabled' : ' · Read/draft access'}`;
-        } catch (_) {}
+          const client = await getSupabaseClient();
+          const { error } = await client.auth.signOut({ scope: 'local' });
+          if (error) throw error;
+          renderOAuthSession(null, 'SIGNED_OUT');
+        } catch (error) {
+          setOAuthStatus(error && error.message ? error.message : 'Unable to sign out.', 'err');
+        } finally {
+          oauthSignOutBtn.disabled = false;
+        }
+      });
+
+      // The Supabase client exchanges the PKCE callback and restores its persisted session.
+      (async function initializeOAuth() {
+        if (!oauthConfig.url || !oauthConfig.publishableKey) {
+          renderOAuthSession(null);
+          return;
+        }
+        try {
+          const client = await getSupabaseClient();
+          const { data, error } = await client.auth.getSession();
+          if (error) throw error;
+          renderOAuthSession(data.session);
+        } catch (error) {
+          setOAuthStatus(error && error.message ? error.message : 'Unable to restore the website account session.', 'err');
+        }
       })();
       let mode = 'signin';
       let session = null;
