@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "auth-worker/**"
-      - ".github/workflows/deploy-oauth-worker.yml"
   workflow_dispatch:
 
 permissions:
