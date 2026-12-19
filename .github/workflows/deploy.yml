@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+      - name: Verify owner-only publishing policy
+        run: python3 .github/scripts/test_publish_post.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
