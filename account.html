@@ -75,18 +75,29 @@
     <div class="container">
       <!-- Auth View -->
       <section class="auth-shell glass-spotlight" id="authView">
-        <!-- Real GitHub OAuth Sign-In (Supabase Auth when configured) -->
-        <div class="oauth-block" style="margin-bottom:20px">
+        <!-- Real GitHub & Google OAuth Sign-In (Supabase Auth when configured) -->
+        <div class="oauth-block" style="margin-bottom:20px;display:flex;flex-direction:column;gap:10px">
           <button type="button" class="btn btn-primary" id="githubOAuthBtn" style="width:100%">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
               <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/>
             </svg>
             Sign in with GitHub
           </button>
-          <p class="mono" style="font-size:10.5px;color:var(--muted);text-align:center;margin:10px 0 0">
+
+          <button type="button" class="btn btn-glass" id="googleOAuthBtn" style="width:100%">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.83z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.11A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.59H1.27a12 12 0 0 0 0 10.82l4.01-3.11z"/>
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.79l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.59l4.01 3.11C6.23 6.86 8.88 4.75 12 4.75z"/>
+            </svg>
+            Sign in with Google
+          </button>
+
+          <p class="mono" style="font-size:10.5px;color:var(--muted);text-align:center;margin:4px 0 0">
             Owner publishing restricted server-side to <strong>@KernelGhost-gif</strong>
           </p>
-          <p class="form-msg" id="oauthMsg" aria-live="polite" style="text-align:center"></p>
+          <p class="form-msg" id="oauthMsg" aria-live="polite" style="text-align:center;margin-top:2px"></p>
         </div>
 
         <div style="display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted)">
@@ -212,33 +223,49 @@
       'use strict';
       const OWNER_LOGIN = 'KernelGhost-gif';
 
-      // Wire real GitHub OAuth via Supabase when supabase-config.js is filled
-      const githubOAuthBtn = document.getElementById('githubOAuthBtn');
+      // Wire real GitHub & Google OAuth via Supabase when supabase-config.js is filled
       const oauthMsg = document.getElementById('oauthMsg');
-      if (githubOAuthBtn) {
-        githubOAuthBtn.addEventListener('click', async () => {
-          const cfg = window.KG_SUPABASE_CONFIG || {};
-          if (!cfg.url || !cfg.publishableKey) {
-            oauthMsg.className = 'form-msg err';
-            oauthMsg.innerHTML = 'GitHub OAuth needs your Supabase URL &amp; publishable key in <code>supabase-config.js</code> (see <code>supabase/SETUP.md</code>).';
-            return;
-          }
-          oauthMsg.className = 'form-msg';
-          oauthMsg.textContent = 'Redirecting to GitHub OAuth...';
-          try {
-            const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-            const sb = createClient(cfg.url, cfg.publishableKey);
-            const { error } = await sb.auth.signInWithOAuth({
-              provider: 'github',
-              options: { redirectTo: window.location.origin + window.location.pathname }
-            });
-            if (error) throw error;
-          } catch (err) {
-            oauthMsg.className = 'form-msg err';
-            oauthMsg.textContent = err.message || 'Unable to start GitHub sign-in.';
-          }
-        });
+      async function startOAuth(provider) {
+        const cfg = window.KG_SUPABASE_CONFIG || {};
+        if (!cfg.url || !cfg.publishableKey) {
+          oauthMsg.className = 'form-msg err';
+          oauthMsg.innerHTML = `${provider === 'github' ? 'GitHub' : 'Google'} sign-in needs your Supabase URL &amp; publishable key in <code>supabase-config.js</code> (see <code>supabase/SETUP.md</code>).`;
+          return;
+        }
+        oauthMsg.className = 'form-msg';
+        oauthMsg.textContent = `Redirecting to ${provider === 'github' ? 'GitHub' : 'Google'}...`;
+        try {
+          const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+          const sb = createClient(cfg.url, cfg.publishableKey);
+          const { error } = await sb.auth.signInWithOAuth({
+            provider,
+            options: { redirectTo: window.location.origin + window.location.pathname }
+          });
+          if (error) throw error;
+        } catch (err) {
+          oauthMsg.className = 'form-msg err';
+          oauthMsg.textContent = err.message || `Unable to start ${provider} sign-in.`;
+        }
       }
+      document.getElementById('githubOAuthBtn')?.addEventListener('click', () => startOAuth('github'));
+      document.getElementById('googleOAuthBtn')?.addEventListener('click', () => startOAuth('google'));
+
+      // Detect returning OAuth session when Supabase is configured
+      (async () => {
+        const cfg = window.KG_SUPABASE_CONFIG || {};
+        if (!cfg.url || !cfg.publishableKey) return;
+        try {
+          const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+          const sb = createClient(cfg.url, cfg.publishableKey);
+          const { data } = await sb.auth.getUser();
+          const user = data?.user;
+          if (!user) return;
+          const handle = user.user_metadata?.user_name || user.email || user.id.slice(0, 8);
+          const isOwner = String(user.user_metadata?.user_name || '').toLowerCase() === OWNER_LOGIN.toLowerCase();
+          oauthMsg.className = 'form-msg ok';
+          oauthMsg.innerHTML = `Signed in as <strong>${handle}</strong>${isOwner ? ' · Owner publishing enabled' : ' · Read/draft access'}`;
+        } catch (_) {}
+      })();
       let mode = 'signin';
       let session = null;
       let idleTimer = 0;
