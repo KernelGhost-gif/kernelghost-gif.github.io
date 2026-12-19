@@ -11,7 +11,7 @@ def fail(message):
     print("::error::" + message)
     raise SystemExit(1)
 
-if os.environ.get("GITHUB_ACTOR") != AUTHOR:
+if os.environ.get("PUBLISH_ACTOR") != AUTHOR:
     fail("Only KernelGhost-gif can publish through this workflow.")
 
 title = os.environ.get("POST_TITLE", "").strip()
