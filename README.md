@@ -34,6 +34,6 @@ The Pages deployment workflow has been run successfully. Keep **Settings → Pag
 
 ## Account system setup
 
-The `account.html` page supports direct GitHub and Google OAuth through a small Cloudflare Worker in `auth-worker/`. The Worker uses Authorization Code + PKCE, validates the OAuth state, exchanges provider codes server-side, and signs a short-lived website session. Provider client secrets stay in Cloudflare Worker secrets and are never shipped to GitHub Pages. Follow [auth/SETUP.md](auth/SETUP.md) to deploy and configure it.
+The `account.html` page supports direct GitHub and Google OAuth through a Cloudflare Worker in `auth-worker/`. The GitHub Actions workflow deploys the Worker, provisions its encrypted secrets, updates `auth-config.js` from the deployment URL, and triggers the Pages deployment. Add the seven required repository secrets and run [Deploy OAuth Worker](https://github.com/KernelGhost-gif/kernelghost-gif.github.io/actions/workflows/deploy-oauth-worker.yml). Full instructions are in [auth/SETUP.md](auth/SETUP.md).
 
 OAuth identifies the signed-in website account; it does not provide server-side profile storage or cross-device sync. The separate private-notes vault remains browser-local and encrypted with the Web Crypto API. Social sign-in does not unlock that vault or grant owner publishing permissions. Public blog publishing remains restricted by the GitHub Actions workflow.
