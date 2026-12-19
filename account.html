@@ -1,105 +1,433 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#edf2f8">
-<meta name="description" content="Sign in to your KernelGhost-gif account with GitHub or Google."><title>Account — KernelGhost-gif</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>try{const t=localStorage.getItem('kg-theme');const d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=t||(d?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
-<style>
-.account-shell{width:min(920px,calc(100% - 28px));margin:28px auto 90px}
-.account-hero{position:relative;overflow:hidden;padding:clamp(27px,5vw,56px);border-radius:34px;background:linear-gradient(135deg,#ffffffb8,#ffffff5c);border:1px solid #ffffffdf;box-shadow:var(--kg-shadow)}
-.account-hero:after{content:"";position:absolute;width:430px;height:430px;right:-145px;top:-230px;border-radius:50%;background:radial-gradient(circle,#a9bce66b,#d5b8d333 53%,transparent 70%);pointer-events:none}
-.account-eyebrow{font:9px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:#778db5}
-.account-hero h1{position:relative;z-index:1;margin:18px 0 10px;font-size:clamp(38px,6vw,65px);line-height:1;letter-spacing:-.08em;color:#203650}
-.account-hero>p{position:relative;z-index:1;max-width:680px;color:#62758e;font-size:13px;line-height:1.9;margin:0}
-.account-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,760px);gap:18px;margin-top:25px;align-items:start;max-width:760px}
-.account-panel{min-width:0;padding:24px;border-radius:25px;background:#ffffffa8;border:1px solid #ffffffdf;box-shadow:0 14px 38px #445b7a12,inset 0 1px 0 #fff}
-.account-panel h2{margin:0 0 8px;color:#233b59;font-size:20px;letter-spacing:-.05em}
-.account-panel>p{color:#6b7e95;font-size:11px;line-height:1.8;margin:0 0 18px}
-.oauth-stack{display:grid;gap:11px;margin:23px 0 14px}
-.oauth-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:15px 17px;border:1px solid #ffffffed;border-radius:16px;background:#ffffffbb;color:#2d4668;box-shadow:0 8px 20px #344a6811,inset 0 1px 0 #fff;font:600 12px var(--sans);cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
-.oauth-btn:hover:not(:disabled){transform:translateY(-2px);background:#fff;box-shadow:0 13px 25px #344a681d}
-.oauth-btn:disabled{opacity:.48;cursor:not-allowed}
-.oauth-icon{width:21px;height:21px;display:grid;place-items:center;font-size:18px;font-weight:800}
-.auth-note{margin-top:15px;padding:13px 14px;border-radius:14px;background:#e8eef7b8;border:1px solid #ffffffd9;color:#657890;font-size:10px;line-height:1.8}
-.auth-status{min-height:22px;margin-top:12px;color:#61748e;font:9px var(--mono);line-height:1.6}
-.auth-status.error{color:#b34e45}.auth-status.success{color:#4f815e}
-.provider-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
-.provider-pill{padding:7px 10px;border-radius:999px;background:#e5edf7;color:#607998;font:8px var(--mono)}
-.profile-row{display:flex;align-items:center;gap:15px;margin:18px 0}
-.profile-avatar{width:70px;height:70px;flex:0 0 70px;overflow:hidden;border-radius:50%;background:#e5ebf4;border:3px solid white;box-shadow:0 8px 18px #344b681e}
-.profile-avatar img{width:100%;height:100%;display:block;object-fit:cover}
-.profile-name{font-size:17px;font-weight:800;letter-spacing:-.04em;color:#203650}
-.profile-email{font-size:10px;color:#718199;overflow-wrap:anywhere}
-.profile-form{display:flex;gap:9px;margin-top:18px}
-.profile-form input,.draft-form input,.draft-form textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #ffffffed;border-radius:12px;background:#f0f4fa;color:#233b59;font:11px var(--sans);outline:none}
-.profile-form input:focus,.draft-form input:focus,.draft-form textarea:focus{border-color:#8fa6ce;box-shadow:0 0 0 3px #8fa6ce26}
-.small-btn{padding:11px 14px;white-space:nowrap;border:1px solid #ffffffef;border-radius:12px;background:#fff;color:#536e99;font:9px var(--mono);cursor:pointer}
-.small-btn.primary{background:linear-gradient(135deg,#7d9ac8,#a597cd);color:#fff}.small-btn.danger{color:#a15d5c}
-.drafts-panel{margin-top:18px}.draft-form{display:grid;gap:9px;margin-top:16px}.draft-form textarea{min-height:110px;resize:vertical;line-height:1.7}
-.draft-list{display:grid;gap:9px;margin-top:17px}
-.draft-item{padding:14px;border-radius:15px;background:#f3f6fa;border:1px solid #ffffffef}
-.draft-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.draft-item strong{color:#2b4260;font-size:12px}.draft-item time{display:block;color:#8a99aa;font:8px var(--mono);margin-top:5px}
-.draft-item p{white-space:pre-wrap;overflow-wrap:anywhere;color:#64768b;font-size:10px;line-height:1.7;margin:10px 0 0}
-.empty-drafts{padding:18px;border:1px dashed #a9b8cb;border-radius:15px;color:#718198;font-size:10px;line-height:1.8}
-.account-hidden{display:none!important}.account-footer-note{max-width:760px;margin-top:18px;color:#8795a7;font:8px var(--mono);line-height:1.7}
-html[data-theme="dark"] .account-hero{background:linear-gradient(135deg,#243349c2,#352f46a1);border-color:#ffffff26}
-html[data-theme="dark"] .account-hero h1,html[data-theme="dark"] .account-panel h2,html[data-theme="dark"] .profile-name{color:#f0f4fa}
-html[data-theme="dark"] .account-hero>p,html[data-theme="dark"] .account-panel>p,html[data-theme="dark"] .profile-email{color:#c2cede}
-html[data-theme="dark"] .account-panel{background:#1f2e41df;border-color:#ffffff24}
-html[data-theme="dark"] .oauth-btn{background:#2d4059c7;color:#eef3fb;border-color:#ffffff24}
-html[data-theme="dark"] .oauth-btn:hover:not(:disabled){background:#3a506d}
-html[data-theme="dark"] .auth-note{background:#2d3e55b8;color:#c8d3e1;border-color:#ffffff22}
-html[data-theme="dark"] .provider-pill{background:#3a4e6b;color:#dbe5f3}
-html[data-theme="dark"] .profile-avatar{border-color:#ffffff35}
-html[data-theme="dark"] .profile-form input,html[data-theme="dark"] .draft-form input,html[data-theme="dark"] .draft-form textarea{background:#1c2b40;color:#edf3fa;border-color:#ffffff24}
-html[data-theme="dark"] .small-btn{background:#31445f;color:#e5edf8;border-color:#ffffff22}
-html[data-theme="dark"] .small-btn.primary{background:linear-gradient(135deg,#718bb9,#9789c0);color:#fff}
-html[data-theme="dark"] .draft-item{background:#2a3b52;border-color:#ffffff20}
-html[data-theme="dark"] .draft-item strong{color:#edf3fb}
-html[data-theme="dark"] .draft-item p{color:#c2cede}
-html[data-theme="dark"] .empty-drafts{color:#c1ccdc;border-color:#607795}
-html[data-theme="dark"] .account-footer-note{color:#aebdd0}
-@media(max-width:790px){.account-grid{grid-template-columns:1fr}}
-@media(max-width:540px){.account-shell{width:calc(100% - 18px);margin-top:16px}.account-hero{padding:25px 18px;border-radius:26px}.account-panel{padding:19px;border-radius:20px}.profile-form{flex-direction:column}.profile-form .small-btn{align-self:flex-start}}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0907">
+  <title>Encrypted Account — KernelGhost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('kg-theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="aurora-stage" aria-hidden="true">
+    <span class="aurora-blob a1"></span>
+    <span class="aurora-blob a2"></span>
+    <span class="aurora-blob a3"></span>
+    <span class="aurora-grid"></span>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-.account-shell{width:min(920px,calc(100% - 28px))}
-.blog-footer{padding:24px 0 26px;background:#24364f;color:#f7f9fc}
-.blog-footer .wrap{width:min(920px,calc(100% - 28px));margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.blog-footer small,.blog-footer a{font:8px var(--mono);letter-spacing:.1em;line-height:1.6;color:#ffffffd9}
-.blog-footer a{white-space:nowrap;flex:0 0 auto}
-@media(max-width:540px){.blog-footer .wrap{gap:10px}.blog-footer small,.blog-footer a{font-size:8px}}
-</style>
-<link rel="stylesheet" href="glass.css?v=lg-2026-12-11-05">
-<script src="liquid-glass.js?v=lg-2026-12-11-03" defer></script>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=lg-2026-12-11-02">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css">
-<script type="module" src="liquid-motion.js?v=motion-2026-12-11-02"></script>
-</head><body>
-<header class="nav"><div class="wrap nav-inner"><a class="brand" href="index.html"><span class="brand-mark"><img class="brand-avatar" src="profile.webp" alt=""></span><span>KernelGhost-gif<small>ACCOUNT & COMMUNITY</small></span></a><nav class="nav-links" id="accountNav"><a href="index.html">PORTFOLIO</a><a href="blog.html">JOURNAL</a><a href="szh.html">SZH LAB</a></nav><button class="menu-btn" id="accountMenuBtn" type="button" aria-expanded="false">MENU</button><button class="theme-toggle" id="themeToggle" type="button"><span>◐</span><span>DARK</span></button></div></header>
-<main class="account-shell"><section class="account-hero">
-<div class="account-eyebrow">KernelGhost-gif / Member space</div><h1>Your account.<br>Your corner.</h1>
-<p>Sign in with GitHub or Google. Your profile and private notes are stored in a real Postgres database, with each member limited to their own records.</p>
-<div class="account-grid">
-<section class="account-panel" id="signInPanel"><h2>Welcome in.</h2><p>Choose a provider to create an account or sign in to an existing one. No separate password is needed for social sign-in.</p>
-<div class="oauth-stack"><button class="oauth-btn" id="githubSignIn" type="button"><span class="oauth-icon">◉</span> Continue with GitHub</button><button class="oauth-btn" id="googleSignIn" type="button"><span class="oauth-icon">G</span> Continue with Google</button></div>
-<div class="auth-note">Your GitHub or Google password is entered only on that provider's official sign-in page. This site never receives or stores it.</div>
-<div class="provider-row"><span class="provider-pill">OAUTH 2.0</span><span class="provider-pill">PKCE SESSION FLOW</span><span class="provider-pill">POSTGRES + RLS</span></div>
-<div class="auth-status" id="authStatus" role="status" aria-live="polite">Checking account service…</div></section>
-<section class="account-panel account-hidden" id="memberPanel"><h2>Member profile</h2><p>Your provider identity and your private workspace.</p>
-<div class="profile-row"><div class="profile-avatar"><img id="profileAvatar" src="profile.webp" alt=""></div><div><div class="profile-name" id="profileName">Member</div><div class="profile-email" id="profileEmail"></div><div class="profile-email" id="profileProvider"></div></div></div>
-<form class="profile-form" id="profileForm"><input id="displayName" maxlength="70" placeholder="Display name" aria-label="Display name"><button class="small-btn primary" type="submit">SAVE NAME</button></form>
-<div class="auth-status" id="profileStatus" role="status" aria-live="polite"></div><div class="provider-row"><span class="provider-pill">VERIFIED SESSION</span><span class="provider-pill">PRIVATE PROFILE</span></div><button class="small-btn" style="margin-top:18px" id="signOut" type="button">SIGN OUT</button>
-</section></div>
-<section class="account-panel drafts-panel account-hidden" id="draftsPanel"><h2>Private notes</h2><p>Save work-in-progress ideas to your account. Only your signed-in user can read, edit or delete these notes.</p>
-<form class="draft-form" id="draftForm"><input id="draftTitle" maxlength="120" placeholder="Note title" required><textarea id="draftBody" maxlength="20000" placeholder="Capture a thought, experiment or next step…" required></textarea><div><button class="small-btn primary" type="submit">SAVE PRIVATE NOTE</button></div></form>
-<div class="auth-status" id="draftStatus" role="status" aria-live="polite"></div><div class="draft-list" id="draftList"><div class="empty-drafts">Your private notes will appear here after sign-in.</div></div></section>
-</div><p class="account-footer-note">ACCOUNT AUTHENTICATION IS PROVIDED BY SUPABASE AUTH. THIS IS SEPARATE FROM THE OWNER-ONLY PUBLIC BLOG PUBLISHER.</p>
-</section></main>
-<footer class="blog-footer"><div class="wrap"><small>© 2026 KERNELGHOST-GIF · MEMBER SPACE</small><a href="https://github.com/KernelGhost-gif/kernelghost-gif.github.io" target="_blank" rel="noreferrer">SOURCE ↗</a></div></footer>
-<script src="supabase-config.js"></script>
-<script>try{const saved=localStorage.getItem('kg-theme');const dark=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=saved||(dark?'dark':'light')}catch(_){}
-const accountMenuBtn=document.getElementById('accountMenuBtn'),accountNav=document.getElementById('accountNav');if(accountMenuBtn){accountMenuBtn.addEventListener('click',()=>{const open=accountNav.classList.toggle('open');accountMenuBtn.setAttribute('aria-expanded',String(open));accountMenuBtn.textContent=open?'CLOSE':'MENU'});accountNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{accountNav.classList.remove('open');accountMenuBtn.setAttribute('aria-expanded','false');accountMenuBtn.textContent='MENU'}));}const themeBtn=document.getElementById('themeToggle');function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('kg-theme',t)}catch(_){ }themeBtn.innerHTML=t==='dark'?'<span>☼</span><span>LIGHT</span>':'<span>◐</span><span>DARK</span>'}setTheme(document.documentElement.dataset.theme||'light');themeBtn.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));</script>
-<script type="module" src="account.js"></script></body></html>
+  <header class="site-header">
+    <div class="header-capsule glass-capsule">
+      <a href="index.html" class="brand" aria-label="KernelGhost home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9l5 3-5 3"/><path d="M12 16h8"/>
+          </svg>
+        </span>
+        <span class="brand-name">KernelGhost</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <span class="nav-lens" id="navLens" aria-hidden="true"></span>
+        <a href="index.html#work" data-nav="work">Work</a>
+        <a href="blog.html" data-nav="blog">Blog</a>
+        <a href="index.html#terminal" data-nav="terminal">Terminal</a>
+        <a href="account.html" class="active" data-nav="account">Account</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme" aria-pressed="true">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button type="button" class="header-cta" id="lockBtn" hidden>Lock Vault</button>
+        <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="subpage-hero" style="text-align:center">
+      <div class="container" style="display:flex;flex-direction:column;align-items:center">
+        <span class="crypto-badge"><span class="status-dot" aria-hidden="true"></span>PBKDF2-SHA256 (310k) · HKDF · AES-256-GCM</span>
+        <h1>Encrypted <span class="gradient-text">Accounts.</span></h1>
+        <p>Zero-knowledge client-side vaults powered by the native Web Crypto API. Your profile and private dev notes are encrypted before touching storage — the passphrase never leaves memory.</p>
+      </div>
+    </section>
+
+    <div class="container">
+      <!-- Auth View -->
+      <section class="auth-shell glass-spotlight" id="authView">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-auth-tab="signin">Sign In</button>
+          <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-tab="signup">Create Account</button>
+        </div>
+
+        <form id="authForm" autocomplete="off">
+          <div class="field">
+            <label for="authUser">Username</label>
+            <input id="authUser" type="text" placeholder="e.g. kernelghost" required minlength="3">
+          </div>
+
+          <div class="field" id="displayNameField" hidden>
+            <label for="authDisplayName">Display Name (encrypted)</label>
+            <input id="authDisplayName" type="text" placeholder="Your name">
+          </div>
+
+          <div class="field">
+            <label for="authPass">Master Passphrase</label>
+            <input id="authPass" type="password" placeholder="At least 10 characters" required>
+            <div class="strength-meter" id="strengthMeter" hidden>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="strength-label" id="strengthLabel" hidden>Enter a passphrase (aim for 60+ bits entropy)</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;margin-top:8px">
+            Unlock Vault →
+          </button>
+          <p class="form-msg" id="authMsg" aria-live="polite"></p>
+        </form>
+
+        <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <span class="mono" style="font-size:11px;color:var(--muted)" id="storedAccountsCount">0 local encrypted vaults</span>
+          <label class="cmd-chip" style="cursor:pointer">
+            Import Backup
+            <input type="file" id="importBackupInput" accept=".json" hidden>
+          </label>
+        </div>
+      </section>
+
+      <!-- Authenticated Workspace -->
+      <section class="account-grid" id="workspaceView" hidden>
+        <!-- Left Column: Profile + Security -->
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <article class="vault-card glass-spotlight">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <h3 style="margin:0">Encrypted Profile</h3>
+              <span class="mono" style="font-size:11px;color:var(--accent-2)" id="wsUsername">@user</span>
+            </div>
+            <form id="profileForm">
+              <div class="field"><label for="profName">Display Name</label><input id="profName" type="text"></div>
+              <div class="field"><label for="profEmail">Email</label><input id="profEmail" type="email" placeholder="Optional"></div>
+              <div class="field"><label for="profBio">Bio</label><textarea id="profBio" rows="3"></textarea></div>
+              <button type="submit" class="btn btn-primary">Re-encrypt &amp; Save Profile</button>
+              <p class="form-msg" id="profileMsg"></p>
+            </form>
+          </article>
+
+          <article class="vault-card glass-spotlight">
+            <h3>Security &amp; Backup</h3>
+            <p class="mono" style="font-size:11px;color:var(--muted);line-height:1.7;margin:0 0 14px" id="cryptoSpec"></p>
+
+            <form id="pwChangeForm" style="margin-bottom:18px">
+              <div class="field"><label for="oldPw">Current Passphrase</label><input id="oldPw" type="password" required></div>
+              <div class="field"><label for="newPw">New Passphrase (10+ chars)</label><input id="newPw" type="password" required minlength="10"></div>
+              <button type="submit" class="btn btn-glass">Rotate Salt &amp; Change Passphrase</button>
+              <p class="form-msg" id="pwMsg"></p>
+            </form>
+
+            <div class="inline-actions" style="padding-top:14px;border-top:1px solid var(--line)">
+              <button type="button" class="btn btn-glass" id="exportBtn">Export Encrypted Backup</button>
+              <button type="button" class="btn btn-glass" id="deleteBtn" style="color:#e28473">Delete Account</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Right Column: Encrypted Private Notes Vault -->
+        <article class="vault-card glass-spotlight">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+            <div>
+              <h3 style="margin:0">Private Dev Notes</h3>
+              <span class="mono" style="font-size:11px;color:var(--muted)">Decrypted only in RAM while unlocked · auto-locks after 10 min idle</span>
+            </div>
+            <span class="crypto-badge" id="notesCountBadge">0 notes</span>
+          </div>
+
+          <form id="noteForm" style="padding-bottom:16px;border-bottom:1px solid var(--line)">
+            <div class="field"><label for="noteTitle">Note Title</label><input id="noteTitle" placeholder="e.g. Linux 6.18 Kconfig tweaks" required></div>
+            <div class="field"><label for="noteBody">Encrypted Content</label><textarea id="noteBody" rows="3" placeholder="Private architecture notes, checklists, or snippets..." required></textarea></div>
+            <button type="submit" class="btn btn-primary">+ Encrypt &amp; Save Note</button>
+            <p class="form-msg" id="noteMsg"></p>
+          </form>
+
+          <div class="note-list" id="noteList"></div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner mono">
+      <p>© <span id="year">2026</span> KERNELGHOST-GIF · ZERO-KNOWLEDGE VAULT</p>
+      <div class="footer-links">
+        <a href="index.html">← HOME</a>
+        <a href="blog.html">DEV BLOG</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="crypto-vault.js"></script>
+  <script src="liquid-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      let mode = 'signin';
+      let session = null;
+      let idleTimer = 0;
+
+      // Theme & Nav
+      const themeToggle = document.getElementById('themeToggle');
+      function applyTheme(t) {
+        document.documentElement.dataset.theme = t;
+        themeToggle.setAttribute('aria-pressed', String(t === 'dark'));
+        try { localStorage.setItem('kg-theme', t); } catch (_) {}
+      }
+      applyTheme(document.documentElement.dataset.theme || 'dark');
+      themeToggle.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+      const menuBtn = document.getElementById('menuBtn');
+      const navLinks = document.getElementById('navLinks');
+      menuBtn.addEventListener('click', () => {
+        const open = navLinks.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+
+      const authView = document.getElementById('authView');
+      const workspaceView = document.getElementById('workspaceView');
+      const lockBtn = document.getElementById('lockBtn');
+      const authMsg = document.getElementById('authMsg');
+      const authPass = document.getElementById('authPass');
+      const strengthMeter = document.getElementById('strengthMeter');
+      const strengthLabel = document.getElementById('strengthLabel');
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      }
+
+      function refreshAccountCount() {
+        const count = window.KGVault.listAccounts().length;
+        document.getElementById('storedAccountsCount').textContent = `${count} local encrypted vault${count === 1 ? '' : 's'}`;
+      }
+      refreshAccountCount();
+
+      function resetIdleLock() {
+        clearTimeout(idleTimer);
+        if (!session) return;
+        idleTimer = setTimeout(() => lockVault('Vault auto-locked after 10 minutes of inactivity.'), 10 * 60 * 1000);
+      }
+      ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, resetIdleLock, { passive: true }));
+
+      function lockVault(reason) {
+        session = null;
+        clearTimeout(idleTimer);
+        workspaceView.hidden = true;
+        authView.hidden = false;
+        lockBtn.hidden = true;
+        authPass.value = '';
+        if (reason) { authMsg.className = 'form-msg ok'; authMsg.textContent = reason; }
+        refreshAccountCount();
+      }
+      lockBtn.addEventListener('click', () => lockVault('Vault locked. In-memory encryption key cleared.'));
+
+      // Auth tabs
+      document.querySelectorAll('.auth-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          mode = tab.dataset.authTab;
+          document.querySelectorAll('.auth-tab').forEach(t => {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          const isSignup = mode === 'signup';
+          document.getElementById('displayNameField').hidden = !isSignup;
+          strengthMeter.hidden = !isSignup;
+          strengthLabel.hidden = !isSignup;
+          document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create Encrypted Vault →' : 'Unlock Vault →';
+          authMsg.textContent = '';
+        });
+      });
+
+      authPass.addEventListener('input', () => {
+        if (mode !== 'signup') return;
+        const st = window.KGVault.estimatePasswordStrength(authPass.value);
+        strengthMeter.className = 'strength-meter s' + st.score;
+        strengthLabel.textContent = `${st.label} · ~${st.bits} bits entropy`;
+      });
+
+      function openWorkspace(nextSession) {
+        session = nextSession;
+        authView.hidden = true;
+        workspaceView.hidden = false;
+        lockBtn.hidden = false;
+        document.getElementById('wsUsername').textContent = '@' + session.username;
+        document.getElementById('profName').value = session.vaultData.profile.displayName || '';
+        document.getElementById('profEmail').value = session.vaultData.profile.email || '';
+        document.getElementById('profBio').value = session.vaultData.profile.bio || '';
+        document.getElementById('cryptoSpec').textContent =
+          `CIPHER: AES-256-GCM (128-bit auth tag)\n` +
+          `KDF: PBKDF2-HMAC-SHA256 · ${(session.meta.kdf?.iterations || 310000).toLocaleString()} iterations\n` +
+          `KEY SEP: HKDF-SHA256 (independent auth verifier)\n` +
+          `UPDATED: ${new Date(session.meta.updatedAt).toLocaleString()}`;
+        renderNotes();
+        resetIdleLock();
+      }
+
+      document.getElementById('authForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = document.getElementById('authSubmitBtn');
+        const user = document.getElementById('authUser').value;
+        const pass = authPass.value;
+        btn.disabled = true;
+        authMsg.className = 'form-msg';
+        authMsg.textContent = 'Deriving key with PBKDF2 (310,000 iterations)...';
+        try {
+          const s = mode === 'signup'
+            ? await window.KGVault.register(user, pass, { displayName: document.getElementById('authDisplayName').value })
+            : await window.KGVault.login(user, pass);
+          authMsg.textContent = '';
+          openWorkspace(s);
+        } catch (err) {
+          authMsg.className = 'form-msg err';
+          authMsg.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      function renderNotes() {
+        const notes = session?.vaultData?.notes || [];
+        document.getElementById('notesCountBadge').textContent = `${notes.length} note${notes.length === 1 ? '' : 's'}`;
+        const list = document.getElementById('noteList');
+        if (!notes.length) {
+          list.innerHTML = `<p style="color:var(--muted);font-size:13.5px">No private notes yet. Add one above to encrypt it with AES-256-GCM.</p>`;
+          return;
+        }
+        list.innerHTML = notes.map(n => `
+          <div class="note-item">
+            <div class="note-item-head">
+              <strong>${esc(n.title)}</strong>
+              <button type="button" class="cmd-chip" data-del-note="${esc(n.id)}" style="font-size:10px;padding:3px 9px">Delete</button>
+            </div>
+            <p>${esc(n.body)}</p>
+            <div class="mono" style="font-size:10px;color:var(--muted);margin-top:8px">${new Date(n.updatedAt).toLocaleString()}</div>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-del-note]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            session.vaultData.notes = session.vaultData.notes.filter(x => x.id !== btn.dataset.delNote);
+            session.meta = await window.KGVault.saveVault(session.username, session.aesKey, session.vaultData);
+            renderNotes();
+          });
+        });
+      }
+
+      document.getElementById('profileForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!session) return;
+        const msg = document.getElementById('profileMsg');
+        session.vaultData.profile.displayName = document.getElementById('profName').value.trim();
+        session.vaultData.profile.email = document.getElementById('profEmail').value.trim();
+        session.vaultData.profile.bio = document.getElementById('profBio').value.trim();
+        session.meta = await window.KGVault.saveVault(session.username, session.aesKey, session.vaultData);
+        msg.className = 'form-msg ok';
+        msg.textContent = 'Profile re-encrypted with fresh 96-bit IV and saved.';
+      });
+
+      document.getElementById('noteForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!session) return;
+        const titleEl = document.getElementById('noteTitle');
+        const bodyEl = document.getElementById('noteBody');
+        const msg = document.getElementById('noteMsg');
+        session.vaultData.notes.unshift({
+          id: Math.random().toString(36).slice(2, 10),
+          title: titleEl.value.trim(),
+          body: bodyEl.value.trim(),
+          updatedAt: new Date().toISOString()
+        });
+        session.meta = await window.KGVault.saveVault(session.username, session.aesKey, session.vaultData);
+        titleEl.value = ''; bodyEl.value = '';
+        msg.className = 'form-msg ok';
+        msg.textContent = 'Note encrypted and stored.';
+        renderNotes();
+      });
+
+      document.getElementById('pwChangeForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!session) return;
+        const msg = document.getElementById('pwMsg');
+        msg.className = 'form-msg';
+        msg.textContent = 'Re-deriving new salt & key...';
+        try {
+          session = await window.KGVault.changePassword(
+            session.username,
+            document.getElementById('oldPw').value,
+            document.getElementById('newPw').value
+          );
+          document.getElementById('oldPw').value = '';
+          document.getElementById('newPw').value = '';
+          openWorkspace(session);
+          msg.className = 'form-msg ok';
+          msg.textContent = 'Passphrase changed with new random salt and full vault re-encryption.';
+        } catch (err) {
+          msg.className = 'form-msg err';
+          msg.textContent = err.message;
+        }
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        if (!session) return;
+        const blob = new Blob([window.KGVault.exportEncryptedBackup(session.username)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${session.username}.kgvault.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById('importBackupInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const u = window.KGVault.importEncryptedBackup(text);
+          refreshAccountCount();
+          document.getElementById('authUser').value = u;
+          authMsg.className = 'form-msg ok';
+          authMsg.textContent = `Imported encrypted backup for "${u}". Enter passphrase to unlock.`;
+        } catch (err) {
+          authMsg.className = 'form-msg err';
+          authMsg.textContent = err.message;
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('deleteBtn').addEventListener('click', () => {
+        if (!session) return;
+        if (!confirm(`Delete encrypted account "${session.username}" from this browser?`)) return;
+        window.KGVault.deleteAccount(session.username);
+        lockVault('Account and encrypted vault permanently removed.');
+      });
+    })();
+  </script>
+</body>
+</html>
