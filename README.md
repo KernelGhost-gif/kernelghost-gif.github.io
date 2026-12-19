@@ -32,8 +32,8 @@ The publish job checks `github.actor == 'KernelGhost-gif'` on the server. This i
 The Pages deployment workflow has been run successfully. Keep **Settings → Pages → Build and deployment → Source** set to **GitHub Actions**. The publish workflow deploys directly after committing the post; the standard deploy workflow handles normal pushes to `main`.
 
 
-## Account system setup
+## Account and encrypted vault
 
-The `account.html` page supports direct GitHub and Google OAuth through a Cloudflare Worker in `auth-worker/`. The GitHub Actions workflow deploys the Worker, provisions its encrypted secrets, updates `auth-config.js` from the deployment URL, and triggers the Pages deployment. Add the three Cloudflare/session secrets and run [Deploy OAuth Worker](https://github.com/KernelGhost-gif/kernelghost-gif.github.io/actions/workflows/deploy-oauth-worker.yml) once to obtain its callback URL. Then create the GitHub and Google OAuth apps, add their four credentials as repository secrets, and rerun the workflow. Full instructions are in [auth/SETUP.md](auth/SETUP.md).
+The `account.html` page provides a browser-local encrypted vault using the Web Crypto API. Usernames, passphrase-derived keys, profiles and private notes are stored only in that browser. The vault is not a server-side identity system and does not sync across devices.
 
-OAuth identifies the signed-in website account; it does not provide server-side profile storage or cross-device sync. The separate private-notes vault remains browser-local and encrypted with the Web Crypto API. Social sign-in does not unlock that vault or grant owner publishing permissions. Public blog publishing remains restricted by the GitHub Actions workflow.
+GitHub Pages is static hosting. Secure GitHub/Google OAuth requires a trusted token-exchange and identity-verification endpoint; GitHub Actions only runs jobs and cannot act as a live OAuth callback server. No broken or pretend social-login controls are shown in the no-backend configuration.
