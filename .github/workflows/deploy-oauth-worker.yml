@@ -23,29 +23,57 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Verify required repository secrets
+      - name: Verify required secrets and provider credential set
+        id: secrets
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
           GITHUB_CLIENT_ID: ${{ secrets.GITHUB_CLIENT_ID }}
           GITHUB_CLIENT_SECRET: ${{ secrets.GITHUB_CLIENT_SECRET }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
         run: |
           missing=()
-          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET SESSION_SECRET; do
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SESSION_SECRET; do
             if [[ -z "${!name}" ]]; then missing+=("$name"); fi
           done
           if (( ${#missing[@]} )); then
-            printf '::error::Missing GitHub Actions secrets: %s\n' "${missing[*]}"
-            echo "Add the listed secrets under Settings > Secrets and variables > Actions, then rerun this workflow."
+            printf '::error::Missing required GitHub Actions secrets: %s\n' "${missing[*]}"
             exit 1
           fi
 
-      - name: Deploy Worker and provision encrypted Worker secrets
+          provider_count=0
+          for name in GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do
+            if [[ -n "${!name}" ]]; then provider_count=$((provider_count + 1)); fi
+          done
+          if (( provider_count != 0 && provider_count != 4 )); then
+            echo "::error::Add all four GitHub/Google OAuth client secrets together, or leave all four empty for the first Worker deployment."
+            exit 1
+          fi
+          if (( provider_count == 4 )); then
+            echo "providers_configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "providers_configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy Worker and provision session signing secret
         id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          workingDirectory: auth-worker
+          command: deploy
+          secrets: |
+            SESSION_SECRET
+        env:
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+
+      - name: Provision GitHub and Google OAuth credentials
+        if: steps.secrets.outputs.providers_configured == 'true'
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -58,13 +86,11 @@ jobs:
             GITHUB_CLIENT_SECRET
             GOOGLE_CLIENT_ID
             GOOGLE_CLIENT_SECRET
-            SESSION_SECRET
         env:
           GITHUB_CLIENT_ID: ${{ secrets.GITHUB_CLIENT_ID }}
           GITHUB_CLIENT_SECRET: ${{ secrets.GITHUB_CLIENT_SECRET }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
 
       - name: Validate deployed Worker URL
         shell: bash
@@ -76,6 +102,11 @@ jobs:
             exit 1
           fi
           echo "Worker deployed at: $DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "${{ steps.secrets.outputs.providers_configured }}" == "true" ]]; then
+            echo "Both OAuth providers were configured." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Worker deployed. Add the four OAuth provider secrets and rerun this workflow to activate sign-in." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Update public website configuration
         uses: actions/github-script@v7
@@ -132,5 +163,5 @@ jobs:
             });
             await core.summary
               .addHeading("OAuth Worker deployed")
-              .addRaw("Worker deployed successfully. The public website configuration was updated and the GitHub Pages deployment was triggered.")
+              .addRaw("The Worker was deployed, the public website configuration was updated, and a GitHub Pages deployment was triggered.")
               .write();
