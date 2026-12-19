@@ -32,8 +32,9 @@ The publish job checks `github.actor == 'KernelGhost-gif'` on the server. This i
 The Pages deployment workflow has been run successfully. Keep **Settings → Pages → Build and deployment → Source** set to **GitHub Actions**. The publish workflow deploys directly after committing the post; the standard deploy workflow handles normal pushes to `main`.
 
 
-## Account and encrypted vault
+## Account, GitHub/Google sign-in, and community forum
 
-The `account.html` page provides a browser-local encrypted vault using the Web Crypto API. Usernames, passphrase-derived keys, profiles and private notes are stored only in that browser. The vault is not a server-side identity system and does not sync across devices.
-
-GitHub Pages is static hosting. Secure GitHub/Google OAuth requires a trusted token-exchange and identity-verification endpoint; GitHub Actions only runs jobs and cannot act as a live OAuth callback server. No broken or pretend social-login controls are shown in the no-backend configuration.
+- **Community Sign-In (`account.html`)**: Uses **Firebase Authentication** for real GitHub and Google sign-in directly from static GitHub Pages JavaScript (no server required).
+- **Community Forum (`forum.html`)**: Public-read, authenticated-write forum powered by **Cloud Firestore** with live updates, category filters, search, inline replies, and owner-only edit/delete enforced by `firestore.rules`.
+- **Setup**: Fill in `firebase-config.js`, enable GitHub and Google providers in Firebase Console, create a Standard edition Firestore database, and publish `firestore.rules`. See [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+- **Local encrypted vault (`account.html`)**: The Web Crypto API vault remains browser-local and zero-knowledge. Social sign-in does not unlock the vault or sync vault notes across devices.

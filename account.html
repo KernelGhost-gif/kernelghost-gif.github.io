@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0907">
-  <title>Encrypted Account — KernelGhost</title>
+  <title>Account — KernelGhost</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=3.1">
+  <link rel="stylesheet" href="styles.css?v=3.2">
 </head>
 <body>
   <div class="aurora-stage" aria-hidden="true">
@@ -42,6 +42,7 @@
         <span class="nav-lens" id="navLens" aria-hidden="true"></span>
         <a href="index.html#work" data-nav="work">Work</a>
         <a href="blog.html" data-nav="blog">Blog</a>
+        <a href="forum.html" data-nav="forum">Forum</a>
         <a href="index.html#terminal" data-nav="terminal">Terminal</a>
         <a href="account.html" class="active" data-nav="account">Account</a>
       </nav>
@@ -66,18 +67,78 @@
   <main>
     <section class="subpage-hero" style="text-align:center">
       <div class="container" style="display:flex;flex-direction:column;align-items:center">
-        <span class="crypto-badge"><span class="status-dot" aria-hidden="true"></span>PBKDF2-SHA256 (310k) · HKDF · AES-256-GCM</span>
-        <h1>Encrypted <span class="gradient-text">Accounts.</span></h1>
-        <p>Create a private vault in this browser, protect it with a passphrase, and keep encrypted development notes under your control. No external account or backend is used.</p>
+        <span class="crypto-badge"><span class="status-dot" aria-hidden="true"></span>Firebase Auth · GitHub &amp; Google · Local Vault</span>
+        <h1>Accounts &amp; <span class="gradient-text">Vault.</span></h1>
+        <p>Sign in with GitHub or Google to post and reply in the community forum. Your separate private dev-notes vault stays encrypted locally in this browser using the Web Crypto API.</p>
       </div>
     </section>
 
-    <div class="container">
-      <!-- Auth View -->
+    <div class="container" style="padding-bottom:84px">
+      <!-- Firebase Community Sign-In Card -->
+      <section class="oauth-card glass-spotlight" id="communityAuthCard" aria-labelledby="communityAuthHeading">
+        <div class="oauth-card-head">
+          <div>
+            <h2 id="communityAuthHeading">Community Sign-In</h2>
+            <p class="oauth-card-sub">Powered by Firebase Authentication. Used for posting and replying on the <a href="forum.html" style="color:var(--accent-2);text-decoration:underline">Community Forum</a> — does not unlock or sync your local vault below.</p>
+          </div>
+          <span class="crypto-badge" id="oauthStatusBadge">Checking…</span>
+        </div>
+
+        <div id="oauthSetupBanner" class="setup-banner" hidden>
+          <strong>Firebase setup required.</strong> Add your Firebase Web App config to <code>firebase-config.js</code>, enable GitHub and Google sign-in in Firebase Console, and publish <code>firestore.rules</code>. See <a href="https://github.com/KernelGhost-gif/kernelghost-gif.github.io/blob/main/FIREBASE_SETUP.md" target="_blank" rel="noreferrer" style="color:var(--accent-2);text-decoration:underline">FIREBASE_SETUP.md</a>.
+        </div>
+
+        <div id="oauthSignedOutView">
+          <div class="oauth-buttons">
+            <button type="button" class="btn btn-primary" id="githubSignInBtn" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/>
+              </svg>
+              Continue with GitHub
+            </button>
+
+            <button type="button" class="btn btn-glass" id="googleSignInBtn" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.83z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.11A12 12 0 0 0 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.59H1.27a12 12 0 0 0 0 10.82l4.01-3.11z"/>
+                <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.79l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.59l4.01 3.11C6.23 6.86 8.88 4.75 12 4.75z"/>
+              </svg>
+              Continue with Google
+            </button>
+          </div>
+          <p class="mono" style="font-size:10.5px;color:var(--muted);margin:12px 0 0">
+            Forum posts show your display name, avatar, and provider badge only. Your email is never published.
+          </p>
+        </div>
+
+        <div id="oauthSignedInView" hidden>
+          <div class="oauth-user-row">
+            <div class="oauth-identity">
+              <div id="oauthAvatarHost"></div>
+              <div class="oauth-identity-text">
+                <strong id="oauthDisplayName">Member</strong>
+                <span id="oauthEmail"></span>
+              </div>
+            </div>
+            <span class="provider-pill" id="oauthProviderPill">Member</span>
+          </div>
+          <div class="inline-actions" style="margin-top:14px">
+            <a href="forum.html" class="btn btn-primary">Open Community Forum →</a>
+            <button type="button" class="btn btn-glass" id="oauthSignOutBtn">Sign out</button>
+          </div>
+        </div>
+
+        <p class="form-msg" id="oauthMsg" aria-live="polite"></p>
+      </section>
+
+      <div class="vault-divider">Local Zero-Knowledge Vault (Browser-Only)</div>
+
+      <!-- Auth View (Local Encrypted Vault) -->
       <section class="auth-shell glass-spotlight" id="authView">
         <div class="auth-tabs" role="tablist">
           <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-auth-tab="signin">Sign In</button>
-          <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-tab="signup">Create Account</button>
+          <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-tab="signup">Create Vault</button>
         </div>
 
         <form id="authForm" autocomplete="off">
@@ -115,9 +176,8 @@
         </div>
       </section>
 
-      <!-- Authenticated Workspace -->
+      <!-- Authenticated Vault Workspace -->
       <section class="account-grid" id="workspaceView" hidden>
-        <!-- Left Column: Profile + Security -->
         <div style="display:flex;flex-direction:column;gap:18px">
           <article class="vault-card glass-spotlight">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
@@ -151,7 +211,6 @@
           </article>
         </div>
 
-        <!-- Right Column: Encrypted Private Notes Vault -->
         <article class="vault-card glass-spotlight">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
             <div>
@@ -176,9 +235,10 @@
 
   <footer class="site-footer">
     <div class="container footer-inner mono">
-      <p>© <span id="year">2026</span> KERNELGHOST-GIF · ZERO-KNOWLEDGE VAULT</p>
+      <p>© <span id="year">2026</span> KERNELGHOST-GIF · ACCOUNTS &amp; VAULT</p>
       <div class="footer-links">
         <a href="index.html">← HOME</a>
+        <a href="forum.html">FORUM</a>
         <a href="blog.html">DEV BLOG</a>
       </div>
     </div>
@@ -186,6 +246,121 @@
 
   <script src="crypto-vault.js"></script>
   <script src="liquid-engine.js"></script>
+  <script type="module">
+    import {
+      subscribeAuth,
+      signInWithGitHub,
+      signInWithGoogle,
+      signOutUser,
+      getProviderId,
+      getProviderLabel,
+      sanitizePhotoUrl,
+      formatAuthError
+    } from './auth-client.js';
+
+    const statusBadge = document.getElementById('oauthStatusBadge');
+    const setupBanner = document.getElementById('oauthSetupBanner');
+    const signedOutView = document.getElementById('oauthSignedOutView');
+    const signedInView = document.getElementById('oauthSignedInView');
+    const githubBtn = document.getElementById('githubSignInBtn');
+    const googleBtn = document.getElementById('googleSignInBtn');
+    const signOutBtn = document.getElementById('oauthSignOutBtn');
+    const oauthMsg = document.getElementById('oauthMsg');
+    const avatarHost = document.getElementById('oauthAvatarHost');
+    const displayNameEl = document.getElementById('oauthDisplayName');
+    const emailEl = document.getElementById('oauthEmail');
+    const providerPill = document.getElementById('oauthProviderPill');
+
+    function setMsg(text, kind = '') {
+      oauthMsg.className = kind ? `form-msg ${kind}` : 'form-msg';
+      oauthMsg.textContent = text;
+    }
+
+    function renderAvatar(name, url) {
+      avatarHost.textContent = '';
+      const safe = sanitizePhotoUrl(url);
+      if (safe) {
+        const img = document.createElement('img');
+        img.src = safe;
+        img.alt = '';
+        img.className = 'oauth-avatar';
+        img.referrerPolicy = 'no-referrer';
+        avatarHost.appendChild(img);
+        return;
+      }
+      const fallback = document.createElement('div');
+      fallback.className = 'oauth-avatar oauth-avatar-fallback';
+      fallback.setAttribute('aria-hidden', 'true');
+      fallback.textContent = (name || 'M').trim().charAt(0).toUpperCase();
+      avatarHost.appendChild(fallback);
+    }
+
+    async function handleProviderSignIn(action, label) {
+      githubBtn.disabled = true;
+      googleBtn.disabled = true;
+      setMsg(`Opening ${label} sign-in…`);
+      try {
+        const user = await action();
+        if (user) {
+          setMsg(`Signed in with ${label}.`, 'ok');
+        }
+      } catch (err) {
+        setMsg(formatAuthError(err), 'err');
+      } finally {
+        githubBtn.disabled = false;
+        googleBtn.disabled = false;
+      }
+    }
+
+    githubBtn.addEventListener('click', () => handleProviderSignIn(signInWithGitHub, 'GitHub'));
+    googleBtn.addEventListener('click', () => handleProviderSignIn(signInWithGoogle, 'Google'));
+
+    signOutBtn.addEventListener('click', async () => {
+      signOutBtn.disabled = true;
+      try {
+        await signOutUser();
+        setMsg('Signed out from your community account.', 'ok');
+      } catch (err) {
+        setMsg(formatAuthError(err), 'err');
+      } finally {
+        signOutBtn.disabled = false;
+      }
+    });
+
+    subscribeAuth((user, { configured }) => {
+      if (!configured) {
+        statusBadge.textContent = 'Setup needed';
+        setupBanner.hidden = false;
+        signedOutView.hidden = false;
+        signedInView.hidden = true;
+        githubBtn.disabled = true;
+        googleBtn.disabled = true;
+        return;
+      }
+      setupBanner.hidden = true;
+      githubBtn.disabled = false;
+      googleBtn.disabled = false;
+
+      if (user) {
+        const provider = getProviderId(user);
+        const name = user.displayName || user.providerData?.[0]?.displayName || 'Community Member';
+        statusBadge.textContent = 'Signed in';
+        signedOutView.hidden = true;
+        signedInView.hidden = false;
+        displayNameEl.textContent = name;
+        emailEl.textContent = user.email || 'Email hidden by provider';
+        providerPill.textContent = getProviderLabel(provider);
+        renderAvatar(name, user.photoURL);
+      } else {
+        statusBadge.textContent = 'Signed out';
+        signedOutView.hidden = false;
+        signedInView.hidden = true;
+      }
+    }).catch((err) => {
+      statusBadge.textContent = 'Error';
+      setMsg(formatAuthError(err), 'err');
+    });
+  </script>
   <script>
     (function () {
       'use strict';
@@ -193,7 +368,6 @@
       let session = null;
       let idleTimer = 0;
 
-      // Theme & Nav
       const themeToggle = document.getElementById('themeToggle');
       function applyTheme(t) {
         document.documentElement.dataset.theme = t;
@@ -247,7 +421,6 @@
       }
       lockBtn.addEventListener('click', () => lockVault('Vault locked. In-memory encryption key cleared.'));
 
-      // Auth tabs
       document.querySelectorAll('.auth-tab').forEach(tab => {
         tab.addEventListener('click', () => {
           mode = tab.dataset.authTab;

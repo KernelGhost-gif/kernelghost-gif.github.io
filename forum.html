@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0907">
+  <title>Community Forum — KernelGhost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('kg-theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=3.2">
+</head>
+<body>
+  <div class="aurora-stage" aria-hidden="true">
+    <span class="aurora-blob a1"></span>
+    <span class="aurora-blob a2"></span>
+    <span class="aurora-blob a3"></span>
+    <span class="aurora-grid"></span>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-capsule glass-capsule">
+      <a href="index.html" class="brand" aria-label="KernelGhost home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9l5 3-5 3"/><path d="M12 16h8"/>
+          </svg>
+        </span>
+        <span class="brand-name">KernelGhost</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <span class="nav-lens" id="navLens" aria-hidden="true"></span>
+        <a href="index.html#work" data-nav="work">Work</a>
+        <a href="blog.html" data-nav="blog">Blog</a>
+        <a href="forum.html" class="active" data-nav="forum">Forum</a>
+        <a href="index.html#terminal" data-nav="terminal">Terminal</a>
+        <a href="account.html" data-nav="account">Account</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme" aria-pressed="true">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button type="button" class="header-cta" id="headerNewPostBtn" hidden>+ New Post</button>
+        <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="subpage-hero">
+      <div class="container">
+        <span class="eyebrow mono">COMMUNITY DISCUSSIONS · LIVE FEED</span>
+        <h1>Community <span class="gradient-text">Forum.</span></h1>
+        <p>Share systems experiments, ask Linux or AI questions, show off what you're building, and discuss posts with other engineers. Sign in with GitHub or Google to publish and reply.</p>
+      </div>
+    </section>
+
+    <section class="container forum-shell">
+      <!-- Auth status / Sign-in bar -->
+      <div class="forum-auth-bar glass-spotlight" id="forumAuthBar">
+        <div class="forum-auth-copy" id="forumAuthCopy">
+          <strong id="forumAuthTitle">Join the discussion</strong>
+          <span id="forumAuthSub">Sign in with GitHub or Google to create posts and reply.</span>
+        </div>
+
+        <div class="forum-auth-actions" id="forumSignedOutActions">
+          <button type="button" class="btn btn-primary" id="forumGithubBtn" disabled>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/>
+            </svg>
+            GitHub
+          </button>
+          <button type="button" class="btn btn-glass" id="forumGoogleBtn" disabled>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.83z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.11A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.59H1.27a12 12 0 0 0 0 10.82l4.01-3.11z"/>
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.79l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.59l4.01 3.11C6.23 6.86 8.88 4.75 12 4.75z"/>
+            </svg>
+            Google
+          </button>
+        </div>
+
+        <div class="forum-auth-actions" id="forumSignedInActions" hidden>
+          <span class="provider-pill" id="forumUserPill">Member</span>
+          <button type="button" class="btn btn-primary" id="toggleComposerBtn">+ New Post</button>
+          <button type="button" class="btn btn-glass" id="forumSignOutBtn">Sign out</button>
+        </div>
+      </div>
+
+      <div id="forumSetupBanner" class="setup-banner" hidden>
+        <strong>Forum backend not connected yet.</strong> Add your Firebase Web App config to <code>firebase-config.js</code>, enable GitHub and Google sign-in in Firebase Console, create a Firestore database (Standard edition), and publish <code>firestore.rules</code>. Full steps in <a href="https://github.com/KernelGhost-gif/kernelghost-gif.github.io/blob/main/FIREBASE_SETUP.md" target="_blank" rel="noreferrer" style="color:var(--accent-2);text-decoration:underline">FIREBASE_SETUP.md</a>.
+      </div>
+
+      <p class="form-msg" id="forumGlobalMsg" aria-live="polite" style="margin:0"></p>
+
+      <!-- New Post Composer -->
+      <section class="forum-composer glass-spotlight" id="forumComposer" hidden aria-labelledby="composerHeading">
+        <div class="forum-composer-head">
+          <h2 id="composerHeading">Create a new post</h2>
+          <button type="button" class="cmd-chip" id="closeComposerBtn">Cancel</button>
+        </div>
+        <form id="newPostForm">
+          <div class="forum-composer-grid">
+            <div class="field">
+              <label for="postTitleInput">Title</label>
+              <input id="postTitleInput" type="text" minlength="3" maxlength="120" required placeholder="What are you building or asking?">
+              <div class="char-hint" id="titleCharHint">0 / 120</div>
+            </div>
+            <div class="field">
+              <label for="postCategorySelect">Category</label>
+              <select id="postCategorySelect" required>
+                <option value="general">General</option>
+                <option value="systems">Systems</option>
+                <option value="ai">AI</option>
+                <option value="android">Android</option>
+                <option value="showcase">Showcase</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="postBodyInput">Message</label>
+            <textarea id="postBodyInput" rows="5" minlength="1" maxlength="4000" required placeholder="Share context, code notes, links, or questions…"></textarea>
+            <div class="char-hint" id="bodyCharHint">0 / 4000</div>
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-primary" id="publishPostBtn">Publish Post →</button>
+            <span class="mono" style="font-size:11px;color:var(--muted);align-self:center">Publicly visible · emails are never shared</span>
+          </div>
+          <p class="form-msg" id="composerMsg" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <!-- Filters & Search -->
+      <div class="toolbar-row" style="margin-bottom:0">
+        <div class="filter-bar" id="forumFilters" role="tablist" aria-label="Filter forum posts by category" style="margin:0">
+          <button type="button" class="filter-btn active" role="tab" aria-selected="true" data-cat="all">All</button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-cat="general">General</button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-cat="systems">Systems</button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-cat="ai">AI</button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-cat="android">Android</button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-cat="showcase">Showcase</button>
+        </div>
+
+        <label class="search-box" aria-label="Search forum posts">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="forumSearch" placeholder="Search discussions…">
+        </label>
+      </div>
+
+      <!-- Feed -->
+      <div class="forum-list" id="forumList" aria-live="polite">
+        <div class="vault-card forum-empty">
+          <h3>Loading discussions…</h3>
+          <p>Connecting to the community feed.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner mono">
+      <p>© <span id="year">2026</span> KERNELGHOST-GIF · COMMUNITY FORUM</p>
+      <div class="footer-links">
+        <a href="index.html">← HOME</a>
+        <a href="blog.html">DEV BLOG</a>
+        <a href="account.html">ACCOUNT</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="liquid-engine.js"></script>
+  <script>
+    (function () {
+      const themeToggle = document.getElementById('themeToggle');
+      function applyTheme(t) {
+        document.documentElement.dataset.theme = t;
+        themeToggle.setAttribute('aria-pressed', String(t === 'dark'));
+        try { localStorage.setItem('kg-theme', t); } catch (_) {}
+      }
+      applyTheme(document.documentElement.dataset.theme || 'dark');
+      themeToggle.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+      const menuBtn = document.getElementById('menuBtn');
+      const navLinks = document.getElementById('navLinks');
+      menuBtn.addEventListener('click', () => {
+        const open = navLinks.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+    })();
+  </script>
+  <script type="module">
+    import {
+      FORUM_CATEGORIES,
+      subscribeAuth,
+      signInWithGitHub,
+      signInWithGoogle,
+      signOutUser,
+      subscribeForumPosts,
+      createForumPost,
+      updateForumPost,
+      deleteForumPost,
+      subscribePostReplies,
+      addForumReply,
+      deleteForumReply,
+      getProviderId,
+      getProviderLabel,
+      sanitizePhotoUrl,
+      formatAuthError,
+      formatFirestoreError
+    } from './auth-client.js';
+
+    const CATEGORY_LABELS = Object.fromEntries(FORUM_CATEGORIES.map((c) => [c.id, c.label]));
+
+    let firebaseConfigured = false;
+    let currentUser = null;
+    let activeCategory = 'all';
+    let searchTerm = '';
+    let allPosts = [];
+    let postsUnsub = null;
+    let editingPostId = null;
+    const expandedPostIds = new Set();
+    const replyUnsubs = new Map();
+    const replyCache = new Map();
+
+    const authTitle = document.getElementById('forumAuthTitle');
+    const authSub = document.getElementById('forumAuthSub');
+    const signedOutActions = document.getElementById('forumSignedOutActions');
+    const signedInActions = document.getElementById('forumSignedInActions');
+    const userPill = document.getElementById('forumUserPill');
+    const githubBtn = document.getElementById('forumGithubBtn');
+    const googleBtn = document.getElementById('forumGoogleBtn');
+    const signOutBtn = document.getElementById('forumSignOutBtn');
+    const headerNewPostBtn = document.getElementById('headerNewPostBtn');
+    const toggleComposerBtn = document.getElementById('toggleComposerBtn');
+    const closeComposerBtn = document.getElementById('closeComposerBtn');
+    const setupBanner = document.getElementById('forumSetupBanner');
+    const globalMsg = document.getElementById('forumGlobalMsg');
+    const composer = document.getElementById('forumComposer');
+    const composerHeading = document.getElementById('composerHeading');
+    const newPostForm = document.getElementById('newPostForm');
+    const titleInput = document.getElementById('postTitleInput');
+    const categorySelect = document.getElementById('postCategorySelect');
+    const bodyInput = document.getElementById('postBodyInput');
+    const titleCharHint = document.getElementById('titleCharHint');
+    const bodyCharHint = document.getElementById('bodyCharHint');
+    const publishPostBtn = document.getElementById('publishPostBtn');
+    const composerMsg = document.getElementById('composerMsg');
+    const forumList = document.getElementById('forumList');
+    const forumSearch = document.getElementById('forumSearch');
+
+    function setGlobalMsg(text, kind = '') {
+      globalMsg.className = kind ? `form-msg ${kind}` : 'form-msg';
+      globalMsg.textContent = text;
+    }
+
+    function setComposerMsg(text, kind = '') {
+      composerMsg.className = kind ? `form-msg ${kind}` : 'form-msg';
+      composerMsg.textContent = text;
+    }
+
+    function formatTimestamp(ts) {
+      if (!ts) return 'Just now';
+      const date = typeof ts.toDate === 'function' ? ts.toDate() : new Date(ts);
+      if (Number.isNaN(date.getTime())) return 'Just now';
+      const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+      if (diffSec < 60) return 'Just now';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+      if (diffSec < 604800) return `${Math.floor(diffSec / 86400)}d ago`;
+      return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function makeAvatar(name, url, small = true) {
+      const safe = sanitizePhotoUrl(url);
+      const cls = small ? 'oauth-avatar-sm' : 'oauth-avatar';
+      if (safe) {
+        const img = document.createElement('img');
+        img.src = safe;
+        img.alt = '';
+        img.className = cls;
+        img.referrerPolicy = 'no-referrer';
+        img.loading = 'lazy';
+        return img;
+      }
+      const div = document.createElement('div');
+      div.className = `${cls} oauth-avatar-fallback`;
+      div.setAttribute('aria-hidden', 'true');
+      div.textContent = (name || 'M').trim().charAt(0).toUpperCase();
+      return div;
+    }
+
+    function makeEmptyState(title, desc) {
+      const box = document.createElement('div');
+      box.className = 'vault-card forum-empty';
+      const h3 = document.createElement('h3');
+      h3.textContent = title;
+      const p = document.createElement('p');
+      p.textContent = desc;
+      box.append(h3, p);
+      return box;
+    }
+
+    function openComposer(postToEdit = null) {
+      if (!currentUser) {
+        setGlobalMsg('Please sign in with GitHub or Google first.', 'err');
+        return;
+      }
+      if (postToEdit) {
+        editingPostId = postToEdit.id;
+        composerHeading.textContent = 'Edit post';
+        publishPostBtn.textContent = 'Save Changes →';
+        titleInput.value = postToEdit.title || '';
+        categorySelect.value = CATEGORY_LABELS[postToEdit.category] ? postToEdit.category : 'general';
+        bodyInput.value = postToEdit.body || '';
+      } else {
+        editingPostId = null;
+        composerHeading.textContent = 'Create a new post';
+        publishPostBtn.textContent = 'Publish Post →';
+        newPostForm.reset();
+      }
+      updateCharHints();
+      setComposerMsg('');
+      composer.hidden = false;
+      titleInput.focus();
+      composer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeComposer() {
+      composer.hidden = true;
+      editingPostId = null;
+      newPostForm.reset();
+      updateCharHints();
+      setComposerMsg('');
+    }
+
+    function updateCharHints() {
+      titleCharHint.textContent = `${titleInput.value.length} / 120`;
+      bodyCharHint.textContent = `${bodyInput.value.length} / 4000`;
+    }
+
+    titleInput.addEventListener('input', updateCharHints);
+    bodyInput.addEventListener('input', updateCharHints);
+    toggleComposerBtn.addEventListener('click', () => (composer.hidden ? openComposer() : closeComposer()));
+    headerNewPostBtn.addEventListener('click', () => openComposer());
+    closeComposerBtn.addEventListener('click', closeComposer);
+
+    async function handleSignIn(action, label) {
+      githubBtn.disabled = true;
+      googleBtn.disabled = true;
+      setGlobalMsg(`Opening ${label} sign-in…`);
+      try {
+        const user = await action();
+        if (user) setGlobalMsg(`Signed in with ${label}.`, 'ok');
+      } catch (err) {
+        setGlobalMsg(formatAuthError(err), 'err');
+      } finally {
+        githubBtn.disabled = false;
+        googleBtn.disabled = false;
+      }
+    }
+
+    githubBtn.addEventListener('click', () => handleSignIn(signInWithGitHub, 'GitHub'));
+    googleBtn.addEventListener('click', () => handleSignIn(signInWithGoogle, 'Google'));
+
+    signOutBtn.addEventListener('click', async () => {
+      try {
+        await signOutUser();
+        closeComposer();
+        setGlobalMsg('Signed out.', 'ok');
+      } catch (err) {
+        setGlobalMsg(formatAuthError(err), 'err');
+      }
+    });
+
+    newPostForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      publishPostBtn.disabled = true;
+      setComposerMsg(editingPostId ? 'Saving changes…' : 'Publishing post…');
+      try {
+        const payload = {
+          title: titleInput.value,
+          category: categorySelect.value,
+          body: bodyInput.value
+        };
+        if (editingPostId) {
+          await updateForumPost(editingPostId, payload);
+          setGlobalMsg('Post updated.', 'ok');
+        } else {
+          await createForumPost(payload);
+          setGlobalMsg('Post published to the community forum.', 'ok');
+        }
+        closeComposer();
+      } catch (err) {
+        setComposerMsg(formatFirestoreError(err), 'err');
+      } finally {
+        publishPostBtn.disabled = false;
+      }
+    });
+
+    function ensureRepliesSubscription(postId) {
+      if (replyUnsubs.has(postId)) return;
+      subscribePostReplies(
+        postId,
+        (replies) => {
+          replyCache.set(postId, replies);
+          renderRepliesSection(postId);
+        },
+        (err) => {
+          const box = forumList.querySelector(`[data-replies-for="${CSS.escape(postId)}"] .replies-items`);
+          if (box) {
+            box.textContent = '';
+            const p = document.createElement('p');
+            p.className = 'form-msg err';
+            p.textContent = formatFirestoreError(err);
+            box.appendChild(p);
+          }
+        }
+      ).then((unsub) => {
+        if (!expandedPostIds.has(postId)) {
+          unsub();
+          return;
+        }
+        replyUnsubs.set(postId, unsub);
+      });
+    }
+
+    function teardownRepliesSubscription(postId) {
+      const unsub = replyUnsubs.get(postId);
+      if (unsub) {
+        unsub();
+        replyUnsubs.delete(postId);
+      }
+    }
+
+    function renderRepliesSection(postId) {
+      const container = forumList.querySelector(`[data-replies-for="${CSS.escape(postId)}"]`);
+      if (!container) return;
+      const listEl = container.querySelector('.replies-items');
+      const replies = replyCache.get(postId) || [];
+      listEl.textContent = '';
+
+      if (!replies.length) {
+        const empty = document.createElement('p');
+        empty.className = 'mono';
+        empty.style.cssText = 'font-size:11.5px;color:var(--muted);margin:0';
+        empty.textContent = 'No replies yet. Start the thread!';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      for (const reply of replies) {
+        const card = document.createElement('div');
+        card.className = 'forum-reply';
+
+        const head = document.createElement('div');
+        head.className = 'forum-reply-head';
+
+        const meta = document.createElement('div');
+        meta.className = 'forum-post-meta';
+        meta.appendChild(makeAvatar(reply.authorName, reply.authorPhoto, true));
+
+        const info = document.createElement('div');
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'forum-post-author';
+        nameSpan.textContent = reply.authorName || 'Member';
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'forum-post-time';
+        timeSpan.style.marginLeft = '8px';
+        timeSpan.textContent = formatTimestamp(reply.createdAt);
+        info.append(nameSpan, timeSpan);
+        meta.appendChild(info);
+
+        const right = document.createElement('div');
+        right.className = 'forum-post-badges';
+        const badge = document.createElement('span');
+        badge.className = 'provider-pill';
+        badge.textContent = getProviderLabel(reply.authorProvider);
+        right.appendChild(badge);
+
+        if (currentUser && currentUser.uid === reply.authorUid) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'cmd-chip forum-btn-danger';
+          delBtn.style.cssText = 'font-size:10px;padding:3px 8px';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', async () => {
+            if (!confirm('Delete this reply?')) return;
+            try {
+              await deleteForumReply(postId, reply.id);
+            } catch (err) {
+              setGlobalMsg(formatFirestoreError(err), 'err');
+            }
+          });
+          right.appendChild(delBtn);
+        }
+
+        head.append(meta, right);
+
+        const body = document.createElement('p');
+        body.className = 'forum-reply-body';
+        body.textContent = reply.body || '';
+
+        card.append(head, body);
+        listEl.appendChild(card);
+      }
+    }
+
+    function renderPosts() {
+      forumList.textContent = '';
+
+      if (!firebaseConfigured) {
+        forumList.appendChild(
+          makeEmptyState(
+            'Community forum ready to connect',
+            'Once firebase-config.js is filled in and firestore.rules is published, live posts and replies will appear here.'
+          )
+        );
+        return;
+      }
+
+      const term = searchTerm.trim().toLowerCase();
+      const filtered = term
+        ? allPosts.filter((p) =>
+            String(p.title || '').toLowerCase().includes(term) ||
+            String(p.body || '').toLowerCase().includes(term) ||
+            String(p.authorName || '').toLowerCase().includes(term) ||
+            String(p.category || '').toLowerCase().includes(term)
+          )
+        : allPosts;
+
+      if (!filtered.length) {
+        forumList.appendChild(
+          makeEmptyState(
+            term ? 'No matching posts' : 'No posts yet',
+            term
+              ? 'Try clearing your search or switching categories.'
+              : 'Be the first to share a note, question, or project with the community.'
+          )
+        );
+        return;
+      }
+
+      for (const post of filtered) {
+        const article = document.createElement('article');
+        article.className = 'vault-card glass-spotlight forum-post';
+
+        const top = document.createElement('div');
+        top.className = 'forum-post-top';
+
+        const meta = document.createElement('div');
+        meta.className = 'forum-post-meta';
+        meta.appendChild(makeAvatar(post.authorName, post.authorPhoto, true));
+
+        const info = document.createElement('div');
+        const author = document.createElement('div');
+        author.className = 'forum-post-author';
+        author.textContent = post.authorName || 'Member';
+        const time = document.createElement('div');
+        time.className = 'forum-post-time';
+        time.textContent = post.updatedAt
+          ? `${formatTimestamp(post.createdAt)} · edited`
+          : formatTimestamp(post.createdAt);
+        info.append(author, time);
+        meta.appendChild(info);
+
+        const badges = document.createElement('div');
+        badges.className = 'forum-post-badges';
+        const catChip = document.createElement('span');
+        catChip.className = 'chip';
+        catChip.textContent = CATEGORY_LABELS[post.category] || 'General';
+        const provPill = document.createElement('span');
+        provPill.className = 'provider-pill';
+        provPill.textContent = getProviderLabel(post.authorProvider);
+        badges.append(catChip, provPill);
+
+        top.append(meta, badges);
+
+        const title = document.createElement('h3');
+        title.className = 'forum-post-title';
+        title.textContent = post.title || 'Untitled';
+
+        const body = document.createElement('p');
+        body.className = 'forum-post-body';
+        body.textContent = post.body || '';
+
+        const actions = document.createElement('div');
+        actions.className = 'forum-post-actions';
+
+        const leftGroup = document.createElement('div');
+        leftGroup.className = 'forum-action-group';
+        const isExpanded = expandedPostIds.has(post.id);
+        const replyToggle = document.createElement('button');
+        replyToggle.type = 'button';
+        replyToggle.className = 'cmd-chip';
+        replyToggle.setAttribute('aria-expanded', String(isExpanded));
+        replyToggle.textContent = isExpanded ? 'Hide replies' : 'Replies';
+        replyToggle.addEventListener('click', () => {
+          if (expandedPostIds.has(post.id)) {
+            expandedPostIds.delete(post.id);
+            teardownRepliesSubscription(post.id);
+          } else {
+            expandedPostIds.add(post.id);
+            ensureRepliesSubscription(post.id);
+          }
+          renderPosts();
+        });
+        leftGroup.appendChild(replyToggle);
+
+        const rightGroup = document.createElement('div');
+        rightGroup.className = 'forum-action-group';
+        if (currentUser && currentUser.uid === post.authorUid) {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'cmd-chip';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => openComposer(post));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'cmd-chip forum-btn-danger';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', async () => {
+            if (!confirm('Delete this post permanently?')) return;
+            try {
+              expandedPostIds.delete(post.id);
+              teardownRepliesSubscription(post.id);
+              await deleteForumPost(post.id);
+              setGlobalMsg('Post deleted.', 'ok');
+            } catch (err) {
+              setGlobalMsg(formatFirestoreError(err), 'err');
+            }
+          });
+          rightGroup.append(editBtn, delBtn);
+        }
+
+        actions.append(leftGroup, rightGroup);
+        article.append(top, title, body, actions);
+
+        if (isExpanded) {
+          const repliesWrap = document.createElement('div');
+          repliesWrap.className = 'forum-replies';
+          repliesWrap.dataset.repliesFor = post.id;
+
+          const itemsEl = document.createElement('div');
+          itemsEl.className = 'replies-items';
+          itemsEl.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+          repliesWrap.appendChild(itemsEl);
+
+          if (currentUser) {
+            const form = document.createElement('form');
+            form.className = 'forum-reply-form';
+            const field = document.createElement('div');
+            field.className = 'field';
+            field.style.marginBottom = '0';
+            const label = document.createElement('label');
+            const inputId = `reply-${post.id}`;
+            label.setAttribute('for', inputId);
+            label.textContent = 'Write a reply';
+            const textarea = document.createElement('textarea');
+            textarea.id = inputId;
+            textarea.rows = 2;
+            textarea.maxLength = 1500;
+            textarea.required = true;
+            textarea.placeholder = 'Add your thoughts…';
+            field.append(label, textarea);
+
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px';
+            const replyMsg = document.createElement('span');
+            replyMsg.className = 'form-msg';
+            replyMsg.style.marginTop = '0';
+            const sendBtn = document.createElement('button');
+            sendBtn.type = 'submit';
+            sendBtn.className = 'btn btn-glass';
+            sendBtn.textContent = 'Post Reply';
+            row.append(replyMsg, sendBtn);
+
+            form.append(field, row);
+            form.addEventListener('submit', async (ev) => {
+              ev.preventDefault();
+              sendBtn.disabled = true;
+              replyMsg.className = 'form-msg';
+              replyMsg.textContent = 'Sending…';
+              try {
+                await addForumReply(post.id, textarea.value);
+                textarea.value = '';
+                replyMsg.textContent = '';
+              } catch (err) {
+                replyMsg.className = 'form-msg err';
+                replyMsg.textContent = formatFirestoreError(err);
+              } finally {
+                sendBtn.disabled = false;
+              }
+            });
+            repliesWrap.appendChild(form);
+          } else {
+            const hint = document.createElement('p');
+            hint.className = 'mono';
+            hint.style.cssText = 'font-size:11px;color:var(--muted);margin:4px 0 0';
+            hint.textContent = 'Sign in with GitHub or Google above to post a reply.';
+            repliesWrap.appendChild(hint);
+          }
+
+          article.appendChild(repliesWrap);
+          forumList.appendChild(article);
+          renderRepliesSection(post.id);
+        } else {
+          forumList.appendChild(article);
+        }
+      }
+    }
+
+    function loadFeed() {
+      if (postsUnsub) {
+        postsUnsub();
+        postsUnsub = null;
+      }
+      if (!firebaseConfigured) {
+        renderPosts();
+        return;
+      }
+      subscribeForumPosts(
+        { category: activeCategory, maxCount: 50 },
+        (posts) => {
+          allPosts = posts;
+          renderPosts();
+        },
+        (err) => {
+          setGlobalMsg(formatFirestoreError(err), 'err');
+          forumList.textContent = '';
+          forumList.appendChild(makeEmptyState('Unable to load posts', formatFirestoreError(err)));
+        }
+      ).then((unsub) => {
+        postsUnsub = unsub;
+      });
+    }
+
+    document.querySelectorAll('#forumFilters .filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('#forumFilters .filter-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        loadFeed();
+      });
+    });
+
+    forumSearch.addEventListener('input', () => {
+      searchTerm = forumSearch.value;
+      renderPosts();
+    });
+
+    subscribeAuth((user, { configured }) => {
+      firebaseConfigured = configured;
+      currentUser = user;
+
+      if (!configured) {
+        setupBanner.hidden = false;
+        authTitle.textContent = 'Community sign-in pending setup';
+        authSub.textContent = 'Connect Firebase in firebase-config.js to enable GitHub/Google sign-in and live posting.';
+        signedOutActions.hidden = false;
+        signedInActions.hidden = true;
+        headerNewPostBtn.hidden = true;
+        githubBtn.disabled = true;
+        googleBtn.disabled = true;
+        renderPosts();
+        return;
+      }
+
+      setupBanner.hidden = true;
+      githubBtn.disabled = false;
+      googleBtn.disabled = false;
+
+      if (user) {
+        const name = user.displayName || user.providerData?.[0]?.displayName || 'Community Member';
+        authTitle.textContent = `Signed in as ${name}`;
+        authSub.textContent = 'You can create posts, edit or delete your own posts, and reply in any thread.';
+        userPill.textContent = getProviderLabel(getProviderId(user));
+        signedOutActions.hidden = true;
+        signedInActions.hidden = false;
+        headerNewPostBtn.hidden = false;
+      } else {
+        authTitle.textContent = 'Join the discussion';
+        authSub.textContent = 'Sign in with GitHub or Google to create posts and reply.';
+        signedOutActions.hidden = false;
+        signedInActions.hidden = true;
+        headerNewPostBtn.hidden = true;
+        composer.hidden = true;
+      }
+
+      if (!postsUnsub) {
+        loadFeed();
+      } else {
+        renderPosts();
+      }
+    }).catch((err) => {
+      setGlobalMsg(formatAuthError(err), 'err');
+    });
+  </script>
+</body>
+</html>
