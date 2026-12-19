@@ -1,0 +1,8 @@
+name = "kernelghost-oauth"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+workers_dev = true
+
+[vars]
+APP_ORIGIN = "https://kernelghost-gif.github.io"
+SESSION_TTL_SECONDS = "28800"
