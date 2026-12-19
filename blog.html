@@ -156,9 +156,15 @@
       </div>
 
       <div class="inline-actions">
-        <button type="button" class="btn btn-primary" id="saveDraftBtn">Save Draft Locally</button>
-        <button type="button" class="btn btn-glass" id="copyJsonBtn">Copy JSON for posts/index.json</button>
+        <button type="button" class="btn btn-glass" id="saveDraftBtn">Save Draft Locally</button>
+        <button type="button" class="btn btn-glass" id="copyJsonBtn">Copy JSON</button>
+        <a href="https://github.com/KernelGhost-gif/kernelghost-gif.github.io/actions/workflows/publish-blog.yml" target="_blank" rel="noreferrer" class="btn btn-primary" id="publishOwnerBtn">
+          Publish Publicly (@KernelGhost-gif only) ↗
+        </a>
       </div>
+      <p class="mono" style="font-size:10.5px;color:var(--muted);margin:10px 0 0">
+        Security: public publishing is enforced server-side by GitHub Actions verifying <code>github.actor == 'KernelGhost-gif'</code>. No publishing token is stored in the browser.
+      </p>
       <p class="form-msg" id="composerMsg" aria-live="polite"></p>
     </div>
   </div>
