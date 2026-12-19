@@ -96,6 +96,10 @@ function appOrigin(env) {
   return String(env.APP_ORIGIN || "").replace(/\/+$/, "");
 }
 
+function sessionSecretReady(env) {
+  return typeof env.SESSION_SECRET === "string" && env.SESSION_SECRET.length >= 32;
+}
+
 function finishAtSite(env, fragment, clearCookie) {
   const origin = appOrigin(env);
   if (!origin.startsWith("https://")) {
@@ -128,7 +132,7 @@ async function startOAuth(request, env, provider) {
   if (!credentials || !credentials.clientId || !credentials.clientSecret) {
     return finishAtSite(env, { kg_auth_error: provider + "_not_configured" }, false);
   }
-  if (!env.SESSION_SECRET) return json({ error: "session_secret_not_configured" }, 503);
+  if (!sessionSecretReady(env)) return json({ error: "session_secret_not_configured_or_too_short" }, 503);
 
   const state = randomToken(32);
   const verifier = randomToken(32);
@@ -264,7 +268,7 @@ async function callbackOAuth(request, env, provider) {
   const stateCookieValue = readCookie(request, STATE_COOKIE);
   const clear = () => finishAtSite(env, { kg_auth_error: "oauth_failed" }, true);
 
-  if (!env.SESSION_SECRET || !stateCookieValue) return finishAtSite(env, { kg_auth_error: "invalid_state" }, true);
+  if (!sessionSecretReady(env) || !stateCookieValue) return finishAtSite(env, { kg_auth_error: "invalid_state" }, true);
 
   const url = new URL(request.url);
   const suppliedState = url.searchParams.get("state") || "";
@@ -354,7 +358,7 @@ async function getSession(request, env) {
 
   const authorization = request.headers.get("Authorization") || "";
   const match = authorization.match(/^Bearer\s+(.+)$/i);
-  if (!match || !env.SESSION_SECRET) {
+  if (!match || !sessionSecretReady(env)) {
     return json({ error: "unauthorized" }, 401, headers);
   }
 
@@ -384,7 +388,7 @@ export default {
           github: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
           google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
         },
-        sessionSecretConfigured: Boolean(env.SESSION_SECRET)
+        sessionSecretConfigured: sessionSecretReady(env)
       });
     }
 
