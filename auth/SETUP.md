@@ -2,86 +2,79 @@
 
 The static site is hosted on GitHub Pages. OAuth is handled by the Cloudflare Worker in `auth-worker/`; provider secrets never enter the Pages repository or browser JavaScript.
 
-This setup provides website identity (provider, name, username and email when available). It does not provide cloud profile storage or cross-device note sync. The encrypted vault on `account.html` remains a separate browser-local feature.
+This provides website identity (provider, name, username and email when available). It does not provide cloud profile storage or cross-device note sync. The encrypted vault on `account.html` remains a separate browser-local feature.
 
-## 1. Deploy the OAuth Worker
+## 1. Create OAuth provider applications
 
-You need a Cloudflare account and Node.js/npm on your computer.
+### GitHub
 
-```bash
-cd auth-worker
-npx wrangler@latest deploy
-```
-
-The first deployment creates a Worker named `kernelghost-oauth`. Cloudflare displays its URL, usually:
-
-```
-https://kernelghost-oauth.<your-account-subdomain>.workers.dev
-```
-
-Keep this URL. Do not put any client secret in `auth-config.js`.
-
-## 2. Create the GitHub OAuth App
-
-Open [GitHub Developer Settings](https://github.com/settings/developers) and create an OAuth App.
+Create an OAuth App at [GitHub Developer Settings](https://github.com/settings/developers).
 
 - Application name: `KernelGhost Website`
 - Homepage URL: `https://kernelghost-gif.github.io/`
-- Authorization callback URL: `https://kernelghost-oauth.<your-account-subdomain>.workers.dev/auth/github/callback`
+- Authorization callback URL: `https://kernelghost-oauth.<your-workers-subdomain>.workers.dev/auth/github/callback`
 
-Replace the Worker hostname with the exact URL Cloudflare assigned. Copy the Client ID and generate a Client Secret.
+The exact Worker hostname is shown in the GitHub Actions deployment summary after the first successful deploy. For the first deployment, the callback host follows the Worker name (`kernelghost-oauth`) and your account's `workers.dev` subdomain. Create the app with that callback.
 
-## 3. Create the Google OAuth client
+### Google
 
 In [Google Cloud Credentials](https://console.cloud.google.com/apis/credentials), create an OAuth Client ID with application type **Web application**.
 
-- Authorized redirect URI: `https://kernelghost-oauth.<your-account-subdomain>.workers.dev/auth/google/callback`
+- Authorized redirect URI: `https://kernelghost-oauth.<your-workers-subdomain>.workers.dev/auth/google/callback`
 
-Use the exact Worker hostname from Cloudflare. Configure the Google OAuth consent screen and add your own Google account as a test user while the app is in Testing mode. Copy the Client ID and Client Secret.
+Use the same Worker hostname. Configure the Google OAuth consent screen and add your own Google account as a test user while the app is in Testing mode.
 
-## 4. Store credentials as Cloudflare Worker secrets
+The first Worker deployment must exist before you can confirm its exact callback hostname. You can create the OAuth apps now with the expected URL, then verify it against the Action's deployment summary.
 
-From the `auth-worker/` directory, run each command and paste the value when prompted:
+## 2. Create a Cloudflare API token
 
-```bash
-npx wrangler@latest secret put GITHUB_CLIENT_ID
-npx wrangler@latest secret put GITHUB_CLIENT_SECRET
-npx wrangler@latest secret put GOOGLE_CLIENT_ID
-npx wrangler@latest secret put GOOGLE_CLIENT_SECRET
-npx wrangler@latest secret put SESSION_SECRET
-```
+In Cloudflare Dashboard → Manage Account → Account API Tokens, create a token using the **Edit Cloudflare Workers** template and scope it to the account containing the Worker. The token needs permission to deploy a Worker and manage its secrets. Copy the account ID from the Cloudflare account overview.
 
-Generate a strong session-signing secret with:
+Cloudflare documents Wrangler CI authentication with an API token and account ID, and the Wrangler Action supports provisioning Worker secrets during deployment:
+- [Cloudflare GitHub Actions deployment](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
+- [Cloudflare Wrangler Action](https://github.com/cloudflare/wrangler-action)
+
+## 3. Add GitHub Actions repository secrets
+
+Open [Repository Actions secrets](https://github.com/KernelGhost-gif/kernelghost-gif.github.io/settings/secrets/actions) and add these seven repository secrets:
+
+| Secret name | Value |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API token |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
+| `GITHUB_CLIENT_ID` | GitHub OAuth App Client ID |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth App Client Secret |
+| `GOOGLE_CLIENT_ID` | Google OAuth Client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
+| `SESSION_SECRET` | At least 32 random bytes, Base64URL encoded |
+
+Generate `SESSION_SECRET` locally with:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
-Use the generated value for `SESSION_SECRET`. Never commit it, put it in GitHub Pages, or send it in chat. After adding or changing secrets, Wrangler deploys a new Worker version.
+Do not commit or send these values in chat. GitHub Actions injects the provider credentials and signing key into the Wrangler Action, which stores them as encrypted Cloudflare Worker secrets. The Cloudflare API token and account ID are used only by the deployment workflow.
 
-## 5. Point the website at the Worker
+## 4. Deploy from GitHub Actions
 
-Edit the root-level `auth-config.js` and set `apiBase` to the Worker URL, without a trailing slash:
+Open [Actions](https://github.com/KernelGhost-gif/kernelghost-gif.github.io/actions/workflows/deploy-oauth-worker.yml), select **Deploy OAuth Worker**, and choose **Run workflow** on `main`.
 
-```js
-window.KG_AUTH_CONFIG = {
-  apiBase: "https://kernelghost-oauth.<your-account-subdomain>.workers.dev"
-};
-```
+The workflow will:
+1. Check that all seven repository secrets are present.
+2. Deploy `auth-worker/` to Cloudflare.
+3. Store the five OAuth/session values as Cloudflare Worker secrets.
+4. Read the deployed Worker URL from Wrangler's deployment output.
+5. Update `auth-config.js` automatically.
+6. Trigger the GitHub Pages deployment so the live site uses the deployed Worker URL.
 
-Commit that change to `main`. GitHub Pages will publish the new configuration.
+Future changes to `auth-worker/` deploy automatically on pushes to `main`.
 
-## 6. Verify the deployment
+## 5. Test sign-in
 
-Open the Worker health endpoint:
+After the Worker and Pages deployments succeed, open [the account page](https://kernelghost-gif.github.io/account.html), test GitHub sign-in, sign out, and then test Google sign-in.
 
-```
-https://kernelghost-oauth.<your-account-subdomain>.workers.dev/health
-```
-
-It should report `ok: true`, both provider flags as `true`, and `sessionSecretConfigured: true`.
-
-Then open [the account page](https://kernelghost-gif.github.io/account.html), test GitHub sign-in, sign out, and test Google sign-in. After login, the account page should display the provider identity.
+The Worker exposes a health endpoint at `https://<worker-host>/health`. It reports whether each provider and the session signing secret are configured, but never returns credential values.
 
 ## Security and session behaviour
 
@@ -91,6 +84,6 @@ Then open [the account page](https://kernelghost-gif.github.io/account.html), te
 - The Worker issues a signed website session lasting 8 hours by default. The browser stores it in `sessionStorage`, not a persistent cookie or localStorage; closing the tab clears it.
 - Sign-out clears the current tab's website session. A copied bearer token remains valid until it expires, so keep the site free of cross-site scripting vulnerabilities.
 - Only basic identity scopes are requested: GitHub `read:user user:email`; Google `openid email profile`. No repository permissions are requested.
-- The Worker accepts browser API requests only from `https://kernelghost-gif.github.io`. Update `APP_ORIGIN` in `wrangler.toml` if the Pages origin changes.
+- The Worker accepts browser API requests only from `https://kernelghost-gif.github.io`. Update `APP_ORIGIN` in `auth-worker/wrangler.toml` if the Pages origin changes.
 
 The separate encrypted local vault still uses the Web Crypto API and browser storage. OAuth does not unlock that vault, and local vault data does not sync between devices.
