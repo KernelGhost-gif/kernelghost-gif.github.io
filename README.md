@@ -34,8 +34,6 @@ The Pages deployment workflow has been run successfully. Keep **Settings → Pag
 
 ## Account system setup
 
-A member account page is available at `account.html` with GitHub and Google OAuth. Members get a profile and a private notes area backed by Supabase Postgres. Each user's rows are isolated with Row Level Security policies.
+The `account.html` page supports direct GitHub and Google OAuth through a small Cloudflare Worker in `auth-worker/`. The Worker uses Authorization Code + PKCE, validates the OAuth state, exchanges provider codes server-side, and signs a short-lived website session. Provider client secrets stay in Cloudflare Worker secrets and are never shipped to GitHub Pages. Follow [auth/SETUP.md](auth/SETUP.md) to deploy and configure it.
 
-Before social sign-in can work, create a Supabase project, enter its project URL and publishable key in `supabase-config.js`, run `supabase/migrations/20261206130000_accounts.sql` in the Supabase SQL Editor, and configure GitHub and Google OAuth provider credentials in the Supabase dashboard. Follow [supabase/SETUP.md](supabase/SETUP.md) for the callback URLs and setup sequence.
-
-Only the publishable key belongs in the browser. Never put a Supabase service-role key or GitHub/Google OAuth client secret in this repository. This implementation uses social sign-in, so the site does not store passwords or SHA-256 hashes; Supabase Auth handles provider authentication and its own password storage if password auth is ever enabled.
+OAuth identifies the signed-in website account; it does not provide server-side profile storage or cross-device sync. The separate private-notes vault remains browser-local and encrypted with the Web Crypto API. Social sign-in does not unlock that vault or grant owner publishing permissions. Public blog publishing remains restricted by the GitHub Actions workflow.
