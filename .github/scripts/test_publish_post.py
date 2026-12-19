@@ -24,7 +24,7 @@ VALID_POST = {
 def run_publisher(actor, directory, overrides=None):
     env = os.environ.copy()
     env.update(VALID_POST)
-    env["GITHUB_ACTOR"] = actor
+    env["PUBLISH_ACTOR"] = actor
     if overrides:
         env.update(overrides)
     return subprocess.run(
