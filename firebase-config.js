@@ -10,12 +10,13 @@
    ============================================================ */
 
 export const FIREBASE_CONFIG = {
-  apiKey: 'REPLACE_WITH_API_KEY',
-  authDomain: 'REPLACE_WITH_PROJECT_ID.firebaseapp.com',
-  projectId: 'REPLACE_WITH_PROJECT_ID',
-  storageBucket: 'REPLACE_WITH_PROJECT_ID.firebasestorage.app',
-  messagingSenderId: 'REPLACE_WITH_SENDER_ID',
-  appId: 'REPLACE_WITH_APP_ID'
+  apiKey: 'AIzaSyAF5ygD7LfQc8xYFqx1CpCqwVexS5qTBBM',
+  authDomain: 'kernelghost-site.firebaseapp.com',
+  projectId: 'kernelghost-site',
+  storageBucket: 'kernelghost-site.firebasestorage.app',
+  messagingSenderId: '14982464887',
+  appId: '1:14982464887:web:2061f8daece816a0614d72',
+  measurementId: 'G-VFY7XZ16E9'
 };
 
 export const FORUM_CATEGORIES = Object.freeze([
