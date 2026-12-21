@@ -327,7 +327,8 @@
       }
     });
 
-    subscribeAuth((user, { configured }) => {
+    subscribeAuth((user, { configured, error }) => {
+      if (error) setMsg(formatAuthError(error), 'err');
       if (!configured) {
         statusBadge.textContent = 'Setup needed';
         setupBanner.hidden = false;
