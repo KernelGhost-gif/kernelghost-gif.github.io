@@ -772,7 +772,8 @@
       renderPosts();
     });
 
-    subscribeAuth((user, { configured }) => {
+    subscribeAuth((user, { configured, error }) => {
+      if (error) setGlobalMsg(formatAuthError(error), 'err');
       firebaseConfigured = configured;
       currentUser = user;
 
