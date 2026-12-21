@@ -64,6 +64,10 @@ export function formatAuthError(err) {
       return 'An account with this email already exists using a different provider. Sign in with the provider you used first.';
     case 'auth/network-request-failed':
       return 'Network error while contacting Firebase Authentication. Check your connection and try again.';
+    case 'auth/web-storage-unsupported':
+      return 'This browser is blocking the storage required for sign-in. Open the site in Chrome or another full browser, not an embedded in-app browser.';
+    case 'auth/operation-not-supported-in-this-environment':
+      return 'This browser cannot complete popup sign-in. Retrying with the full-page Google sign-in flow is recommended.';
     case 'auth/invalid-api-key':
       return 'Firebase API key is invalid. Check firebase-config.js.';
     default:
@@ -104,9 +108,6 @@ export async function initFirebase() {
     const auth = authMod.getAuth(app);
     const db = fsMod.getFirestore(app);
 
-    // Complete redirect sign-in flow if returning from mobile/blocked-popup fallback
-    authMod.getRedirectResult(auth).catch(() => {});
-
     return { configured: true, app, auth, db };
   })();
 
@@ -123,6 +124,12 @@ export async function subscribeAuth(callback) {
   if (!ctx.configured) {
     callback(null, { configured: false });
     return () => {};
+  }
+  // Resolve redirect sign-in before subscribing so redirect failures reach the UI.
+  try {
+    await sdkCache.authMod.getRedirectResult(ctx.auth);
+  } catch (error) {
+    callback(null, { configured: true, error });
   }
   return sdkCache.authMod.onAuthStateChanged(ctx.auth, (user) => {
     callback(user, { configured: true });
@@ -148,7 +155,7 @@ async function signInWithProvider(providerName) {
     const result = await authMod.signInWithPopup(ctx.auth, provider);
     return result.user;
   } catch (err) {
-    if (err?.code === 'auth/popup-blocked') {
+    if (['auth/popup-blocked', 'auth/web-storage-unsupported', 'auth/operation-not-supported-in-this-environment'].includes(err?.code)) {
       await authMod.signInWithRedirect(ctx.auth, provider);
       return null;
     }
