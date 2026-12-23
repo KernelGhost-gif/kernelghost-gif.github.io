@@ -106,7 +106,20 @@ export async function initFirebase() {
 
     const app = appMod.initializeApp(FIREBASE_CONFIG);
     const auth = authMod.getAuth(app);
-    const db = fsMod.getFirestore(app);
+    let db;
+    try {
+      // Keep the local write queue in IndexedDB so posts survive reloads while offline.
+      db = fsMod.initializeFirestore(app, {
+        localCache: fsMod.persistentLocalCache({
+          tabManager: fsMod.persistentMultipleTabManager()
+        })
+      });
+    } catch (cacheError) {
+      // Older browsers or restricted storage environments can still use Firestore
+      // with its default in-memory cache.
+      console.warn('Persistent Firestore cache unavailable; using memory cache.', cacheError);
+      db = fsMod.getFirestore(app);
+    }
 
     return { configured: true, app, auth, db };
   })();
@@ -195,8 +208,13 @@ export async function subscribeForumPosts({ category = 'all', maxCount = 50 } = 
   const q = query(colRef, ...constraints);
   return onSnapshot(
     q,
+    { includeMetadataChanges: true },
     (snapshot) => {
-      const posts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const posts = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+        hasPendingWrites: d.metadata.hasPendingWrites
+      }));
       onData(posts);
     },
     (err) => {
@@ -222,16 +240,22 @@ export async function createForumPost({ title, body, category }) {
     throw new Error('Post content must be between 1 and 4,000 characters.');
   }
 
-  const { collection, addDoc, serverTimestamp } = sdkCache.fsMod;
+  const { collection, doc, setDoc, serverTimestamp } = sdkCache.fsMod;
   const author = getAuthorPayload(user);
-  const ref = await addDoc(collection(ctx.db, 'forumPosts'), {
+  const ref = doc(collection(ctx.db, 'forumPosts'));
+
+  // setDoc applies the write to the local cache immediately. Its promise only
+  // settles after the remote server acknowledges or rejects the write, so return
+  // that promise separately instead of blocking the form on network availability.
+  const committed = setDoc(ref, {
     title: cleanTitle,
     body: cleanBody,
     category: cleanCategory,
     ...author,
     createdAt: serverTimestamp()
   });
-  return ref.id;
+
+  return { id: ref.id, committed };
 }
 
 export async function updateForumPost(postId, { title, body, category }) {
