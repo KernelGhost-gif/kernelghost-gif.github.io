@@ -1411,6 +1411,7 @@ kbd {
 }
 .form-msg.err { color: #e28473; }
 .form-msg.ok { color: var(--accent-2); }
+.form-msg.pending { color: var(--muted); }
 
 .account-grid {
   display: grid;
