@@ -405,11 +405,18 @@
         if (editingPostId) {
           await updateForumPost(editingPostId, payload);
           setGlobalMsg('Post updated.', 'ok');
+          closeComposer();
         } else {
-          await createForumPost(payload);
-          setGlobalMsg('Post published to the community forum.', 'ok');
+          const { committed } = await createForumPost(payload);
+          closeComposer();
+          setGlobalMsg('Post queued locally. Waiting for Firebase to confirm…', 'pending');
+
+          committed.then(() => {
+            setGlobalMsg('Post published to the community forum.', 'ok');
+          }).catch((err) => {
+            setGlobalMsg(formatFirestoreError(err), 'err');
+          });
         }
-        closeComposer();
       } catch (err) {
         setComposerMsg(formatFirestoreError(err), 'err');
       } finally {
@@ -592,6 +599,13 @@
         provPill.className = 'provider-pill';
         provPill.textContent = getProviderLabel(post.authorProvider);
         badges.append(catChip, provPill);
+        if (post.hasPendingWrites) {
+          const syncPill = document.createElement('span');
+          syncPill.className = 'provider-pill';
+          syncPill.textContent = 'Syncing…';
+          syncPill.title = 'Saved locally; waiting for Firestore server confirmation.';
+          badges.appendChild(syncPill);
+        }
 
         top.append(meta, badges);
 
