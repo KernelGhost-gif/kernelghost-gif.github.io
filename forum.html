@@ -16,7 +16,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=3.2">
+  <link rel="stylesheet" href="styles.css?v=3.3">
 </head>
 <body>
   <div class="aurora-stage" aria-hidden="true">
@@ -227,7 +227,7 @@
       sanitizePhotoUrl,
       formatAuthError,
       formatFirestoreError
-    } from './auth-client.js';
+    } from './auth-client.js?v=3.3';
 
     const CATEGORY_LABELS = Object.fromEntries(FORUM_CATEGORIES.map((c) => [c.id, c.label]));
 
